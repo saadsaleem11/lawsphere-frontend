@@ -1,2 +1,7 @@
    @import "tailwindcss";
-   
+   .urdu {
+  font-family: 'Noto Nastaliq Urdu', serif;
+  direction: rtl;
+  text-align: right;
+  line-height: 2.2;
+}

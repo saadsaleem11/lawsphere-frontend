@@ -4,11 +4,14 @@ import ProtectedRoute from './routes/ProtectedRoute'
 import PortalLayout from './portals/PortalLayout'
 import PlaceholderPage from './portals/PlaceholderPage'
 import LawyerDashboard from './portals/lawyer/LawyerDashboard'
+import Research from './portals/shared/Research'
+import CaseDetail from './portals/shared/CaseDetail'
 import { portals } from './portals/portalConfig'
 
 // Add each finished page here as: 'role/path': Component
 const realPages = {
   'lawyer/dashboard': LawyerDashboard,
+  'lawyer/research': Research,
 }
 
 export default function App() {
@@ -32,6 +35,7 @@ export default function App() {
               />
             )
           })}
+          <Route path="research/:id" element={<CaseDetail />} />
         </Route>
       ))}
       <Route path="*" element={<Navigate to="/login" replace />} />
