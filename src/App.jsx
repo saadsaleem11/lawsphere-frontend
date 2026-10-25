@@ -1,20 +1,25 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
-import Login from './pages/LoginPage'
+import Login from './pages/Login'
 import ProtectedRoute from './routes/ProtectedRoute'
-import PortalHome from './portals/PortalHome'
-
-const roles = ['lawyer', 'judge', 'police', 'forensic']
+import PortalLayout from './portals/PortalLayout'
+import PlaceholderPage from './portals/PlaceholderPage'
+import { portals } from './portals/portalConfig'
 
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-      {roles.map((r) => (
+      {Object.keys(portals).map((role) => (
         <Route
-          key={r}
-          path={`/${r}`}
-          element={<ProtectedRoute role={r}><PortalHome role={r} /></ProtectedRoute>}
-        />
+          key={role}
+          path={`/${role}`}
+          element={<ProtectedRoute role={role}><PortalLayout role={role} /></ProtectedRoute>}
+        >
+          <Route index element={<Navigate to="dashboard" replace />} />
+          {portals[role].map((item) => (
+            <Route key={item.path} path={item.path} element={<PlaceholderPage title={item.label} />} />
+          ))}
+        </Route>
       ))}
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
