@@ -1,9 +1,17 @@
-// Placeholder menus. We will replace these with the real functions from your proposal.
 export const portals = {
   lawyer: [
     { path: 'dashboard', label: 'Dashboard' },
-    { path: 'research', label: 'Legal research' },
-    { path: 'cases', label: 'My cases' },
+    { path: 'research', label: 'AI Legal Research' },
+    { path: 'cases', label: 'My Cases' },
+    { path: 'clients', label: 'Clients' },
+    { path: 'upload', label: 'Upload Documents' },
+    { path: 'library', label: 'Case Law Library' },
+    { path: 'saved', label: 'Saved Judgments' },
+    { path: 'hearings', label: 'Hearings & Calendar' },
+    { path: 'messages', label: 'Messages' },
+    { path: 'reports', label: 'Reports' },
+    { path: 'notifications', label: 'Notifications' },
+    { path: 'settings', label: 'Profile & Settings' },
   ],
   judge: [
     { path: 'dashboard', label: 'Dashboard' },

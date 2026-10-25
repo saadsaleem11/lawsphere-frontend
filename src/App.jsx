@@ -3,7 +3,13 @@ import Login from './pages/Login'
 import ProtectedRoute from './routes/ProtectedRoute'
 import PortalLayout from './portals/PortalLayout'
 import PlaceholderPage from './portals/PlaceholderPage'
+import LawyerDashboard from './portals/lawyer/LawyerDashboard'
 import { portals } from './portals/portalConfig'
+
+// Add each finished page here as: 'role/path': Component
+const realPages = {
+  'lawyer/dashboard': LawyerDashboard,
+}
 
 export default function App() {
   return (
@@ -16,9 +22,16 @@ export default function App() {
           element={<ProtectedRoute role={role}><PortalLayout role={role} /></ProtectedRoute>}
         >
           <Route index element={<Navigate to="dashboard" replace />} />
-          {portals[role].map((item) => (
-            <Route key={item.path} path={item.path} element={<PlaceholderPage title={item.label} />} />
-          ))}
+          {portals[role].map((item) => {
+            const Page = realPages[`${role}/${item.path}`]
+            return (
+              <Route
+                key={item.path}
+                path={item.path}
+                element={Page ? <Page /> : <PlaceholderPage title={item.label} />}
+              />
+            )
+          })}
         </Route>
       ))}
       <Route path="*" element={<Navigate to="/login" replace />} />
