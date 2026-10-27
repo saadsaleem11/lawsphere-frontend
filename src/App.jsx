@@ -7,11 +7,14 @@ import LawyerDashboard from './portals/lawyer/LawyerDashboard'
 import Research from './portals/shared/Research'
 import CaseDetail from './portals/shared/CaseDetail'
 import { portals } from './portals/portalConfig'
-
+import MyCases from './portals/lawyer/MyCases'
+import Clients from './portals/lawyer/Clients'
 // Add each finished page here as: 'role/path': Component
 const realPages = {
   'lawyer/dashboard': LawyerDashboard,
   'lawyer/research': Research,
+  'lawyer/cases': MyCases,
+  'lawyer/clients': Clients,
 }
 
 export default function App() {
