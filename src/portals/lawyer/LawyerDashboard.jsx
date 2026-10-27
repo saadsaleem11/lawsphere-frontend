@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { lawyerStats, recentCases, upcomingHearings, notifications } from '../../data/lawyerData'
+import { useLawyerData } from '../../context/LawyerDataContext'
+import { notifications } from '../../data/lawyerData'
+
+const today = new Date().toISOString().slice(0, 10)
 
 function Section({ title, link, to, children }) {
   return (
@@ -16,13 +19,28 @@ function Section({ title, link, to, children }) {
 
 export default function LawyerDashboard() {
   const { user } = useAuth()
+  const { cases, clients } = useLawyerData()
+
+  const clientName = (id) => clients.find((c) => c.id === id)?.name || 'Unassigned'
+  const upcoming = cases
+    .filter((c) => c.nextHearing && c.nextHearing >= today)
+    .sort((a, b) => a.nextHearing.localeCompare(b.nextHearing))
+  const recent = [...cases].sort((a, b) => b.id - a.id).slice(0, 3)
+
+  const stats = [
+    { label: 'Active cases', value: cases.filter((c) => c.status !== 'Closed').length },
+    { label: 'Clients', value: clients.length },
+    { label: 'Upcoming hearings', value: upcoming.length },
+    { label: 'Closed cases', value: cases.filter((c) => c.status === 'Closed').length },
+  ]
+
   return (
     <div className="max-w-5xl">
       <h1 className="text-2xl font-bold">Welcome, {user.name}</h1>
       <p className="mb-6 text-slate-600">Legal practice and AI research workspace</p>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {lawyerStats.map((s) => (
+        {stats.map((s) => (
           <div key={s.label} className="rounded-lg border border-slate-200 bg-white p-5">
             <div className="text-3xl font-bold text-teal-800">{s.value}</div>
             <div className="text-sm text-slate-600">{s.label}</div>
@@ -38,28 +56,36 @@ export default function LawyerDashboard() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title="Upcoming hearings" link="View calendar" to="/lawyer/hearings">
-          <ul className="space-y-3">
-            {upcomingHearings.map((h) => (
-              <li key={h.date + h.caseTitle} className="text-sm">
-                <div className="font-semibold">{h.caseTitle}</div>
-                <div className="text-slate-600">{h.date} · {h.time} · {h.court}</div>
-              </li>
-            ))}
-          </ul>
+          {upcoming.length === 0 ? (
+            <p className="text-sm text-slate-600">No upcoming hearings.</p>
+          ) : (
+            <ul className="space-y-3">
+              {upcoming.slice(0, 3).map((c) => (
+                <li key={c.id} className="text-sm">
+                  <div className="font-semibold">{c.title}</div>
+                  <div className="text-slate-600">{c.nextHearing} · {c.court || 'Court not set'}</div>
+                </li>
+              ))}
+            </ul>
+          )}
         </Section>
 
         <Section title="Recent cases" link="All cases" to="/lawyer/cases">
-          <ul className="space-y-3">
-            {recentCases.map((c) => (
-              <li key={c.id} className="flex items-center justify-between text-sm">
-                <div>
-                  <div className="font-semibold">{c.title}</div>
-                  <div className="text-slate-600">{c.id} · {c.type}</div>
-                </div>
-                <span className="rounded-full bg-slate-100 px-2 py-1 text-xs">{c.status}</span>
-              </li>
-            ))}
-          </ul>
+          {recent.length === 0 ? (
+            <p className="text-sm text-slate-600">No cases yet.</p>
+          ) : (
+            <ul className="space-y-3">
+              {recent.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-3 text-sm">
+                  <div>
+                    <div className="font-semibold">{c.title}</div>
+                    <div className="text-slate-600">{c.type} · {clientName(c.clientId)}</div>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-xs">{c.status}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </Section>
 
         <Section title="Notifications" link="See all" to="/lawyer/notifications">
@@ -68,7 +94,7 @@ export default function LawyerDashboard() {
           </ul>
         </Section>
       </div>
-      <p className="mt-6 text-xs text-slate-600">Sample data shown for demonstration.</p>
+      <p className="mt-6 text-xs text-slate-600">Notifications are sample data for demonstration.</p>
     </div>
   )
 }
