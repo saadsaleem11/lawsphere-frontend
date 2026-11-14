@@ -1,5 +1,14 @@
-   @import "tailwindcss";
-   .urdu {
+@import "tailwindcss";
+
+body {
+  margin: 0;
+  background: #f6f8fa;
+  color: #0f1b2a;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.urdu {
   font-family: 'Noto Nastaliq Urdu', serif;
   direction: rtl;
   text-align: right;
