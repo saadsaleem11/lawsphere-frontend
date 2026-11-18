@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Scale, Search, Bell, ChevronDown, LogOut, MoreHorizontal } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../context/LanguageContext'
+import LanguageToggle from '../components/LanguageToggle'
 import { portals } from './portalConfig'
 
 const initials = (name) =>
@@ -19,6 +21,7 @@ const barClass = ({ isActive }) =>
 
 export default function PortalLayout({ role }) {
   const { user, logout } = useAuth()
+  const { t } = useLang()
   const navigate = useNavigate()
   const [moreOpen, setMoreOpen] = useState(false)
   const [userOpen, setUserOpen] = useState(false)
@@ -32,6 +35,8 @@ export default function PortalLayout({ role }) {
   const sheetItems = items.filter((i) => !i.mobile)
   const bell = items.find((i) => i.path === 'notifications')
   const to = (i) => `/${role}/${i.path}`
+  const label = (i) => t(`nav.${i.path}`, i.label)
+  const shortLabel = (i) => (i.short ? t(`short.${i.path}`, i.short) : label(i))
 
   const signOut = () => { logout(); navigate('/login') }
   const closeAll = () => { setMoreOpen(false); setUserOpen(false); setSheetOpen(false) }
@@ -48,25 +53,26 @@ export default function PortalLayout({ role }) {
             <span className="text-base font-bold">LawSphere</span>
           </div>
 
-          <div className="relative ml-6 hidden w-96 md:block">
-            <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+          <div className="relative ms-6 hidden w-96 md:block">
+            <Search size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
-              aria-label="Search"
-              placeholder="Search cases, clients, documents…"
-              className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 pl-10 pr-3 text-sm"
+              aria-label={t('searchLabel')}
+              placeholder={t('search')}
+              className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 ps-10 pe-3 text-sm"
             />
           </div>
 
-          <div className="ml-auto flex items-center gap-1 md:gap-3">
+          <div className="ms-auto flex items-center gap-1.5 md:gap-3">
             <button
-              aria-label="Search"
+              aria-label={t('searchLabel')}
               onClick={() => setSearchOpen((v) => !v)}
               className="rounded-lg p-2.5 text-slate-600 hover:bg-slate-100 md:hidden"
             >
               <Search size={20} />
             </button>
+            <LanguageToggle />
             {bell && (
-              <Link to={to(bell)} aria-label="Notifications" className="hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:block">
+              <Link to={to(bell)} aria-label={t('notifications')} className="hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:block">
                 <Bell size={20} />
               </Link>
             )}
@@ -74,23 +80,23 @@ export default function PortalLayout({ role }) {
               <button
                 onClick={() => { setUserOpen((v) => !v); setMoreOpen(false) }}
                 className="flex items-center gap-2 rounded-lg p-1 hover:bg-slate-100"
-                aria-label="Account menu"
+                aria-label={t('account')}
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0B2239] text-xs font-semibold text-white">
                   {initials(user.name)}
                 </span>
-                <span className="hidden text-left leading-tight md:block">
+                <span className="hidden text-start leading-tight md:block">
                   <span className="block text-sm font-medium">{user.name}</span>
-                  <span className="block text-xs capitalize text-slate-600">{role} portal</span>
+                  <span className="block text-xs text-slate-600">{t(`role.${role}`)} {t('portal')}</span>
                 </span>
                 <ChevronDown size={16} className="hidden text-slate-500 md:block" />
               </button>
               {userOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={closeAll} />
-                  <div className="absolute right-0 z-20 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+                  <div className="absolute end-0 z-20 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
                     <button onClick={signOut} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-slate-50">
-                      <LogOut size={16} /> Sign out
+                      <LogOut size={16} /> {t('signOut')}
                     </button>
                   </div>
                 </>
@@ -103,8 +109,8 @@ export default function PortalLayout({ role }) {
           <div className="border-t border-slate-100 px-4 py-3 md:hidden">
             <input
               autoFocus
-              aria-label="Search"
-              placeholder="Search cases, clients, documents…"
+              aria-label={t('searchLabel')}
+              placeholder={t('search')}
               className="h-11 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm"
             />
           </div>
@@ -117,7 +123,7 @@ export default function PortalLayout({ role }) {
             return (
               <NavLink key={i.path} to={to(i)} className={tabClass}>
                 <Icon size={16} />
-                {i.label}
+                {label(i)}
               </NavLink>
             )
           })}
@@ -127,12 +133,12 @@ export default function PortalLayout({ role }) {
                 onClick={() => { setMoreOpen((v) => !v); setUserOpen(false) }}
                 className="flex h-12 items-center gap-1.5 border-b-2 border-transparent px-3.5 text-sm text-slate-600 hover:text-slate-900"
               >
-                More <ChevronDown size={16} />
+                {t('more')} <ChevronDown size={16} />
               </button>
               {moreOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={closeAll} />
-                  <div className="absolute right-0 top-12 z-20 w-60 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+                  <div className="absolute end-0 top-12 z-20 w-60 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
                     {moreItems.map((i) => {
                       const Icon = i.icon
                       return (
@@ -143,7 +149,7 @@ export default function PortalLayout({ role }) {
                           className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-slate-50"
                         >
                           <Icon size={18} className="text-slate-600" />
-                          {i.label}
+                          {label(i)}
                         </NavLink>
                       )
                     })}
@@ -166,14 +172,14 @@ export default function PortalLayout({ role }) {
           return (
             <NavLink key={i.path} to={to(i)} className={barClass}>
               <Icon size={22} />
-              {i.short ?? i.label}
+              {shortLabel(i)}
             </NavLink>
           )
         })}
         {sheetItems.length > 0 && (
           <button onClick={() => setSheetOpen(true)} className="flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-600">
             <MoreHorizontal size={22} />
-            More
+            {t('more')}
           </button>
         )}
       </nav>
@@ -182,9 +188,9 @@ export default function PortalLayout({ role }) {
       {sheetOpen && (
         <div className="md:hidden">
           <div className="fixed inset-0 z-40 bg-slate-900/55" onClick={closeAll} />
-          <div role="dialog" aria-label="More" className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl">
+          <div role="dialog" aria-label={t('more')} className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl">
             <div className="mx-auto mb-3 h-1 w-10 rounded bg-slate-300" />
-            <div className="mb-3 font-semibold">More</div>
+            <div className="mb-3 font-semibold">{t('more')}</div>
             <div className="grid grid-cols-3 gap-2.5">
               {sheetItems.map((i) => {
                 const Icon = i.icon
@@ -196,13 +202,13 @@ export default function PortalLayout({ role }) {
                     className="flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-xl bg-slate-100 p-2 text-center text-xs font-medium"
                   >
                     <Icon size={22} className="text-teal-700" />
-                    {i.label}
+                    {label(i)}
                   </NavLink>
                 )
               })}
             </div>
             <button onClick={signOut} className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 text-sm text-slate-600">
-              <LogOut size={16} /> Sign out
+              <LogOut size={16} /> {t('signOut')}
             </button>
           </div>
         </div>
