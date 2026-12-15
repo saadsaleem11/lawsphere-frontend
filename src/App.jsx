@@ -16,6 +16,7 @@ import SavedJudgments from './portals/lawyer/SavedJudgments'
 import Notifications from './portals/lawyer/Notifications'
 import ProfileSettings from './portals/lawyer/ProfileSettings'
 import Messages from './portals/lawyer/Messages'
+import Reports from './portals/lawyer/Reports'
 // Add each finished page here as: 'role/path': Component
 const realPages = {
   'lawyer/dashboard': LawyerDashboard,
@@ -29,6 +30,7 @@ const realPages = {
   'lawyer/notifications': Notifications,
   'lawyer/settings': ProfileSettings,
   'lawyer/messages': Messages,
+    'lawyer/reports': Reports,
 
 
 }
