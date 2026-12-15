@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LanguageContext'
 import LanguageToggle from '../components/LanguageToggle'
 import { portals } from './portalConfig'
+import { useNotifications } from '../context/NotificationsContext'
 
 const initials = (name) =>
   name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
@@ -22,6 +23,7 @@ const barClass = ({ isActive }) =>
 export default function PortalLayout({ role }) {
   const { user, logout } = useAuth()
   const { t } = useLang()
+    const { unread } = useNotifications()
   const navigate = useNavigate()
   const [moreOpen, setMoreOpen] = useState(false)
   const [userOpen, setUserOpen] = useState(false)
@@ -72,8 +74,17 @@ export default function PortalLayout({ role }) {
             </button>
             <LanguageToggle />
             {bell && (
-              <Link to={to(bell)} aria-label={t('notifications')} className="hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:block">
+                            <Link
+                to={to(bell)}
+                aria-label={`${t('notifications')}${unread ? ` (${unread} unread)` : ''}`}
+                className="relative hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:block"
+              >
                 <Bell size={20} />
+                {unread > 0 && (
+                  <span className="absolute -end-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold text-white">
+                    {unread}
+                  </span>
+                )}
               </Link>
             )}
             <div className="relative">

@@ -4,6 +4,8 @@ import { BrowserRouter } from 'react-router-dom'
 import { LanguageProvider } from './context/LanguageContext'
 import { AuthProvider } from './context/AuthContext'
 import { LawyerDataProvider } from './context/LawyerDataContext'
+import { SavedProvider } from './context/SavedContext'
+import { NotificationsProvider } from './context/NotificationsContext'
 import App from './App'
 import './index.css'
 
@@ -13,7 +15,11 @@ createRoot(document.getElementById('root')).render(
       <LanguageProvider>
         <AuthProvider>
           <LawyerDataProvider>
-            <App />
+            <SavedProvider>
+              <NotificationsProvider>
+                <App />
+              </NotificationsProvider>
+            </SavedProvider>
           </LawyerDataProvider>
         </AuthProvider>
       </LanguageProvider>

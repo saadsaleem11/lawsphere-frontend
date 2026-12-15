@@ -27,3 +27,7 @@ export async function getCase(id) {
   if (!found) throw new Error('Case not found')
   return found
 }
+export async function getCasesByIds(ids) {
+  await delay(300)
+  return ids.map((id) => cases.find((c) => c.id === id)).filter(Boolean)
+}

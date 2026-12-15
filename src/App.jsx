@@ -11,6 +11,11 @@ import MyCases from './portals/lawyer/MyCases'
 import Clients from './portals/lawyer/Clients'
 import Hearings from './portals/lawyer/Hearings'
 import UploadDocuments from './portals/lawyer/UploadDocuments'
+import CaseLawLibrary from './portals/lawyer/CaseLawLibrary'
+import SavedJudgments from './portals/lawyer/SavedJudgments'
+import Notifications from './portals/lawyer/Notifications'
+import ProfileSettings from './portals/lawyer/ProfileSettings'
+import Messages from './portals/lawyer/Messages'
 // Add each finished page here as: 'role/path': Component
 const realPages = {
   'lawyer/dashboard': LawyerDashboard,
@@ -19,6 +24,11 @@ const realPages = {
   'lawyer/clients': Clients,
   'lawyer/hearings': Hearings,
   'lawyer/upload': UploadDocuments,
+  'lawyer/library': CaseLawLibrary,
+  'lawyer/saved': SavedJudgments,
+  'lawyer/notifications': Notifications,
+  'lawyer/settings': ProfileSettings,
+  'lawyer/messages': Messages,
 
 
 }

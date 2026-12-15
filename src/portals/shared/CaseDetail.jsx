@@ -3,10 +3,12 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { getCase } from '../../services/api'
 import Disclaimer from '../../components/Disclaimer'
+import { useSaved } from '../../context/SavedContext'
 
 export default function CaseDetail() {
   const { id } = useParams()
   const { user } = useAuth()
+  const { isSaved, toggle } = useSaved()
   const [c, setC] = useState(null)
   const [error, setError] = useState('')
 
@@ -38,7 +40,12 @@ export default function CaseDetail() {
             Citation: {c.citation}<br />Court: {c.court}<br />Year: {c.year}<br />
             Language: {c.language === 'UR' ? 'Urdu' : 'English'}<br />Match: {Math.round(c.score * 100)}%
           </p>
-          <button className="mt-3 w-full rounded-md bg-teal-800 py-2 text-sm font-semibold text-white">Save judgment</button>
+          <button
+  onClick={() => toggle(c.id)}
+  className={`mt-3 w-full rounded-md py-2 text-sm font-semibold ${isSaved(c.id) ? 'border border-teal-800 text-teal-800' : 'bg-teal-800 text-white'}`}
+>
+  {isSaved(c.id) ? 'Saved ✓ (tap to remove)' : 'Save judgment'}
+</button>
           <p className="mt-2 text-xs text-slate-600">The link to the original judgment will be added once a verified dataset is connected.</p>
         </aside>
       </div>
