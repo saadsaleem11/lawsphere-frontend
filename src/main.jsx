@@ -5,6 +5,7 @@ import { LanguageProvider } from './context/LanguageContext'
 import { AuthProvider } from './context/AuthContext'
 import { LawyerDataProvider } from './context/LawyerDataContext'
 import { SavedProvider } from './context/SavedContext'
+import { HireProvider } from './context/HireContext'
 import { NotificationsProvider } from './context/NotificationsContext'
 import App from './App'
 import './index.css'
@@ -16,9 +17,11 @@ createRoot(document.getElementById('root')).render(
         <AuthProvider>
           <LawyerDataProvider>
             <SavedProvider>
-              <NotificationsProvider>
-                <App />
-              </NotificationsProvider>
+              <HireProvider>
+                <NotificationsProvider>
+                  <App />
+                </NotificationsProvider>
+              </HireProvider>
             </SavedProvider>
           </LawyerDataProvider>
         </AuthProvider>

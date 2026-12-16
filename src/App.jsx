@@ -17,6 +17,9 @@ import Notifications from './portals/lawyer/Notifications'
 import ProfileSettings from './portals/lawyer/ProfileSettings'
 import Messages from './portals/lawyer/Messages'
 import Reports from './portals/lawyer/Reports'
+import Signup from './pages/Signup'
+import Requests from './portals/lawyer/Requests'
+import FindLawyer from './portals/client/FindLawyer'
 // Add each finished page here as: 'role/path': Component
 const realPages = {
   'lawyer/dashboard': LawyerDashboard,
@@ -31,6 +34,8 @@ const realPages = {
   'lawyer/settings': ProfileSettings,
   'lawyer/messages': Messages,
     'lawyer/reports': Reports,
+      'lawyer/requests': Requests,
+  'client/lawyers': FindLawyer,
 
 
 }
@@ -39,11 +44,13 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
       {Object.keys(portals).map((role) => (
         <Route
           key={role}
           path={`/${role}`}
           element={<ProtectedRoute role={role}><PortalLayout role={role} /></ProtectedRoute>}
+          
         >
           <Route index element={<Navigate to="dashboard" replace />} />
           {portals[role].map((item) => {

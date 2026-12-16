@@ -1,12 +1,20 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Scale, Languages, Link2, ShieldCheck, Eye, EyeOff } from 'lucide-react'
-import { users } from '../data/users'
+import { allUsers } from '../data/accounts'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LanguageContext'
 import LanguageToggle from '../components/LanguageToggle'
 
-const roles = ['lawyer', 'judge', 'police', 'forensic']
+const roles = ['lawyer', 'client', 'judge', 'police', 'forensic']
+
+const demoEmail = {
+  lawyer: 'lawyer@lawsphere.pk',
+  client: 'client1@example.com',
+  judge: 'judge@lawsphere.pk',
+  police: 'police@lawsphere.pk',
+  forensic: 'forensic@lawsphere.pk',
+}
 
 const features = [
   { icon: Languages, title: 'login.f1t', text: 'login.f1d' },
@@ -17,7 +25,7 @@ const features = [
 export default function Login() {
   const { t } = useLang()
   const [role, setRole] = useState('lawyer')
-  const [email, setEmail] = useState('lawyer@lawsphere.pk')
+  const [email, setEmail] = useState(demoEmail.lawyer)
   const [password, setPassword] = useState('1234')
   const [show, setShow] = useState(false)
   const [remember, setRemember] = useState(true)
@@ -28,7 +36,7 @@ export default function Login() {
 
   function pickRole(r) {
     setRole(r)
-    setEmail(`${r}@lawsphere.pk`)
+    setEmail(demoEmail[r])
     setError('')
   }
 
@@ -37,13 +45,15 @@ export default function Login() {
     setError('')
     setLoading(true)
     setTimeout(() => {
-      const found = users.find((u) => u.email === email.trim() && u.password === password)
+      const found = allUsers().find(
+        (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.password === password,
+      )
       if (!found) {
         setError('login.errInvalid')
       } else if (found.role !== role) {
         setError('login.errRole')
       } else {
-        setUser(found)
+        setUser(found, remember)
         navigate(`/${found.role}`)
         return
       }
@@ -101,14 +111,14 @@ export default function Login() {
 
           <div>
             <div className="mb-2 text-sm font-semibold">{t('login.iam')}</div>
-            <div role="group" aria-label={t('login.iam')} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div role="group" aria-label={t('login.iam')} className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {roles.map((r) => (
                 <button
                   type="button"
                   key={r}
                   aria-pressed={role === r}
                   onClick={() => pickRole(r)}
-                  className={`min-h-[44px] rounded-lg border text-sm ${
+                  className={`min-h-[44px] rounded-lg border text-[13px] ${
                     role === r ? 'border-[#0B2239] bg-[#0B2239] font-semibold text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
@@ -159,6 +169,10 @@ export default function Login() {
             {loading ? t('login.signingin') : t('login.signin')}
           </button>
 
+          <p className="text-center text-sm text-slate-700">
+            {t('login.noAccount', 'New to LawSphere?')}{' '}
+            <Link to="/signup" className="font-semibold text-teal-700 hover:underline">{t('login.create', 'Create an account')}</Link>
+          </p>
           <p className="text-center text-[13px] text-slate-600">{t('login.demo')}</p>
           <p className="text-center text-xs leading-relaxed text-slate-600">{t('login.disclaimer')}</p>
         </form>

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useLawyerData } from '../../context/LawyerDataContext'
+import { STAGES } from '../../data/stages'
 
-const empty = { title: '', type: 'Criminal', court: '', status: 'In progress', clientId: '', nextHearing: '' }
+const empty = { title: '', type: 'Criminal', court: '', status: 'In progress', clientId: '', nextHearing: '', stage: 'Filed', update: '' }
 const statuses = ['In progress', 'Awaiting hearing', 'Closed']
 const field = 'h-10 rounded-md border border-slate-300 bg-white px-3 text-sm'
 
@@ -60,6 +61,21 @@ export default function MyCases() {
             <option value="">No client</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
+                    <label className="flex flex-col gap-1 text-sm text-slate-600">
+            Progress stage (shown to the client)
+            <select className={field} value={form.stage || 'Filed'} onChange={set('stage')}>
+              {STAGES.map((s) => <option key={s}>{s}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm text-slate-600 sm:col-span-2">
+            Update for the client (optional)
+            <textarea
+              className="min-h-[72px] rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+              maxLength={300}
+              value={form.update || ''}
+              onChange={set('update')}
+            />
+          </label>
           <label className="flex items-center gap-2 text-sm text-slate-600 sm:col-span-2">
             Next hearing
             <input type="date" className={field} value={form.nextHearing} onChange={set('nextHearing')} />

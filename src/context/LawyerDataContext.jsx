@@ -41,13 +41,21 @@ export function LawyerDataProvider({ children }) {
   const value = {
     clients,
     cases,
-    addClient: (c) => setClients((l) => [...l, { ...c, id: nextId(l) }]),
+       addClient: (c) => {
+      const id = nextId(clients)
+      setClients((l) => [...l, { ...c, id }])
+      return id
+    },
     updateClient: (c) => setClients((l) => l.map((x) => (x.id === c.id ? c : x))),
     deleteClient: (id) => {
       setClients((l) => l.filter((x) => x.id !== id))
       setCases((l) => l.map((x) => (x.clientId === id ? { ...x, clientId: null } : x)))
     },
-    addCase: (c) => setCases((l) => [...l, { ...c, id: nextId(l) }]),
+       addCase: (c) => {
+      const id = nextId(cases)
+      setCases((l) => [...l, { ...c, id }])
+      return id
+    },
     updateCase: (c) => setCases((l) => l.map((x) => (x.id === c.id ? c : x))),
     deleteCase: (id) => setCases((l) => l.filter((x) => x.id !== id)),
   }

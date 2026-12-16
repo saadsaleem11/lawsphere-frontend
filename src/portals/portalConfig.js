@@ -1,6 +1,7 @@
 import {
   LayoutDashboard, Sparkles, Briefcase, Users, FileUp, Library, Bookmark,
   CalendarDays, MessageSquare, FileText, Bell, Settings, FolderOpen, FlaskConical,
+  Inbox, Search,
 } from 'lucide-react'
 
 export const portals = {
@@ -12,10 +13,20 @@ export const portals = {
     { path: 'upload', label: 'Upload Documents', icon: FileUp },
     { path: 'library', label: 'Case Law Library', icon: Library },
     { path: 'hearings', label: 'Hearings & Calendar', icon: CalendarDays },
+    { path: 'requests', label: 'Client Requests', icon: Inbox, more: true },
     { path: 'saved', label: 'Saved Judgments', icon: Bookmark, more: true },
     { path: 'messages', label: 'Messages', icon: MessageSquare, more: true },
     { path: 'reports', label: 'Reports', icon: FileText, more: true },
     { path: 'notifications', label: 'Notifications', icon: Bell, more: true },
+    { path: 'settings', label: 'Profile & Settings', icon: Settings, more: true },
+  ],
+  client: [
+    { path: 'dashboard', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, mobile: true },
+    { path: 'cases', label: 'My Cases', short: 'Cases', icon: Briefcase, mobile: true },
+    { path: 'lawyers', label: 'Find a Lawyer', short: 'Lawyers', icon: Search, mobile: true },
+    { path: 'messages', label: 'Messages', short: 'Messages', icon: MessageSquare, mobile: true },
+    { path: 'hearings', label: 'Hearings', icon: CalendarDays, more: true },
+    { path: 'documents', label: 'My Documents', icon: FolderOpen, more: true },
     { path: 'settings', label: 'Profile & Settings', icon: Settings, more: true },
   ],
   judge: [
