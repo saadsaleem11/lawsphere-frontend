@@ -2,18 +2,19 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Scale, Languages, Link2, ShieldCheck, Eye, EyeOff } from 'lucide-react'
 import { allUsers } from '../data/accounts'
+import { isSuspended } from '../context/AdminDataContext'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LanguageContext'
 import LanguageToggle from '../components/LanguageToggle'
 
-const roles = ['lawyer', 'client', 'judge', 'police', 'forensic']
-
+const roles = ['lawyer', 'client', 'judge', 'police', 'forensic', 'admin']
 const demoEmail = {
   lawyer: 'lawyer@lawsphere.pk',
   client: 'client1@example.com',
   judge: 'judge@lawsphere.pk',
   police: 'police@lawsphere.pk',
   forensic: 'forensic@lawsphere.pk',
+    admin: 'admin@lawsphere.pk',
 }
 
 const features = [
@@ -50,6 +51,8 @@ export default function Login() {
       )
       if (!found) {
         setError('login.errInvalid')
+              } else if (isSuspended(found.email)) {
+        setError('login.errSuspended')
       } else if (found.role !== role) {
         setError('login.errRole')
       } else {

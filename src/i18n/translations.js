@@ -31,6 +31,7 @@ export const translations = {
     'role.police': 'Police',
     'role.forensic': 'Forensic',
         'role.client': 'Client',
+            'role.admin': 'Admin',
 
     'login.eyebrow': 'Legal research platform',
     'login.headline': 'Legal research, grounded in sources.',
@@ -57,7 +58,7 @@ export const translations = {
     'login.errRole': 'This account does not match the selected role. Choose the right role above.',
     'login.demo': 'Demo: lawyer@lawsphere.pk / 1234',
     'login.disclaimer': 'LawSphere supports legal research. It does not predict case outcomes.',
-
+    'login.errSuspended': 'This account is suspended. Contact the administrator.',
     'dash.welcome': 'Welcome,',
     'dash.sub': 'Legal practice and AI research workspace',
     'dash.newCase': 'New case',
@@ -115,6 +116,7 @@ export const translations = {
     'role.judge': 'جج',
     'role.police': 'پولیس',
     'role.forensic': 'فرانزک',
+        'role.admin': '\u0627\u06CC\u0688\u0645\u0646',
 
     'login.eyebrow': 'قانونی تحقیق کا پلیٹ فارم',
     'login.headline': 'قانونی تحقیق، مستند ذرائع کے ساتھ۔',

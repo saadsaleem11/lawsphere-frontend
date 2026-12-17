@@ -4,6 +4,7 @@ import {
   Inbox, Search,  Gavel, ScrollText, History as HistoryIcon,
     ClipboardList, Package, Activity, Share2,
       Microscope, ArrowLeftRight, ShieldCheck, Archive,
+        BadgeCheck, KeyRound, Cpu, BarChart3, Megaphone,
 } from 'lucide-react'
 
 export const portals = {
@@ -68,5 +69,18 @@ export const portals = {
     { path: 'sharing', label: 'Authorized Case Sharing', icon: Share2, more: true },
     { path: 'notifications', label: 'Notifications', icon: Bell, more: true },
     { path: 'settings', label: 'Profile & Settings', icon: Settings, more: true },
+  ],
+    admin: [
+    { path: 'dashboard', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, mobile: true },
+    { path: 'users', label: 'User Management', short: 'Users', icon: Users, mobile: true },
+    { path: 'verification', label: 'Professional Verification', short: 'Verify', icon: BadgeCheck, mobile: true },
+    { path: 'roles', label: 'Roles & Permissions', icon: KeyRound },
+    { path: 'case-database', label: 'Case Database', icon: Library },
+    { path: 'ai-dataset', label: 'AI & Dataset Management', short: 'AI', icon: Cpu, mobile: true },
+    { path: 'documents', label: 'Document Management', icon: FolderOpen, more: true },
+    { path: 'audit', label: 'Audit Logs', icon: ScrollText, more: true },
+    { path: 'analytics', label: 'Reports & Analytics', icon: BarChart3, more: true },
+    { path: 'announcements', label: 'Announcements', icon: Megaphone, more: true },
+    { path: 'settings', label: 'System Settings', icon: Settings, more: true },
   ],
 }

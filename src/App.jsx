@@ -59,6 +59,18 @@ import EvidenceStorage from './portals/forensic/EvidenceStorage'
 import ForensicSharing from './portals/forensic/ForensicSharing'
 import ForensicNotifications from './portals/forensic/ForensicNotifications'
 import ForensicSettings from './portals/forensic/ForensicSettings'
+import AdminDashboard from './portals/admin/AdminDashboard'
+import UserManagement from './portals/admin/UserManagement'
+import ProfessionalVerification from './portals/admin/ProfessionalVerification'
+import RolesPermissions from './portals/admin/RolesPermissions'
+import CaseDatabase from './portals/admin/CaseDatabase'
+import AiDataset from './portals/admin/AiDataset'
+import DocumentManagement from './portals/admin/DocumentManagement'
+import AuditLogs from './portals/admin/AuditLogs'
+import ReportsAnalytics from './portals/admin/ReportsAnalytics'
+import Announcements from './portals/admin/Announcements'
+import SystemSettings from './portals/admin/SystemSettings'
+
 // Add each finished page here as: 'role/path': Component
 const realPages = {
   'lawyer/dashboard': LawyerDashboard,
@@ -113,6 +125,17 @@ const realPages = {
         'forensic/sharing': ForensicSharing,
     'forensic/notifications': ForensicNotifications,
       'forensic/settings': ForensicSettings,
+        'admin/dashboard': AdminDashboard,
+      'admin/users': UserManagement,
+    'admin/verification': ProfessionalVerification,
+      'admin/roles': RolesPermissions,
+        'admin/case-database': CaseDatabase,
+          'admin/ai-dataset': AiDataset,
+    'admin/documents': DocumentManagement,
+      'admin/audit': AuditLogs,
+        'admin/analytics': ReportsAnalytics,
+          'admin/announcements': Announcements,
+      'admin/settings': SystemSettings,
 }
 
 export default function App() {

@@ -7,6 +7,7 @@ import { LawyerDataProvider } from './context/LawyerDataContext'
 import { JudgeDataProvider } from './context/JudgeDataContext'
 import { PoliceDataProvider } from './context/PoliceDataContext'
 import { ForensicDataProvider } from './context/ForensicDataContext'
+import { AdminDataProvider } from './context/AdminDataContext'
 import { SavedProvider } from './context/SavedContext'
 import { HireProvider } from './context/HireContext'
 import { NotificationsProvider } from './context/NotificationsContext'
@@ -22,6 +23,7 @@ createRoot(document.getElementById('root')).render(
             <JudgeDataProvider>
               <PoliceDataProvider>
                <ForensicDataProvider>
+               <AdminDataProvider>
                 <SavedProvider>
                   <HireProvider>
                     <NotificationsProvider>
@@ -29,6 +31,7 @@ createRoot(document.getElementById('root')).render(
                     </NotificationsProvider>
                   </HireProvider>
                 </SavedProvider>
+               </AdminDataProvider>
                </ForensicDataProvider>
               </PoliceDataProvider>
             </JudgeDataProvider>

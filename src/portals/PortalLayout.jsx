@@ -9,6 +9,7 @@ import { useNotifications } from '../context/NotificationsContext'
 import { useJudgeData } from '../context/JudgeDataContext'
 import { usePoliceData } from '../context/PoliceDataContext'
 import { useForensicData } from '../context/ForensicDataContext'
+import AnnouncementBanner from '../components/AnnouncementBanner'
 
 const initials = (name) =>
   name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
@@ -180,6 +181,7 @@ export default function PortalLayout({ role }) {
       </div>
 
       <main className="mx-auto w-full max-w-6xl px-4 py-5 pb-28 sm:px-6 md:px-8 md:py-8">
+                <AnnouncementBanner role={role} />
         <Outlet />
       </main>
 
