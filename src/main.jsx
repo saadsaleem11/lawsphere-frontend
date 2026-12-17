@@ -13,6 +13,7 @@ import { HireProvider } from './context/HireContext'
 import { NotificationsProvider } from './context/NotificationsContext'
 import App from './App'
 import './index.css'
+import AutoTranslate from './i18n/AutoTranslate'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -27,7 +28,8 @@ createRoot(document.getElementById('root')).render(
                 <SavedProvider>
                   <HireProvider>
                     <NotificationsProvider>
-                      <App />
+                    <AutoTranslate /> 
+                    <App />
                     </NotificationsProvider>
                   </HireProvider>
                 </SavedProvider>
