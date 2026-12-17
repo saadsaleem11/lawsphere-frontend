@@ -105,7 +105,7 @@ export default function PersonsInvolved() {
             className={`rounded-xl border p-4 text-start ${role === c.role ? 'border-teal-600 bg-teal-50' : 'border-slate-200 bg-white'}`}
           >
             <div className="text-2xl font-bold text-teal-700">{c.n}</div>
-            <div className="text-sm text-slate-600">{c.role === 'Accused' ? 'Accused' : `${c.role}s`}</div>
+                       <div className="text-sm text-slate-600">{c.role === 'Accused' ? 'Accused' : c.role === 'Witness' ? 'Witnesses' : `${c.role}s`}</div>
           </button>
         ))}
       </div>

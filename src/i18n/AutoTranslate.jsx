@@ -29,11 +29,21 @@ const compiled = Object.entries(patterns).map(([en, ur]) => {
 
 const word = (s) => phrases[s] || lower.get(s.toLowerCase())
 
+// A gap may hold a name or a number, but not an English sentence: that would
+// leave half-English, half-Urdu text, so the pattern is skipped instead.
+const looksEnglish = (v) => /\b[a-z]{3,}\b/.test(v) && !/[\u0600-\u06FF]/.test(v)
+
 function fill(p, m) {
-  return p.ur.replace(/\{(#?\d)\}/g, (_, key) => {
+  let ok = true
+  const out = p.ur.replace(/\{(#?\d)\}/g, (_, key) => {
     const v = m[p.groups.indexOf(key) + 1] ?? ''
-    return key.startsWith('#') ? v : word(v.trim()) || v
+    if (key.startsWith('#')) return v
+    const t = word(v.trim())
+    if (t) return t
+    if (looksEnglish(v)) ok = false
+    return v
   })
+  return ok ? out : null
 }
 
 function lookup(s) {
@@ -41,7 +51,8 @@ function lookup(s) {
   if (direct) return direct
   for (const p of compiled) {
     const m = s.match(p.re)
-    if (m) return fill(p, m)
+    const out = m && fill(p, m)
+    if (out) return out
   }
   const end = s.match(/^(.+?)([.:!?…]+)$/)
   if (end) {
@@ -85,10 +96,10 @@ function note(s) {
 
 function translate(raw, log = true) {
   const core = raw.trim()
-    if (!core || !/[A-Za-z]/.test(core) || /[\u0600-\u06FF]/.test(core)) return null
+  if (!core || !/[A-Za-z]/.test(core)) return null
   const ur = lookup(core)
   if (!ur) {
-    if (log) note(core)
+    if (log && !/[\u0600-\u06FF]/.test(core)) note(core)
     return null
   }
   return raw.replace(core, ur)
@@ -161,6 +172,7 @@ function doAttrs(el) {
 }
 
 function doElement(el) {
+  if (el && el.tagName === 'TEXTAREA' && !el.closest('[data-no-translate]')) return doAttrs(el)
   if (skipped(el)) return
   doAttrs(el)
   const kids = [...el.childNodes]
