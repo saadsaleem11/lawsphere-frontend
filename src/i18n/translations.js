@@ -190,5 +190,12 @@ export const translations = {
     'signup.errMatch': 'پاس ورڈ آپس میں مطابقت نہیں رکھتے۔',
     'signup.errAgree': 'جاری رکھنے کے لیے اتفاق کریں۔',
     'signup.demoNote': 'ڈیمو: اکاؤنٹ صرف اسی براؤزر میں محفوظ ہوتا ہے۔',
+        'nav.assigned': 'تفویض شدہ مقدمات',
+    'nav.calendar': 'عدالتی کیلنڈر',
+    'nav.case-documents': 'مقدمے کی دستاویزات',
+    'nav.legal-research': 'قانونی تحقیق',
+    'nav.ai-assistant': 'اے آئی تحقیقی معاون',
+    'nav.orders': 'فیصلے اور احکامات',
+    'nav.history': 'مقدمے کی تاریخ',
   },
 }

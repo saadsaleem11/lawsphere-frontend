@@ -26,6 +26,10 @@ import ClientHearings from './portals/client/ClientHearings'
 import ClientMessages from './portals/client/ClientMessages'
 import ClientDocuments from './portals/client/ClientDocuments'
 import ClientSettings from './portals/client/ClientSettings'
+import JudgeDashboard from './portals/judge/JudgeDashboard'
+import AssignedCases from './portals/judge/AssignedCases'
+import JudgeCaseDetail from './portals/judge/JudgeCaseDetail'
+import CourtCalendar from './portals/judge/CourtCalendar'
 // Add each finished page here as: 'role/path': Component
 const realPages = {
   'lawyer/dashboard': LawyerDashboard,
@@ -48,6 +52,9 @@ const realPages = {
   'client/messages': ClientMessages,
   'client/documents': ClientDocuments,
   'client/settings': ClientSettings,
+    'judge/dashboard': JudgeDashboard,
+  'judge/assigned': AssignedCases,
+  'judge/calendar': CourtCalendar,
 
 
 }
@@ -76,6 +83,7 @@ export default function App() {
             )
           })}
           <Route path="research/:id" element={<CaseDetail />} />
+                    {role === 'judge' && <Route path="assigned/:id" element={<JudgeCaseDetail />} />}
         </Route>
       ))}
       <Route path="*" element={<Navigate to="/login" replace />} />

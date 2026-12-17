@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Sparkles, Briefcase, Users, FileUp, Library, Bookmark,
   CalendarDays, MessageSquare, FileText, Bell, Settings, FolderOpen, FlaskConical,
-  Inbox, Search,
+  Inbox, Search,  Gavel, ScrollText, History as HistoryIcon,
 } from 'lucide-react'
 
 export const portals = {
@@ -29,10 +29,17 @@ export const portals = {
     { path: 'documents', label: 'My Documents', icon: FolderOpen, more: true },
     { path: 'settings', label: 'Profile & Settings', icon: Settings, more: true },
   ],
-  judge: [
+   judge: [
     { path: 'dashboard', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, mobile: true },
-    { path: 'research', label: 'Legal research', short: 'Research', icon: Sparkles, mobile: true },
-    { path: 'case-files', label: 'Case files', short: 'Cases', icon: FolderOpen, mobile: true },
+    { path: 'assigned', label: 'Assigned Cases', short: 'Cases', icon: Briefcase, mobile: true },
+    { path: 'calendar', label: 'Court Calendar', short: 'Calendar', icon: CalendarDays, mobile: true },
+    { path: 'case-documents', label: 'Case Documents', icon: FolderOpen },
+    { path: 'legal-research', label: 'Legal Research', short: 'Research', icon: Search, mobile: true },
+    { path: 'ai-assistant', label: 'AI Research Assistant', icon: Sparkles },
+    { path: 'orders', label: 'Judgments & Orders', icon: Gavel, more: true },
+    { path: 'history', label: 'Case History', icon: HistoryIcon, more: true },
+    { path: 'notifications', label: 'Notifications', icon: Bell, more: true },
+    { path: 'settings', label: 'Profile & Settings', icon: Settings, more: true },
   ],
   police: [
     { path: 'dashboard', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, mobile: true },
