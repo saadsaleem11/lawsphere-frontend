@@ -28,8 +28,8 @@ createRoot(document.getElementById('root')).render(
                 <SavedProvider>
                   <HireProvider>
                     <NotificationsProvider>
-                    <AutoTranslate /> 
-                    <App />
+                     <AutoTranslate /> 
+                     <App />
                     </NotificationsProvider>
                   </HireProvider>
                 </SavedProvider>
