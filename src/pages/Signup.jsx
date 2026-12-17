@@ -1,23 +1,39 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Scale, Eye, EyeOff } from 'lucide-react'
+import {
+  Scale, Eye, EyeOff, ArrowRight, User, Mail, Phone, Lock,
+  Briefcase, UserRound, Gavel, ShieldCheck, Microscope,
+} from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LanguageContext'
 import LanguageToggle from '../components/LanguageToggle'
+import LoginShowcase from '../components/auth/LoginShowcase'
 import { emailTaken, registerUser } from '../data/accounts'
 
-const roles = ['lawyer', 'client', 'judge', 'police', 'forensic']
+const roles = [
+  { id: 'lawyer', icon: Briefcase },
+  { id: 'client', icon: UserRound },
+  { id: 'judge', icon: Gavel },
+  { id: 'police', icon: ShieldCheck },
+  { id: 'forensic', icon: Microscope },
+]
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE = /^[+\d][\d\s-]{6,}$/
-const input = 'h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 text-[15px]'
 
-function Field({ id, label, error, hint, children }) {
+const box =
+  'flex h-12 items-center gap-2.5 rounded-lg border bg-white px-3.5 text-slate-500 transition focus-within:border-[#C9A45C] focus-within:ring-4 focus-within:ring-[#C9A45C]/15 hover:border-[#C9A45C]'
+const inner = 'h-full w-full bg-transparent text-[15px] text-slate-900 outline-none placeholder:text-slate-400'
+
+function Field({ id, label, error, hint, icon: Icon, children, delay }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold">{label}</label>
-      {children}
-      {hint && !error && <p className="text-xs text-slate-600">{hint}</p>}
-      {error && <p id={`${id}-err`} role="alert" className="text-sm text-red-700">{error}</p>}
+    <div className="ls-up flex flex-col gap-1.5" style={{ animationDelay: delay }}>
+      <label htmlFor={id} className="text-[13px] text-slate-700">{label}</label>
+      <div className={`${box} ${error ? 'border-red-400' : 'border-[#DAD5C9]'}`}>
+        {Icon && <Icon size={17} />}
+        {children}
+      </div>
+      {hint && !error && <p className="text-xs text-slate-500">{hint}</p>}
+      {error && <p id={`${id}-err`} role="alert" className="text-xs text-red-700">{error}</p>}
     </div>
   )
 }
@@ -62,122 +78,128 @@ export default function Signup() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#0B2239] lg:flex-row">
-      <div className="absolute end-4 top-4 z-10">
-        <LanguageToggle />
-      </div>
-
-      <div className="relative overflow-hidden px-6 pb-14 pt-9 text-white lg:flex lg:w-[42%] lg:flex-col lg:justify-between lg:p-16">
-        <Scale className="pointer-events-none absolute -bottom-24 -end-24 text-white/5" size={420} strokeWidth={0.6} />
-        <div className="relative flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700">
-            <Scale size={22} />
+    <div className="flex min-h-screen bg-[#FBF9F4]">
+      {/* Form side */}
+      <div className="relative flex flex-1 flex-col px-6 py-6 sm:px-10 lg:px-16">
+        <div className="ls-up flex items-center justify-between" style={{ animationDelay: '.1s' }}>
+          <div className="flex items-center gap-2.5 text-[#0E1A2B]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-[#B8913F] text-[#B8913F]">
+              <Scale size={18} />
+            </span>
+            <span className="font-serif text-xl">LawSphere</span>
           </div>
-          <span className="text-xl font-bold">LawSphere</span>
+          <LanguageToggle />
         </div>
-        <div className="relative mt-8 lg:mt-0">
-          <h1 className="text-[28px] font-bold leading-tight lg:text-[38px] lg:leading-[1.2]">{t('signup.title', 'Create your account')}</h1>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-300 lg:text-base">
-            {t('signup.sub', 'Choose your role so you get the right workspace.')}
-          </p>
-        </div>
-        <div className="relative hidden text-sm text-slate-300 lg:block">{t('login.footer')}</div>
-      </div>
 
-      <div className="-mt-6 flex-1 rounded-t-3xl bg-white px-6 pb-10 pt-7 lg:mt-0 lg:flex lg:items-center lg:justify-center lg:rounded-none lg:bg-slate-50 lg:p-8">
-        <form onSubmit={submit} noValidate className="mx-auto flex w-full max-w-md flex-col gap-4 lg:rounded-2xl lg:border lg:border-slate-200 lg:bg-white lg:p-9 lg:shadow-sm">
+        <form onSubmit={submit} noValidate className="mx-auto my-auto flex w-full max-w-md flex-col gap-4 py-8">
           <div>
-            <div className="mb-2 text-sm font-semibold">{t('login.iam')}</div>
+            <h1 className="ls-up font-serif text-[30px] text-[#0E1A2B]" style={{ animationDelay: '.25s' }}>
+              {t('signup.title', 'Create your account')}
+            </h1>
+            <div className="ls-up mb-3 mt-2 h-0.5 w-10 bg-gradient-to-r from-[#E3C98F] to-[#A9853F]" style={{ animationDelay: '.3s' }} />
+            <p className="ls-up text-sm text-slate-500" style={{ animationDelay: '.35s' }}>
+              {t('signup.sub', 'Choose your role so you get the right workspace.')}
+            </p>
+          </div>
+
+          {/* Role cards */}
+          <div className="ls-up" style={{ animationDelay: '.4s' }}>
+            <div className="mb-1.5 text-[13px] text-slate-700">{t('login.iam')}</div>
             <div role="group" aria-label={t('login.iam')} className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {roles.map((r) => (
-                <button
-                  type="button"
-                  key={r}
-                  aria-pressed={f.role === r}
-                  onClick={() => setF({ ...f, role: r })}
-                  className={`min-h-[44px] rounded-lg border text-[13px] ${
-                    f.role === r ? 'border-[#0B2239] bg-[#0B2239] font-semibold text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  {t(`role.${r}`)}
-                </button>
-              ))}
+              {roles.map(({ id, icon: Icon }) => {
+                const active = f.role === id
+                return (
+                  <button
+                    type="button"
+                    key={id}
+                    aria-pressed={active}
+                    onClick={() => setF({ ...f, role: id })}
+                    className={`flex flex-col items-center gap-1 rounded-lg border px-1 py-2.5 text-xs transition ${
+                      active
+                        ? 'border-[#0E1A2B] bg-[#0E1A2B] text-white'
+                        : 'border-[#E6E1D6] bg-white text-slate-600 hover:border-[#C9A45C] hover:text-[#0E1A2B]'
+                    }`}
+                  >
+                    <Icon size={18} className={active ? 'text-[#E3C98F]' : ''} />
+                    {t(`role.${id}`)}
+                  </button>
+                )
+              })}
             </div>
           </div>
 
-          <Field id="name" label={t('signup.name', 'Full name')} error={errors.name}>
-            <input id="name" className={input} value={f.name} onChange={set('name')} autoComplete="name" {...aria('name')} />
+          <Field id="name" label={t('signup.name', 'Full name')} error={errors.name} icon={User} delay=".45s">
+            <input id="name" className={inner} value={f.name} onChange={set('name')} autoComplete="name" {...aria('name')} />
           </Field>
 
-          <Field id="email" label={t('signup.email', 'Email')} error={errors.email}>
-            <input id="email" dir="ltr" className={`${input} text-start`} value={f.email} onChange={set('email')} autoComplete="email" {...aria('email')} />
-          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id="email" label={t('signup.email', 'Email')} error={errors.email} icon={Mail} delay=".5s">
+              <input id="email" dir="ltr" className={`${inner} text-start`} value={f.email} onChange={set('email')} placeholder="name@example.com" autoComplete="email" {...aria('email')} />
+            </Field>
+            <Field id="phone" label={t('signup.phone', 'Phone (optional)')} error={errors.phone} icon={Phone} delay=".55s">
+              <input id="phone" dir="ltr" inputMode="tel" className={`${inner} text-start`} value={f.phone} onChange={set('phone')} placeholder="0300-1234567" autoComplete="tel" {...aria('phone')} />
+            </Field>
+          </div>
 
-          <Field id="phone" label={t('signup.phone', 'Phone (optional)')} error={errors.phone}>
-            <input id="phone" dir="ltr" inputMode="tel" className={`${input} text-start`} value={f.phone} onChange={set('phone')} placeholder="0300-1234567" autoComplete="tel" {...aria('phone')} />
-          </Field>
-
-          <Field id="password" label={t('signup.password', 'Password')} error={errors.password} hint={t('signup.hint', 'At least 8 characters, with a letter and a number.')}>
-            <span className="relative block">
-              <input
-                id="password"
-                dir="ltr"
-                className={`${input} pe-12 text-start`}
-                type={show ? 'text' : 'password'}
-                value={f.password}
-                onChange={set('password')}
-                autoComplete="new-password"
-                {...aria('password')}
-              />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id="password" label={t('signup.password', 'Password')} error={errors.password} icon={Lock} delay=".6s">
+              <input id="password" dir="ltr" className={`${inner} text-start`} type={show ? 'text' : 'password'} value={f.password} onChange={set('password')} autoComplete="new-password" {...aria('password')} />
               <button
                 type="button"
                 aria-label={show ? t('login.hide') : t('login.show')}
                 onClick={() => setShow((v) => !v)}
-                className="absolute end-1 top-0.5 flex h-11 w-11 items-center justify-center text-slate-600"
+                className="text-slate-500 hover:text-[#0E1A2B]"
               >
-                {show ? <EyeOff size={20} /> : <Eye size={20} />}
+                {show ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
-            </span>
-          </Field>
+            </Field>
+            <Field id="confirm" label={t('signup.confirm', 'Confirm password')} error={errors.confirm} icon={Lock} delay=".65s">
+              <input id="confirm" dir="ltr" className={`${inner} text-start`} type={show ? 'text' : 'password'} value={f.confirm} onChange={set('confirm')} autoComplete="new-password" {...aria('confirm')} />
+            </Field>
+          </div>
+          {!errors.password && (
+            <p className="-mt-2 text-xs text-slate-500">{t('signup.hint', 'At least 8 characters, with a letter and a number.')}</p>
+          )}
 
-          <Field id="confirm" label={t('signup.confirm', 'Confirm password')} error={errors.confirm}>
-            <input
-              id="confirm"
-              dir="ltr"
-              className={`${input} text-start`}
-              type={show ? 'text' : 'password'}
-              value={f.confirm}
-              onChange={set('confirm')}
-              autoComplete="new-password"
-              {...aria('confirm')}
-            />
-          </Field>
-
-          <div>
-            <label className="flex items-start gap-2.5 text-sm">
+          <div className="ls-up" style={{ animationDelay: '.7s' }}>
+            <label className="flex items-start gap-2.5 text-[13px] text-slate-600">
               <input
                 type="checkbox"
                 checked={f.agree}
                 onChange={(e) => setF({ ...f, agree: e.target.checked })}
-                className="mt-0.5 h-[18px] w-[18px] shrink-0"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#0E1A2B]"
                 aria-invalid={!!errors.agree}
                 aria-describedby={errors.agree ? 'agree-err' : undefined}
               />
               <span>{t('signup.agree', 'I understand that LawSphere supports legal research and does not predict case outcomes.')}</span>
             </label>
-            {errors.agree && <p id="agree-err" role="alert" className="mt-1.5 text-sm text-red-700">{errors.agree}</p>}
+            {errors.agree && <p id="agree-err" role="alert" className="mt-1.5 text-xs text-red-700">{errors.agree}</p>}
           </div>
 
-          <button disabled={loading} className="h-[50px] rounded-lg bg-teal-700 text-base font-semibold text-white disabled:opacity-60">
+          <button
+            disabled={loading}
+            className="ls-up flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0E1A2B] text-[15px] tracking-wide text-white transition hover:-translate-y-px hover:bg-[#1B2D47] disabled:opacity-60"
+            style={{ animationDelay: '.75s' }}
+          >
             {loading ? t('signup.creating', 'Creating account…') : t('signup.submit', 'Create account')}
+            {!loading && <ArrowRight size={17} className="text-[#E3C98F] rtl:rotate-180" />}
           </button>
 
-          <p className="text-center text-sm text-slate-700">
+          <p className="ls-up text-[13px] text-slate-500" style={{ animationDelay: '.85s' }}>
             {t('signup.have', 'Already have an account?')}{' '}
-            <Link to="/login" className="font-semibold text-teal-700 hover:underline">{t('signup.signin', 'Sign in')}</Link>
+            <Link to="/login" className="text-[#9C7A33] hover:underline">{t('signup.signin', 'Sign in')}</Link>
           </p>
-          <p className="text-center text-xs text-slate-600">{t('signup.demoNote', 'Demo: accounts are saved in this browser only.')}</p>
+          <p className="ls-up text-xs text-slate-400" style={{ animationDelay: '.9s' }}>
+            {t('signup.demoNote', 'Demo: accounts are saved in this browser only.')}
+          </p>
         </form>
+      </div>
+
+      {/* Showcase side (large screens only) */}
+      <div className="hidden lg:block lg:w-1/2">
+        <div className="sticky top-0 h-screen">
+          <LoginShowcase className="h-full" />
+        </div>
       </div>
     </div>
   )

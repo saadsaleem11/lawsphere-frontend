@@ -1,0 +1,21 @@
+.ls-panel{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1C3150 0%,#0E1A2B 60%,#09121F 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.ls-frame{position:absolute;inset:14px;border:1px solid rgba(201,164,92,.25);pointer-events:none}
+.ls-court{position:absolute;bottom:14px;left:14px;width:calc(100% - 28px);height:80px;opacity:.08}
+.ls-glow{position:absolute;width:340px;height:340px;border-radius:50%;top:50%;left:50%;margin:-200px 0 0 -170px;background:radial-gradient(circle,rgba(212,175,106,.22),transparent 65%);animation:ls-pulse 5s ease-in-out infinite}
+.ls-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:#E8CF8E;opacity:0;animation:ls-float linear infinite}
+.ls-seal{position:relative;width:min(320px,70%);height:auto;opacity:0;animation:ls-zoom 1.4s cubic-bezier(.2,.8,.2,1) .3s forwards}
+.ls-ring{transform-origin:150px 150px;animation:ls-spin 70s linear infinite}
+.ls-beam{transform-origin:150px 96px;animation:ls-sway 4.5s ease-in-out infinite}
+.ls-sweep{animation:ls-sweep 5s ease-in-out 2s infinite;transform:translateX(-320px)}
+.ls-up{opacity:0;animation:ls-up .8s ease forwards}
+@keyframes ls-pulse{0%,100%{transform:scale(.95);opacity:.7}50%{transform:scale(1.05);opacity:1}}
+@keyframes ls-float{0%{opacity:0;transform:translateY(0)}20%{opacity:.8}100%{opacity:0;transform:translateY(-120px)}}
+@keyframes ls-zoom{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes ls-spin{to{transform:rotate(360deg)}}
+@keyframes ls-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes ls-sweep{0%{transform:translateX(-320px)}45%,100%{transform:translateX(320px)}}
+@keyframes ls-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  .ls-glow,.ls-dust,.ls-ring,.ls-beam,.ls-sweep{animation:none}
+  .ls-seal,.ls-up{animation:none;opacity:1}
+}

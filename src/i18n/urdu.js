@@ -3,6 +3,24 @@
 // Have a fluent Urdu speaker check the legal terms before the final submission.
 
 export const phrases = {
+  "years": "سال",
+  "Consultation Rs.": "مشاورتی فیس Rs.",
+  "sent": "بھیجا گیا",
+  "· sent": "· بھیجا گیا",
+  "received": "موصول",
+  "· received": "· موصول",
+  "Note in a case": "کسی مقدمے میں نوٹ کریں",
+  "Note (required to reject)": "نوٹ (مسترد کرنے کے لیے لازمی)",
+  "Largest upload (MB)": "زیادہ سے زیادہ اپ لوڈ (MB)",
+  "Keep documents for (years)": "دستاویزات محفوظ رکھنے کی مدت (سال)",
+  "Lawyer portal": "وکیل پورٹل",
+  "Client portal": "موکل پورٹل",
+  "Judge portal": "جج پورٹل",
+  "Police portal": "پولیس پورٹل",
+  "Forensic portal": "فرانزک پورٹل",
+  "Admin portal": "ایڈمن پورٹل",
+  "Demo: these settings are saved and audited here. The backend will enforce them.": "ڈیمو: یہ ترتیبات یہاں محفوظ اور آڈٹ ہوتی ہیں۔ بیک اینڈ انہیں نافذ کرے گا۔",
+  "e.g. PFSA-0217": "مثلاً PFSA-0217",
   // Added after checking the live site, 17 Dec 2026
   "Similarity scores are not outcome probabilities. Verify every result against the original judgment. Sample records are placeholders for demonstration.": "مماثلت کے اسکور نتیجے کا امکان نہیں ہیں۔ ہر نتیجے کو اصل فیصلے سے جانچیں۔ نمونہ ریکارڈ صرف مظاہرے کے لیے ہیں۔",
   "Take a photo": "تصویر لیں",
@@ -1248,6 +1266,13 @@ export const phrases = {
 
 // Sentences with changing parts. {0} {1} = any words, {#0} {#1} = numbers only, {s} = an optional plural "s".
 export const patterns = {
+  "Citation: {0}": "حوالہ: {0}",
+  "Match: {#0}%": "مطابقت: {#0}%",
+  "{0} received. {#0} item{s} registered.": "{0} موصول ہوئی۔ {#0} اشیاء رجسٹر ہوئیں۔",
+  "analyst {0}": "تجزیہ کار {0}",
+  "tests: {0}": "ٹیسٹ: {0}",
+  "{#0} of {#1} GB": "{#1} GB میں سے {#0}",
+  "of {#0} decided requests.": "({#0} فیصلہ شدہ درخواستوں میں سے)۔",
   // Added after checking the live site, 17 Dec 2026
   "Approved by {0} on {1} · {2}": "{0} نے {1} کو منظور کیا · {2}",
   "approved by {0} on {1}": "{1} کو {0} نے منظور کیا",
