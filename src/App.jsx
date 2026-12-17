@@ -20,6 +20,12 @@ import Reports from './portals/lawyer/Reports'
 import Signup from './pages/Signup'
 import Requests from './portals/lawyer/Requests'
 import FindLawyer from './portals/client/FindLawyer'
+import ClientDashboard from './portals/client/ClientDashboard'
+import ClientCases from './portals/client/ClientCases'
+import ClientHearings from './portals/client/ClientHearings'
+import ClientMessages from './portals/client/ClientMessages'
+import ClientDocuments from './portals/client/ClientDocuments'
+import ClientSettings from './portals/client/ClientSettings'
 // Add each finished page here as: 'role/path': Component
 const realPages = {
   'lawyer/dashboard': LawyerDashboard,
@@ -36,6 +42,12 @@ const realPages = {
     'lawyer/reports': Reports,
       'lawyer/requests': Requests,
   'client/lawyers': FindLawyer,
+    'client/dashboard': ClientDashboard,
+  'client/cases': ClientCases,
+  'client/hearings': ClientHearings,
+  'client/messages': ClientMessages,
+  'client/documents': ClientDocuments,
+  'client/settings': ClientSettings,
 
 
 }
