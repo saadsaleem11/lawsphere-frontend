@@ -1,32 +1,45 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  Scale, Eye, EyeOff, ArrowRight, User, Mail, Phone, Lock,
-  Briefcase, UserRound, Gavel, ShieldCheck, Microscope,
+  Scale, Eye, EyeOff, ArrowRight, ArrowLeft, User, Mail, Phone, Lock, CreditCard,
+  Briefcase, UserRound, Building2, CalendarDays, Upload, FileCheck, Check, KeyRound,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LanguageContext'
 import LanguageToggle from '../components/LanguageToggle'
 import LoginShowcase from '../components/auth/LoginShowcase'
-import { emailTaken, registerUser } from '../data/accounts'
+import FaceCapture from '../components/auth/FaceCapture'
+import { prepareLicenceFile } from '../components/auth/imageTools'
+import { emailTaken, cnicTaken, registerUser, daysLeft } from '../data/accounts'
 
-const roles = [
-  { id: 'lawyer', icon: Briefcase },
-  { id: 'client', icon: UserRound },
-  { id: 'judge', icon: Gavel },
-  { id: 'police', icon: ShieldCheck },
-  { id: 'forensic', icon: Microscope },
-]
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const PHONE = /^[+\d][\d\s-]{6,}$/
+const CNIC = /^\d{5}-\d{7}-\d$/
+const MOBILE = /^(\+92|0)3\d{2}-?\d{7}$/
+const COUNCILS = [
+  'Punjab Bar Council',
+  'Sindh Bar Council',
+  'Khyber Pakhtunkhwa Bar Council',
+  'Balochistan Bar Council',
+  'Islamabad Bar Council',
+  'Pakistan Bar Council',
+]
 
 const box =
   'flex h-12 items-center gap-2.5 rounded-lg border bg-white px-3.5 text-slate-500 transition focus-within:border-[#C9A45C] focus-within:ring-4 focus-within:ring-[#C9A45C]/15 hover:border-[#C9A45C]'
 const inner = 'h-full w-full bg-transparent text-[15px] text-slate-900 outline-none placeholder:text-slate-400'
 
-function Field({ id, label, error, hint, icon: Icon, children, delay }) {
+const newCode = () => String(Math.floor(100000 + Math.random() * 900000))
+
+function formatCnic(v) {
+  const d = v.replace(/\D/g, '').slice(0, 13)
+  if (d.length <= 5) return d
+  if (d.length <= 12) return `${d.slice(0, 5)}-${d.slice(5)}`
+  return `${d.slice(0, 5)}-${d.slice(5, 12)}-${d.slice(12)}`
+}
+
+function Field({ id, label, error, hint, icon: Icon, children }) {
   return (
-    <div className="ls-up flex flex-col gap-1.5" style={{ animationDelay: delay }}>
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-[13px] text-slate-700">{label}</label>
       <div className={`${box} ${error ? 'border-red-400' : 'border-[#DAD5C9]'}`}>
         {Icon && <Icon size={17} />}
@@ -42,44 +55,123 @@ export default function Signup() {
   const { t } = useLang()
   const { setUser } = useAuth()
   const navigate = useNavigate()
-  const [f, setF] = useState({ name: '', email: '', phone: '', role: 'lawyer', password: '', confirm: '', agree: false })
+  const [f, setF] = useState({
+    role: 'client', name: '', cnic: '', email: '', phone: '', password: '', confirm: '',
+    council: COUNCILS[0], enrolment: '', expiry: '', licenceFile: null, selfie: null, agree: false,
+  })
+  const [step, setStep] = useState(0)
   const [errors, setErrors] = useState({})
   const [show, setShow] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [codes, setCodes] = useState({ phone: '', email: '' })
+  const [otp, setOtp] = useState({ phone: '', email: '' })
+  const [fileBusy, setFileBusy] = useState(false)
+
+  const isLawyer = f.role === 'lawyer'
+  const steps = isLawyer
+    ? ['Your details', 'Verify phone and email', 'Face verification', 'Bar Council licence']
+    : ['Your details', 'Verify phone and email', 'Face verification']
+  const last = step === steps.length - 1
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const aria = (k) => ({ 'aria-invalid': !!errors[k], 'aria-describedby': errors[k] ? `${k}-err` : undefined })
+  const today = new Date().toISOString().slice(0, 10)
 
   function validate() {
     const e = {}
-    if (f.name.trim().length < 2) e.name = t('signup.errName', 'Enter your full name.')
-    if (!EMAIL.test(f.email.trim())) e.email = t('signup.errEmail', 'Enter a valid email address.')
-    else if (emailTaken(f.email)) e.email = t('signup.errTaken', 'An account with this email already exists.')
-    if (f.phone && !PHONE.test(f.phone.trim())) e.phone = t('signup.errPhone', 'Enter a valid phone number, for example 0300-1234567.')
-    if (f.password.length < 8 || !/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) {
-      e.password = t('signup.errPass', 'Use at least 8 characters, with a letter and a number.')
+    if (step === 0) {
+      if (f.name.trim().length < 2) e.name = t('signup.errName', 'Enter your full name.')
+      if (!CNIC.test(f.cnic)) e.cnic = 'Enter your 13-digit CNIC, for example 35202-1234567-1.'
+      else if (cnicTaken(f.cnic)) e.cnic = 'An account with this CNIC already exists.'
+      if (!EMAIL.test(f.email.trim())) e.email = t('signup.errEmail', 'Enter a valid email address.')
+      else if (emailTaken(f.email)) e.email = t('signup.errTaken', 'An account with this email already exists.')
+      if (!MOBILE.test(f.phone.trim())) e.phone = 'Enter a Pakistani mobile number, for example 0300-1234567.'
+      if (f.password.length < 8 || !/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) {
+        e.password = t('signup.errPass', 'Use at least 8 characters, with a letter and a number.')
+      }
+      if (f.confirm !== f.password) e.confirm = t('signup.errMatch', 'The passwords do not match.')
     }
-    if (f.confirm !== f.password) e.confirm = t('signup.errMatch', 'The passwords do not match.')
-    if (!f.agree) e.agree = t('signup.errAgree', 'Please agree to continue.')
+    if (step === 1) {
+      if (otp.phone.trim() !== codes.phone) e.otpPhone = 'That code is not correct.'
+      if (otp.email.trim() !== codes.email) e.otpEmail = 'That code is not correct.'
+    }
+    if (step === 2 && !f.selfie) e.selfie = 'Complete the face verification to continue.'
+    if (step === 3) {
+      if (f.enrolment.trim().length < 3) e.enrolment = 'Enter your enrolment or licence number.'
+      if (!f.expiry) e.expiry = 'Enter the expiry date shown on your licence card.'
+      else if (daysLeft(f.expiry) < 1) e.expiry = 'This licence has expired. Renew it before applying.'
+      if (!f.licenceFile) e.licenceFile = 'Upload a photo or PDF of your licence card.'
+    }
+    if (last && !f.agree) e.agree = t('signup.errAgree', 'Please agree to continue.')
     return e
   }
 
-  function submit(ev) {
+  function sendCodes() {
+    setCodes({ phone: newCode(), email: newCode() })
+    setOtp({ phone: '', email: '' })
+  }
+
+  function next(ev) {
     ev.preventDefault()
     const errs = validate()
     setErrors(errs)
     if (Object.keys(errs).length) return
+    if (!last) {
+      if (step === 0) sendCodes()
+      setStep(step + 1)
+      return
+    }
     setLoading(true)
     setTimeout(() => {
-      const user = registerUser(f)
+      const user = registerUser({
+        ...f,
+        licence: isLawyer
+          ? { council: f.council, enrolment: f.enrolment.trim(), expiry: f.expiry, ...f.licenceFile }
+          : undefined,
+      })
       setUser(user, true)
       navigate(`/${user.role}`)
-    }, 500)
+    }, 600)
+  }
+
+  async function pickFile(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setFileBusy(true)
+    try {
+      const prepared = await prepareLicenceFile(file)
+      setF((prev) => ({ ...prev, licenceFile: prepared }))
+      setErrors((prev) => ({ ...prev, licenceFile: undefined }))
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, licenceFile: err.message }))
+    } finally {
+      setFileBusy(false)
+      e.target.value = ''
+    }
+  }
+
+  const roleCard = (id, Icon, title, text) => {
+    const active = f.role === id
+    return (
+      <button
+        type="button"
+        aria-pressed={active}
+        onClick={() => setF({ ...f, role: id })}
+        className={`flex items-start gap-3 rounded-xl border p-3.5 text-start transition ${
+          active ? 'border-[#0E1A2B] bg-[#0E1A2B] text-white' : 'border-[#E6E1D6] bg-white text-slate-700 hover:border-[#C9A45C]'
+        }`}
+      >
+        <Icon size={20} className={active ? 'mt-0.5 text-[#E3C98F]' : 'mt-0.5 text-[#9C7A33]'} />
+        <span>
+          <span className="block text-sm">{title}</span>
+          <span className={`block text-xs ${active ? 'text-slate-300' : 'text-slate-500'}`}>{text}</span>
+        </span>
+      </button>
+    )
   }
 
   return (
     <div className="flex min-h-screen bg-[#FBF9F4]">
-      {/* Form side */}
       <div className="relative flex flex-1 flex-col px-6 py-6 sm:px-10 lg:px-16">
         <div className="ls-up flex items-center justify-between" style={{ animationDelay: '.1s' }}>
           <div className="flex items-center gap-2.5 text-[#0E1A2B]">
@@ -91,111 +183,171 @@ export default function Signup() {
           <LanguageToggle />
         </div>
 
-        <form onSubmit={submit} noValidate className="mx-auto my-auto flex w-full max-w-md flex-col gap-4 py-8">
-          <div>
-            <h1 className="ls-up font-serif text-[30px] text-[#0E1A2B]" style={{ animationDelay: '.25s' }}>
-              {t('signup.title', 'Create your account')}
-            </h1>
-            <div className="ls-up mb-3 mt-2 h-0.5 w-10 bg-gradient-to-r from-[#E3C98F] to-[#A9853F]" style={{ animationDelay: '.3s' }} />
-            <p className="ls-up text-sm text-slate-500" style={{ animationDelay: '.35s' }}>
-              {t('signup.sub', 'Choose your role so you get the right workspace.')}
-            </p>
+        <form onSubmit={next} noValidate className="mx-auto my-auto flex w-full max-w-md flex-col gap-4 py-8">
+          <div className="ls-up" style={{ animationDelay: '.25s' }}>
+            <h1 className="font-serif text-[30px] text-[#0E1A2B]">{t('signup.title', 'Create your account')}</h1>
+            <div className="mb-3 mt-2 h-0.5 w-10 bg-gradient-to-r from-[#E3C98F] to-[#A9853F]" />
           </div>
 
-          {/* Role cards */}
-          <div className="ls-up" style={{ animationDelay: '.4s' }}>
-            <div className="mb-1.5 text-[13px] text-slate-700">{t('login.iam')}</div>
-            <div role="group" aria-label={t('login.iam')} className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {roles.map(({ id, icon: Icon }) => {
-                const active = f.role === id
-                return (
-                  <button
-                    type="button"
-                    key={id}
-                    aria-pressed={active}
-                    onClick={() => setF({ ...f, role: id })}
-                    className={`flex flex-col items-center gap-1 rounded-lg border px-1 py-2.5 text-xs transition ${
-                      active
-                        ? 'border-[#0E1A2B] bg-[#0E1A2B] text-white'
-                        : 'border-[#E6E1D6] bg-white text-slate-600 hover:border-[#C9A45C] hover:text-[#0E1A2B]'
-                    }`}
-                  >
-                    <Icon size={18} className={active ? 'text-[#E3C98F]' : ''} />
-                    {t(`role.${id}`)}
+          {/* Progress */}
+          <ol className="ls-up flex items-center gap-2" style={{ animationDelay: '.3s' }} aria-label="Sign-up steps">
+            {steps.map((label, i) => (
+              <li key={label} className="flex flex-1 items-center gap-2">
+                <span
+                  aria-current={i === step ? 'step' : undefined}
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs ${
+                    i < step ? 'bg-[#0E1A2B] text-[#E3C98F]' : i === step ? 'border-2 border-[#0E1A2B] text-[#0E1A2B]' : 'border border-[#DAD5C9] text-slate-400'
+                  }`}
+                >
+                  {i < step ? <Check size={14} /> : i + 1}
+                </span>
+                {i < steps.length - 1 && <span className={`h-px flex-1 ${i < step ? 'bg-[#0E1A2B]' : 'bg-[#DAD5C9]'}`} />}
+              </li>
+            ))}
+          </ol>
+          <p className="-mt-1 text-sm text-slate-500">Step {step + 1} of {steps.length}: {steps[step]}</p>
+
+          {step === 0 && (
+            <>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {roleCard('client', UserRound, 'I need legal help', 'Client account, opens straight away')}
+                {roleCard('lawyer', Briefcase, "I'm an advocate", 'Needs Bar Council verification')}
+              </div>
+
+              <Field id="name" label={t('signup.name', 'Full name')} error={errors.name} icon={User}>
+                <input id="name" className={inner} value={f.name} onChange={set('name')} placeholder="As written on your CNIC" autoComplete="name" {...aria('name')} />
+              </Field>
+
+              <Field id="cnic" label="CNIC number" error={errors.cnic} icon={CreditCard}>
+                <input id="cnic" dir="ltr" inputMode="numeric" className={`${inner} text-start`} value={f.cnic} onChange={(e) => setF({ ...f, cnic: formatCnic(e.target.value) })} placeholder="35202-1234567-1" {...aria('cnic')} />
+              </Field>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field id="email" label={t('signup.email', 'Email')} error={errors.email} icon={Mail}>
+                  <input id="email" dir="ltr" type="email" className={`${inner} text-start`} value={f.email} onChange={set('email')} placeholder="name@example.com" autoComplete="email" {...aria('email')} />
+                </Field>
+                <Field id="phone" label="Mobile number" error={errors.phone} icon={Phone}>
+                  <input id="phone" dir="ltr" inputMode="tel" className={`${inner} text-start`} value={f.phone} onChange={set('phone')} placeholder="0300-1234567" autoComplete="tel" {...aria('phone')} />
+                </Field>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field id="password" label={t('signup.password', 'Password')} error={errors.password} icon={Lock}>
+                  <input id="password" dir="ltr" className={`${inner} text-start`} type={show ? 'text' : 'password'} value={f.password} onChange={set('password')} autoComplete="new-password" {...aria('password')} />
+                  <button type="button" aria-label={show ? t('login.hide') : t('login.show')} onClick={() => setShow((v) => !v)} className="text-slate-500 hover:text-[#0E1A2B]">
+                    {show ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <Field id="name" label={t('signup.name', 'Full name')} error={errors.name} icon={User} delay=".45s">
-            <input id="name" className={inner} value={f.name} onChange={set('name')} autoComplete="name" {...aria('name')} />
-          </Field>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="email" label={t('signup.email', 'Email')} error={errors.email} icon={Mail} delay=".5s">
-              <input id="email" dir="ltr" className={`${inner} text-start`} value={f.email} onChange={set('email')} placeholder="name@example.com" autoComplete="email" {...aria('email')} />
-            </Field>
-            <Field id="phone" label={t('signup.phone', 'Phone (optional)')} error={errors.phone} icon={Phone} delay=".55s">
-              <input id="phone" dir="ltr" inputMode="tel" className={`${inner} text-start`} value={f.phone} onChange={set('phone')} placeholder="0300-1234567" autoComplete="tel" {...aria('phone')} />
-            </Field>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="password" label={t('signup.password', 'Password')} error={errors.password} icon={Lock} delay=".6s">
-              <input id="password" dir="ltr" className={`${inner} text-start`} type={show ? 'text' : 'password'} value={f.password} onChange={set('password')} autoComplete="new-password" {...aria('password')} />
-              <button
-                type="button"
-                aria-label={show ? t('login.hide') : t('login.show')}
-                onClick={() => setShow((v) => !v)}
-                className="text-slate-500 hover:text-[#0E1A2B]"
-              >
-                {show ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </Field>
-            <Field id="confirm" label={t('signup.confirm', 'Confirm password')} error={errors.confirm} icon={Lock} delay=".65s">
-              <input id="confirm" dir="ltr" className={`${inner} text-start`} type={show ? 'text' : 'password'} value={f.confirm} onChange={set('confirm')} autoComplete="new-password" {...aria('confirm')} />
-            </Field>
-          </div>
-          {!errors.password && (
-            <p className="-mt-2 text-xs text-slate-500">{t('signup.hint', 'At least 8 characters, with a letter and a number.')}</p>
+                </Field>
+                <Field id="confirm" label={t('signup.confirm', 'Confirm password')} error={errors.confirm} icon={Lock}>
+                  <input id="confirm" dir="ltr" className={`${inner} text-start`} type={show ? 'text' : 'password'} value={f.confirm} onChange={set('confirm')} autoComplete="new-password" {...aria('confirm')} />
+                </Field>
+              </div>
+              {!errors.password && <p className="-mt-2 text-xs text-slate-500">{t('signup.hint', 'At least 8 characters, with a letter and a number.')}</p>}
+              <p className="text-xs text-slate-500">Judges, police and forensic staff: your account is created by your department.</p>
+            </>
           )}
 
-          <div className="ls-up" style={{ animationDelay: '.7s' }}>
-            <label className="flex items-start gap-2.5 text-[13px] text-slate-600">
-              <input
-                type="checkbox"
-                checked={f.agree}
-                onChange={(e) => setF({ ...f, agree: e.target.checked })}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[#0E1A2B]"
-                aria-invalid={!!errors.agree}
-                aria-describedby={errors.agree ? 'agree-err' : undefined}
-              />
-              <span>{t('signup.agree', 'I understand that LawSphere supports legal research and does not predict case outcomes.')}</span>
-            </label>
-            {errors.agree && <p id="agree-err" role="alert" className="mt-1.5 text-xs text-red-700">{errors.agree}</p>}
+          {step === 1 && (
+            <>
+              <p className="text-sm text-slate-600">
+                We sent a 6-digit code to <span dir="ltr" className="text-[#0E1A2B]">{f.phone}</span> and another to{' '}
+                <span dir="ltr" className="text-[#0E1A2B]">{f.email}</span>.
+              </p>
+              <div className="rounded-lg border border-dashed border-[#C9A45C] bg-white px-3 py-2 text-xs text-slate-600">
+                Demo: SMS and email need the backend. Your codes are{' '}
+                <b dir="ltr" className="font-medium text-[#0E1A2B]">{codes.phone}</b> (phone) and{' '}
+                <b dir="ltr" className="font-medium text-[#0E1A2B]">{codes.email}</b> (email).
+              </div>
+              <Field id="otpPhone" label="Code sent to your phone" error={errors.otpPhone} icon={KeyRound}>
+                <input id="otpPhone" dir="ltr" inputMode="numeric" maxLength={6} className={`${inner} tracking-[.3em]`} value={otp.phone} onChange={(e) => setOtp({ ...otp, phone: e.target.value.replace(/\D/g, '') })} autoComplete="one-time-code" {...aria('otpPhone')} />
+              </Field>
+              <Field id="otpEmail" label="Code sent to your email" error={errors.otpEmail} icon={KeyRound}>
+                <input id="otpEmail" dir="ltr" inputMode="numeric" maxLength={6} className={`${inner} tracking-[.3em]`} value={otp.email} onChange={(e) => setOtp({ ...otp, email: e.target.value.replace(/\D/g, '') })} {...aria('otpEmail')} />
+              </Field>
+              <button type="button" onClick={sendCodes} className="self-start text-xs text-[#9C7A33] hover:underline">Send new codes</button>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <p className="text-sm text-slate-600">
+                Follow the three instructions on screen. This live check stops someone signing up with another person's photo.
+              </p>
+              <FaceCapture value={f.selfie} onChange={(img) => setF((prev) => ({ ...prev, selfie: img }))} error={errors.selfie} />
+            </>
+          )}
+
+          {step === 3 && (
+            <>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="council" className="text-[13px] text-slate-700">Bar Council</label>
+                <div className={`${box} border-[#DAD5C9]`}>
+                  <Building2 size={17} />
+                  <select id="council" className={`${inner} cursor-pointer`} value={f.council} onChange={set('council')}>
+                    {COUNCILS.map((c) => <option key={c}>{c}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field id="enrolment" label="Enrolment / licence number" error={errors.enrolment} icon={CreditCard}>
+                  <input id="enrolment" dir="ltr" className={`${inner} text-start`} value={f.enrolment} onChange={set('enrolment')} placeholder="PBC-LHR-12345" {...aria('enrolment')} />
+                </Field>
+                <Field id="expiry" label="Licence valid until" error={errors.expiry} icon={CalendarDays}>
+                  <input id="expiry" type="date" min={today} className={inner} value={f.expiry} onChange={set('expiry')} {...aria('expiry')} />
+                </Field>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[13px] text-slate-700">Licence card</span>
+                <label className={`flex min-h-[64px] cursor-pointer items-center justify-center gap-2 rounded-lg border-[1.5px] border-dashed bg-white px-3 text-sm transition hover:bg-[#FBF6EA] ${errors.licenceFile ? 'border-red-400' : 'border-[#C9A45C]'} text-[#9C7A33]`}>
+                  <input type="file" accept="image/jpeg,image/png,application/pdf" className="sr-only" onChange={pickFile} />
+                  {fileBusy ? 'Reading file…' : f.licenceFile ? (
+                    <span className="flex items-center gap-2 text-green-700"><FileCheck size={18} /> {f.licenceFile.fileName} (tap to change)</span>
+                  ) : (
+                    <><Upload size={18} /> Upload a photo or PDF of your licence card (max 2 MB)</>
+                  )}
+                </label>
+                {errors.licenceFile && <p role="alert" className="text-xs text-red-700">{errors.licenceFile}</p>}
+              </div>
+              <p className="text-xs text-slate-500">
+                Your account will be reviewed by the LawSphere admin. You can sign in, but your cases open only after approval.
+              </p>
+            </>
+          )}
+
+          {last && (
+            <div>
+              <label className="flex items-start gap-2.5 text-[13px] text-slate-600">
+                <input type="checkbox" checked={f.agree} onChange={(e) => setF({ ...f, agree: e.target.checked })} className="mt-0.5 h-4 w-4 shrink-0 accent-[#0E1A2B]" aria-invalid={!!errors.agree} aria-describedby={errors.agree ? 'agree-err' : undefined} />
+                <span>{t('signup.agree', 'I understand that LawSphere supports legal research and does not predict case outcomes.')}</span>
+              </label>
+              {errors.agree && <p id="agree-err" role="alert" className="mt-1.5 text-xs text-red-700">{errors.agree}</p>}
+            </div>
+          )}
+
+          <div className="flex gap-3">
+            {step > 0 && (
+              <button type="button" onClick={() => { setErrors({}); setStep(step - 1) }} className="flex h-12 items-center gap-1.5 rounded-lg border border-[#DAD5C9] bg-white px-4 text-sm text-slate-700 hover:border-[#0E1A2B]">
+                <ArrowLeft size={16} className="rtl:rotate-180" /> Back
+              </button>
+            )}
+            <button disabled={loading || fileBusy} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-[#0E1A2B] text-[15px] tracking-wide text-white transition hover:-translate-y-px hover:bg-[#1B2D47] disabled:opacity-60">
+              {loading
+                ? t('signup.creating', 'Creating account…')
+                : last
+                  ? isLawyer ? 'Submit for verification' : t('signup.submit', 'Create account')
+                  : 'Continue'}
+              {!loading && <ArrowRight size={17} className="text-[#E3C98F] rtl:rotate-180" />}
+            </button>
           </div>
 
-          <button
-            disabled={loading}
-            className="ls-up flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0E1A2B] text-[15px] tracking-wide text-white transition hover:-translate-y-px hover:bg-[#1B2D47] disabled:opacity-60"
-            style={{ animationDelay: '.75s' }}
-          >
-            {loading ? t('signup.creating', 'Creating account…') : t('signup.submit', 'Create account')}
-            {!loading && <ArrowRight size={17} className="text-[#E3C98F] rtl:rotate-180" />}
-          </button>
-
-          <p className="ls-up text-[13px] text-slate-500" style={{ animationDelay: '.85s' }}>
+          <p className="text-[13px] text-slate-500">
             {t('signup.have', 'Already have an account?')}{' '}
             <Link to="/login" className="text-[#9C7A33] hover:underline">{t('signup.signin', 'Sign in')}</Link>
           </p>
-          <p className="ls-up text-xs text-slate-400" style={{ animationDelay: '.9s' }}>
-            {t('signup.demoNote', 'Demo: accounts are saved in this browser only.')}
-          </p>
+          <p className="text-xs text-slate-400">{t('signup.demoNote', 'Demo: accounts are saved in this browser only.')}</p>
         </form>
       </div>
 
-      {/* Showcase side (large screens only) */}
       <div className="hidden lg:block lg:w-1/2">
         <div className="sticky top-0 h-screen">
           <LoginShowcase className="h-full" />

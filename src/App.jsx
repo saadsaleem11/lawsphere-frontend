@@ -70,6 +70,18 @@ import AuditLogs from './portals/admin/AuditLogs'
 import ReportsAnalytics from './portals/admin/ReportsAnalytics'
 import Announcements from './portals/admin/Announcements'
 import SystemSettings from './portals/admin/SystemSettings'
+import AccountGate from './components/auth/AccountGate'
+import LawyerApprovals from './components/auth/LawyerApprovals'
+
+// Lawyer sign-ups waiting for approval appear above the existing verification page.
+function AdminVerification() {
+  return (
+    <>
+      <LawyerApprovals />
+      <ProfessionalVerification />
+    </>
+  )
+}
 
 // Add each finished page here as: 'role/path': Component
 const realPages = {
@@ -84,71 +96,76 @@ const realPages = {
   'lawyer/notifications': Notifications,
   'lawyer/settings': ProfileSettings,
   'lawyer/messages': Messages,
-    'lawyer/reports': Reports,
-      'lawyer/requests': Requests,
+  'lawyer/reports': Reports,
+  'lawyer/requests': Requests,
   'client/lawyers': FindLawyer,
-    'client/dashboard': ClientDashboard,
+  'client/dashboard': ClientDashboard,
   'client/cases': ClientCases,
   'client/hearings': ClientHearings,
   'client/messages': ClientMessages,
   'client/documents': ClientDocuments,
   'client/settings': ClientSettings,
-    'judge/dashboard': JudgeDashboard,
+  'judge/dashboard': JudgeDashboard,
   'judge/assigned': AssignedCases,
   'judge/calendar': CourtCalendar,
   'judge/case-documents': CaseDocuments,
-    'judge/legal-research': LegalResearch,
-   'judge/ai-assistant': AIAssistant,
-    'judge/orders': JudgmentsOrders,
+  'judge/legal-research': LegalResearch,
+  'judge/ai-assistant': AIAssistant,
+  'judge/orders': JudgmentsOrders,
   'judge/history': CaseHistory,
   'judge/notifications': JudgeNotifications,
   'judge/settings': JudgeSettings,
-    'police/dashboard': PoliceDashboard,
-      'police/firs': FirManagement,
-        'police/investigations': Investigations,
-          'police/persons': PersonsInvolved,
-     'police/evidence': EvidenceManagement,
-       'police/forensic': ForensicRequests,   
-         'police/progress': CaseProgress,
-     'police/documents': PoliceDocuments,  
-       'police/sharing': CaseSharing, 
-         'police/notifications': PoliceNotifications,   
-          'police/settings': PoliceSettings, 
-    'forensic/dashboard': ForensicDashboard,
+  'police/dashboard': PoliceDashboard,
+  'police/firs': FirManagement,
+  'police/investigations': Investigations,
+  'police/persons': PersonsInvolved,
+  'police/evidence': EvidenceManagement,
+  'police/forensic': ForensicRequests,
+  'police/progress': CaseProgress,
+  'police/documents': PoliceDocuments,
+  'police/sharing': CaseSharing,
+  'police/notifications': PoliceNotifications,
+  'police/settings': PoliceSettings,
+  'forensic/dashboard': ForensicDashboard,
   'forensic/requests': ExaminationRequests,
-    'forensic/register': EvidenceRegister,
-      'forensic/examinations': Examinations,
-      'forensic/custody': ChainOfCustody,
-        'forensic/reports': ForensicReports,
-    'forensic/review': ReportReview,
-      'forensic/storage': EvidenceStorage,
-        'forensic/sharing': ForensicSharing,
-    'forensic/notifications': ForensicNotifications,
-      'forensic/settings': ForensicSettings,
-        'admin/dashboard': AdminDashboard,
-      'admin/users': UserManagement,
-    'admin/verification': ProfessionalVerification,
-      'admin/roles': RolesPermissions,
-        'admin/case-database': CaseDatabase,
-          'admin/ai-dataset': AiDataset,
-    'admin/documents': DocumentManagement,
-      'admin/audit': AuditLogs,
-        'admin/analytics': ReportsAnalytics,
-          'admin/announcements': Announcements,
-      'admin/settings': SystemSettings,
+  'forensic/register': EvidenceRegister,
+  'forensic/examinations': Examinations,
+  'forensic/custody': ChainOfCustody,
+  'forensic/reports': ForensicReports,
+  'forensic/review': ReportReview,
+  'forensic/storage': EvidenceStorage,
+  'forensic/sharing': ForensicSharing,
+  'forensic/notifications': ForensicNotifications,
+  'forensic/settings': ForensicSettings,
+  'admin/dashboard': AdminDashboard,
+  'admin/users': UserManagement,
+  'admin/verification': AdminVerification,
+  'admin/roles': RolesPermissions,
+  'admin/case-database': CaseDatabase,
+  'admin/ai-dataset': AiDataset,
+  'admin/documents': DocumentManagement,
+  'admin/audit': AuditLogs,
+  'admin/analytics': ReportsAnalytics,
+  'admin/announcements': Announcements,
+  'admin/settings': SystemSettings,
 }
 
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
+      <Route path="/signup" element={<Signup />} />
       {Object.keys(portals).map((role) => (
         <Route
           key={role}
           path={`/${role}`}
-          element={<ProtectedRoute role={role}><PortalLayout role={role} /></ProtectedRoute>}
-          
+          element={
+            <ProtectedRoute role={role}>
+              <AccountGate role={role}>
+                <PortalLayout role={role} />
+              </AccountGate>
+            </ProtectedRoute>
+          }
         >
           <Route index element={<Navigate to="dashboard" replace />} />
           {portals[role].map((item) => {
@@ -162,7 +179,7 @@ export default function App() {
             )
           })}
           <Route path="research/:id" element={<CaseDetail />} />
-                    {role === 'judge' && <Route path="assigned/:id" element={<JudgeCaseDetail />} />}
+          {role === 'judge' && <Route path="assigned/:id" element={<JudgeCaseDetail />} />}
         </Route>
       ))}
       <Route path="*" element={<Navigate to="/login" replace />} />
