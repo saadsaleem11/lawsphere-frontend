@@ -22,79 +22,78 @@
   --font-serif: Georgia, 'Times New Roman', serif;
 }
 
-body {
-  margin: 0;
-  background: #FBF9F4;
-  color: #0f1b2a;
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Responsive safety: nothing may push the page wider than the screen. */
-html,
-body {
-  max-width: 100%;
-  overflow-x: clip;
-}
-img,
-video,
-canvas {
-  max-width: 100%;
-}
-/* Icons keep their size when space is tight */
-.lucide {
-  flex-shrink: 0;
-}
-main {
-  overflow-wrap: break-word;
-}
-/* Let cards and columns shrink to fit narrow phones */
-main .grid > *,
-main .flex > * {
-  min-width: 0;
-}
-main h2,
-main h3 {
-  overflow-wrap: anywhere;
-}
-main table {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
-}
-main pre {
-  white-space: pre-wrap;
-}
-/* Comfortable tap targets on phones */
-@media (max-width: 640px) {
-  main input,
-  main select,
-  main textarea {
-    font-size: 16px; /* stops iPhone zooming in on focus */
+/* Base rules: Tailwind classes on a page still win over these. */
+@layer base {
+  body {
+    margin: 0;
+    background: #FBF9F4;
+    color: #0f1b2a;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
-}
 
-::selection {
-  background: #E9D6A8;
-  color: #0E1A2B;
-}
+  /* Nothing may push the page wider than the screen. */
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  img,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+  .lucide {
+    flex-shrink: 0;
+  }
 
-/* Page titles in the portals use the same serif as the login page (English only). */
-html:not([lang="ur"]) main h1 {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 500;
-  color: #0E1A2B;
-}
+  /* Grids and flex rows may shrink to the phone's width. */
+  main .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main .grid > *,
+  main .flex > * {
+    min-width: 0;
+  }
+  main {
+    overflow-wrap: break-word;
+  }
+  main h2,
+  main h3 {
+    overflow-wrap: anywhere;
+  }
+  main table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  main pre {
+    white-space: pre-wrap;
+  }
 
-/* Cards: white on the off-white page, warm border. */
-main .bg-white {
-  border-color: #E6E1D6;
-}
+  /* Page titles use the serif from the login page (English only). */
+  html:not([lang="ur"]) main h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 500;
+    color: #0E1A2B;
+  }
 
-/* Keyboard focus ring in gold. */
-:focus-visible {
-  outline: 2px solid #C9A45C;
-  outline-offset: 2px;
+  :focus-visible {
+    outline: 2px solid #C9A45C;
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: #E9D6A8;
+    color: #0E1A2B;
+  }
+
+  @media (max-width: 640px) {
+    main input,
+    main select,
+    main textarea {
+      font-size: 16px; /* stops iPhone zooming in on focus */
+    }
+  }
 }
 
 .urdu {
