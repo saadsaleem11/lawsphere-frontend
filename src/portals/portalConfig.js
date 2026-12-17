@@ -2,6 +2,7 @@ import {
   LayoutDashboard, Sparkles, Briefcase, Users, FileUp, Library, Bookmark,
   CalendarDays, MessageSquare, FileText, Bell, Settings, FolderOpen, FlaskConical,
   Inbox, Search,  Gavel, ScrollText, History as HistoryIcon,
+    ClipboardList, Package, Activity, Share2,
 } from 'lucide-react'
 
 export const portals = {
@@ -41,10 +42,18 @@ export const portals = {
     { path: 'notifications', label: 'Notifications', icon: Bell, more: true },
     { path: 'settings', label: 'Profile & Settings', icon: Settings, more: true },
   ],
-  police: [
+    police: [
     { path: 'dashboard', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, mobile: true },
-    { path: 'research', label: 'Legal research', short: 'Research', icon: Sparkles, mobile: true },
-    { path: 'reports', label: 'Reports', icon: FileText, mobile: true },
+    { path: 'firs', label: 'FIR Management', short: 'FIRs', icon: ClipboardList, mobile: true },
+    { path: 'investigations', label: 'Investigations', short: 'Cases', icon: Briefcase, mobile: true },
+    { path: 'persons', label: 'Persons Involved', icon: Users },
+    { path: 'evidence', label: 'Evidence Management', short: 'Evidence', icon: Package, mobile: true },
+    { path: 'forensic', label: 'Forensic Requests', icon: FlaskConical },
+    { path: 'progress', label: 'Case Progress', icon: Activity, more: true },
+    { path: 'documents', label: 'Documents & Reports', icon: FolderOpen, more: true },
+    { path: 'sharing', label: 'Authorized Case Sharing', icon: Share2, more: true },
+    { path: 'notifications', label: 'Notifications', icon: Bell, more: true },
+    { path: 'settings', label: 'Profile & Settings', icon: Settings, more: true },
   ],
   forensic: [
     { path: 'dashboard', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, mobile: true },

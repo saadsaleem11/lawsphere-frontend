@@ -7,6 +7,7 @@ import LanguageToggle from '../components/LanguageToggle'
 import { portals } from './portalConfig'
 import { useNotifications } from '../context/NotificationsContext'
 import { useJudgeData } from '../context/JudgeDataContext'
+import { usePoliceData } from '../context/PoliceDataContext'
 
 const initials = (name) =>
   name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
@@ -25,8 +26,9 @@ export default function PortalLayout({ role }) {
   const { user, logout } = useAuth()
   const { t } = useLang()
       const lawyerAlerts = useNotifications()
-  const judgeData = useJudgeData()
-  const unread = role === 'judge' ? judgeData.unread : role === 'lawyer' ? lawyerAlerts.unread : 0
+   const judgeData = useJudgeData()
+  const policeData = usePoliceData()
+  const unread = role === 'judge' ? judgeData.unread : role === 'police' ? policeData.unread : role === 'lawyer' ? lawyerAlerts.unread : 0
   const navigate = useNavigate()
   const [moreOpen, setMoreOpen] = useState(false)
   const [userOpen, setUserOpen] = useState(false)

@@ -37,6 +37,17 @@ import JudgmentsOrders from './portals/judge/JudgmentsOrders'
 import CaseHistory from './portals/judge/CaseHistory'
 import JudgeNotifications from './portals/judge/JudgeNotifications'
 import JudgeSettings from './portals/judge/JudgeSettings'
+import PoliceDashboard from './portals/police/PoliceDashboard'
+import FirManagement from './portals/police/FirManagement'
+import Investigations from './portals/police/Investigations'
+import PersonsInvolved from './portals/police/PersonsInvolved'
+import EvidenceManagement from './portals/police/EvidenceManagement'
+import ForensicRequests from './portals/police/ForensicRequests'
+import CaseProgress from './portals/police/CaseProgress'
+import PoliceDocuments from './portals/police/PoliceDocuments'
+import CaseSharing from './portals/police/CaseSharing'
+import PoliceNotifications from './portals/police/PoliceNotifications'
+import PoliceSettings from './portals/police/PoliceSettings'
 // Add each finished page here as: 'role/path': Component
 const realPages = {
   'lawyer/dashboard': LawyerDashboard,
@@ -69,6 +80,18 @@ const realPages = {
   'judge/history': CaseHistory,
   'judge/notifications': JudgeNotifications,
   'judge/settings': JudgeSettings,
+    'police/dashboard': PoliceDashboard,
+      'police/firs': FirManagement,
+        'police/investigations': Investigations,
+          'police/persons': PersonsInvolved,
+     'police/evidence': EvidenceManagement,
+       'police/forensic': ForensicRequests,   
+         'police/progress': CaseProgress,
+     'police/documents': PoliceDocuments,  
+       'police/sharing': CaseSharing, 
+         'police/notifications': PoliceNotifications,   
+          'police/settings': PoliceSettings, 
+
 }
 
 export default function App() {
