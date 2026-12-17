@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { getCase } from '../../services/api'
 import Disclaimer from '../../components/Disclaimer'
@@ -8,6 +8,7 @@ import { useSaved } from '../../context/SavedContext'
 export default function CaseDetail() {
   const { id } = useParams()
   const { user } = useAuth()
+    const navigate = useNavigate()
   const { isSaved, toggle } = useSaved()
   const [c, setC] = useState(null)
   const [error, setError] = useState('')
@@ -18,8 +19,7 @@ export default function CaseDetail() {
     getCase(id).then(setC).catch((e) => setError(e.message))
   }, [id])
 
-  const back = <Link to={`/${user.role}/research`} className="text-sm font-semibold text-teal-800 hover:underline">← Back to research</Link>
-
+   const back = <button onClick={() => navigate(-1)} className="text-sm font-semibold text-teal-800 hover:underline">← Back</button>
   if (error) return <div>{back}<div role="alert" className="mt-3 rounded bg-red-50 p-3 text-red-800">{error}</div></div>
   if (!c) return <div className="h-40 animate-pulse rounded-lg bg-slate-200" />
 

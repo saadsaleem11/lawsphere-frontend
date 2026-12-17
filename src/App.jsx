@@ -30,6 +30,13 @@ import JudgeDashboard from './portals/judge/JudgeDashboard'
 import AssignedCases from './portals/judge/AssignedCases'
 import JudgeCaseDetail from './portals/judge/JudgeCaseDetail'
 import CourtCalendar from './portals/judge/CourtCalendar'
+import CaseDocuments from './portals/judge/CaseDocuments'
+import LegalResearch from './portals/judge/LegalResearch'
+import AIAssistant from './portals/judge/AIAssistant'
+import JudgmentsOrders from './portals/judge/JudgmentsOrders'
+import CaseHistory from './portals/judge/CaseHistory'
+import JudgeNotifications from './portals/judge/JudgeNotifications'
+import JudgeSettings from './portals/judge/JudgeSettings'
 // Add each finished page here as: 'role/path': Component
 const realPages = {
   'lawyer/dashboard': LawyerDashboard,
@@ -55,8 +62,13 @@ const realPages = {
     'judge/dashboard': JudgeDashboard,
   'judge/assigned': AssignedCases,
   'judge/calendar': CourtCalendar,
-
-
+  'judge/case-documents': CaseDocuments,
+    'judge/legal-research': LegalResearch,
+   'judge/ai-assistant': AIAssistant,
+    'judge/orders': JudgmentsOrders,
+  'judge/history': CaseHistory,
+  'judge/notifications': JudgeNotifications,
+  'judge/settings': JudgeSettings,
 }
 
 export default function App() {
