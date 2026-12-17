@@ -1,11 +1,56 @@
 @import "tailwindcss";
 
+/* LawSphere theme: off-white, navy and gold (matches the login page).
+   Redefining Tailwind's teal and light slate recolours every page in every portal. */
+@theme {
+  --color-teal-50: #FBF6EA;
+  --color-teal-100: #F4E9CF;
+  --color-teal-200: #E9D6A8;
+  --color-teal-300: #E3C98F;
+  --color-teal-400: #D4AF6A;
+  --color-teal-500: #C9A45C;
+  --color-teal-600: #1B2D47;
+  --color-teal-700: #0E1A2B;
+  --color-teal-800: #0A1422;
+  --color-teal-900: #070D17;
+  --color-teal-950: #04080F;
+
+  --color-slate-50: #FBF9F4;
+  --color-slate-100: #F3EFE6;
+  --color-slate-200: #E6E1D6;
+
+  --font-serif: Georgia, 'Times New Roman', serif;
+}
+
 body {
   margin: 0;
-  background: #f6f8fa;
+  background: #FBF9F4;
   color: #0f1b2a;
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #E9D6A8;
+  color: #0E1A2B;
+}
+
+/* Page titles in the portals use the same serif as the login page (English only). */
+html:not([lang="ur"]) main h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  color: #0E1A2B;
+}
+
+/* Cards: white on the off-white page, warm border. */
+main .bg-white {
+  border-color: #E6E1D6;
+}
+
+/* Keyboard focus ring in gold. */
+:focus-visible {
+  outline: 2px solid #C9A45C;
+  outline-offset: 2px;
 }
 
 .urdu {
