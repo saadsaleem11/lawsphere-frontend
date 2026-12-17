@@ -30,6 +30,38 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Responsive safety: nothing may push the page wider than the screen. */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+main {
+  overflow-wrap: break-word;
+}
+main table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+main pre {
+  white-space: pre-wrap;
+}
+/* Comfortable tap targets on phones */
+@media (max-width: 640px) {
+  main input,
+  main select,
+  main textarea {
+    font-size: 16px; /* stops iPhone zooming in on focus */
+  }
+}
+
 ::selection {
   background: #E9D6A8;
   color: #0E1A2B;

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Scale, Search, Bell, ChevronDown, LogOut, MoreHorizontal } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LanguageContext'
@@ -26,13 +26,14 @@ const barClass = ({ isActive }) =>
 
 export default function PortalLayout({ role }) {
   const { user, logout } = useAuth()
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const lawyerAlerts = useNotifications()
   const judgeData = useJudgeData()
   const policeData = usePoliceData()
   const forensicData = useForensicData()
   const unread = { judge: judgeData.unread, police: policeData.unread, forensic: forensicData.unread, lawyer: lawyerAlerts.unread }[role] || 0
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [moreOpen, setMoreOpen] = useState(false)
   const [userOpen, setUserOpen] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -48,6 +49,45 @@ export default function PortalLayout({ role }) {
   const label = (i) => t(`nav.${i.path}`, i.label)
   const shortLabel = (i) => (i.short ? t(`short.${i.path}`, i.short) : label(i))
 
+  // The tab row shows as many tabs as fit; the rest move into More.
+  const navRef = useRef(null)
+  const measureRef = useRef(null)
+  const [fitCount, setFitCount] = useState(tabs.length)
+
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const measure = measureRef.current
+    if (!nav || !measure) return
+    const calc = () => {
+      const cs = getComputedStyle(nav)
+      const avail = nav.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+      const widths = [...measure.children].map((c) => c.getBoundingClientRect().width)
+      const moreW = widths.pop()
+      const total = widths.reduce((a, b) => a + b, 0)
+      if (total + (moreItems.length ? moreW : 0) <= avail) {
+        setFitCount(widths.length)
+        return
+      }
+      let used = 0
+      let n = 0
+      for (const w of widths) {
+        if (used + w > avail - moreW) break
+        used += w
+        n += 1
+      }
+      setFitCount(n)
+    }
+    calc()
+    const ro = new ResizeObserver(calc)
+    ro.observe(nav)
+    ro.observe(measure)
+    return () => ro.disconnect()
+  }, [role, lang, tabs.length, moreItems.length])
+
+  const shownTabs = tabs.slice(0, fitCount)
+  const overflowItems = [...tabs.slice(fitCount), ...moreItems]
+  const moreActive = overflowItems.some((i) => pathname.startsWith(to(i)))
+
   const signOut = () => { logout(); navigate('/login') }
   const closeAll = () => { setMoreOpen(false); setUserOpen(false); setSheetOpen(false) }
 
@@ -56,14 +96,14 @@ export default function PortalLayout({ role }) {
       {/* Header and tab row */}
       <div className="sticky top-0 z-20 border-b border-[#E6E1D6] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 md:h-16 md:px-8">
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-[#B8913F] text-[#B8913F]">
               <Scale size={18} />
             </div>
             <span className="font-serif text-xl text-[#0E1A2B]">LawSphere</span>
           </div>
 
-          <div className="relative ms-6 hidden w-96 md:block">
+          <div className="relative hidden min-w-0 flex-1 md:ms-3 md:block md:max-w-xs lg:ms-6 lg:max-w-sm">
             <Search size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
               aria-label={t('searchLabel')}
@@ -72,7 +112,7 @@ export default function PortalLayout({ role }) {
             />
           </div>
 
-          <div className="ms-auto flex items-center gap-1.5 md:gap-3">
+          <div className="ms-auto flex shrink-0 items-center gap-1.5 md:gap-3">
             <button
               aria-label={t('searchLabel')}
               onClick={() => setSearchOpen((v) => !v)}
@@ -104,11 +144,11 @@ export default function PortalLayout({ role }) {
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0E1A2B] text-xs font-semibold text-[#E3C98F] ring-2 ring-[#E3C98F]/40">
                   {initials(user.name)}
                 </span>
-                <span className="hidden text-start leading-tight md:block">
-                  <span className="block text-sm font-medium">{user.name}</span>
+                <span className="hidden max-w-[11rem] text-start leading-tight lg:block">
+                  <span className="block truncate text-sm font-medium">{user.name}</span>
                   <span className="block text-xs text-slate-600">{t(`role.${role}`)} {t('portal')}</span>
                 </span>
-                <ChevronDown size={16} className="hidden text-slate-500 md:block" />
+                <ChevronDown size={16} className="hidden text-slate-500 lg:block" />
               </button>
               {userOpen && (
                 <>
@@ -136,8 +176,23 @@ export default function PortalLayout({ role }) {
         )}
 
         {/* Tab row, laptop only */}
-        <nav className="mx-auto hidden max-w-6xl items-end px-8 md:flex">
-          {tabs.map((i) => {
+        <nav ref={navRef} className="relative mx-auto hidden max-w-6xl items-end px-4 md:flex lg:px-8">
+          {/* Hidden copy used only to measure tab widths */}
+          <div ref={measureRef} aria-hidden="true" className="pointer-events-none invisible absolute start-0 top-0 flex">
+            {tabs.map((i) => {
+              const Icon = i.icon
+              return (
+                <span key={i.path} className="flex h-12 items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3.5 text-sm font-medium">
+                  <Icon size={16} />
+                  {label(i)}
+                </span>
+              )
+            })}
+            <span className="flex h-12 items-center gap-1.5 whitespace-nowrap px-3.5 text-sm">
+              {t('more')} <ChevronDown size={16} />
+            </span>
+          </div>
+          {shownTabs.map((i) => {
             const Icon = i.icon
             return (
               <NavLink key={i.path} to={to(i)} className={tabClass}>
@@ -146,19 +201,22 @@ export default function PortalLayout({ role }) {
               </NavLink>
             )
           })}
-          {moreItems.length > 0 && (
+          {overflowItems.length > 0 && (
             <div className="relative">
               <button
                 onClick={() => { setMoreOpen((v) => !v); setUserOpen(false) }}
-                className="flex h-12 items-center gap-1.5 border-b-2 border-transparent px-3.5 text-sm text-slate-600 hover:border-[#E3C98F] hover:text-[#0E1A2B]"
+                aria-expanded={moreOpen}
+                className={`flex h-12 items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 text-sm ${
+                  moreActive ? 'border-[#C9A45C] font-medium text-[#0E1A2B]' : 'border-transparent text-slate-600 hover:border-[#E3C98F] hover:text-[#0E1A2B]'
+                }`}
               >
                 {t('more')} <ChevronDown size={16} />
               </button>
               {moreOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={closeAll} />
-                  <div className="absolute end-0 top-12 z-20 w-60 rounded-xl border border-[#E6E1D6] bg-white p-1.5 shadow-lg">
-                    {moreItems.map((i) => {
+                  <div className="absolute end-0 top-12 z-20 max-h-[70vh] w-60 overflow-y-auto rounded-xl border border-[#E6E1D6] bg-white p-1.5 shadow-lg">
+                    {overflowItems.map((i) => {
                       const Icon = i.icon
                       return (
                         <NavLink
@@ -180,7 +238,7 @@ export default function PortalLayout({ role }) {
         </nav>
       </div>
 
-      <main className="mx-auto w-full max-w-6xl px-4 py-5 pb-28 sm:px-6 md:px-8 md:py-8">
+      <main className="mx-auto w-full min-w-0 max-w-6xl px-4 py-5 pb-28 sm:px-6 md:px-8 md:py-8">
         <AnnouncementBanner role={role} />
         <Outlet />
       </main>
@@ -211,7 +269,7 @@ export default function PortalLayout({ role }) {
           <div role="dialog" aria-label={t('more')} className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl">
             <div className="mx-auto mb-3 h-1 w-10 rounded bg-slate-300" />
             <div className="mb-3 font-semibold">{t('more')}</div>
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid max-h-[60vh] grid-cols-3 gap-2.5 overflow-y-auto">
               {sheetItems.map((i) => {
                 const Icon = i.icon
                 return (
