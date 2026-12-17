@@ -48,6 +48,15 @@ canvas {
 main {
   overflow-wrap: break-word;
 }
+/* Let cards and columns shrink to fit narrow phones */
+main .grid > *,
+main .flex > * {
+  min-width: 0;
+}
+main h2,
+main h3 {
+  overflow-wrap: anywhere;
+}
 main table {
   display: block;
   max-width: 100%;
