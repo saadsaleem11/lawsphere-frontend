@@ -38,9 +38,12 @@ body {
 }
 img,
 video,
-canvas,
-svg {
+canvas {
   max-width: 100%;
+}
+/* Icons keep their size when space is tight */
+.lucide {
+  flex-shrink: 0;
 }
 main {
   overflow-wrap: break-word;
