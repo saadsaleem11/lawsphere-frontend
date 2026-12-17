@@ -204,17 +204,13 @@ export default function ForensicRequests() {
                   </div>
                 )}
 
-                {r.status !== 'Report ready' && (
-                  <button onClick={() => advance(r)} className="mt-3 min-h-[40px] rounded-lg border border-dashed border-slate-400 px-3 text-sm text-slate-700 hover:bg-slate-50">
-                    Demo: move to “{FLOW[step + 1]}”
-                  </button>
-                )}
+                
               </li>
             )
           })}
         </ul>
       )}
-      <p className="mt-4 text-xs text-slate-600">The demo button stands in for the lab until the Forensic portal is connected.</p>
+            <p className="mt-4 text-xs text-slate-600">The lab updates each request from the Forensic portal. Reports appear here once the lab releases them.</p>
     </div>
   )
 }

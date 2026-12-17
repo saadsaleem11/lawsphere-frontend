@@ -48,6 +48,17 @@ import PoliceDocuments from './portals/police/PoliceDocuments'
 import CaseSharing from './portals/police/CaseSharing'
 import PoliceNotifications from './portals/police/PoliceNotifications'
 import PoliceSettings from './portals/police/PoliceSettings'
+import ForensicDashboard from './portals/forensic/ForensicDashboard'
+import ExaminationRequests from './portals/forensic/ExaminationRequests'
+import EvidenceRegister from './portals/forensic/EvidenceRegister'
+import Examinations from './portals/forensic/Examinations'
+import ChainOfCustody from './portals/forensic/ChainOfCustody'
+import ForensicReports from './portals/forensic/ForensicReports'
+import ReportReview from './portals/forensic/ReportReview'
+import EvidenceStorage from './portals/forensic/EvidenceStorage'
+import ForensicSharing from './portals/forensic/ForensicSharing'
+import ForensicNotifications from './portals/forensic/ForensicNotifications'
+import ForensicSettings from './portals/forensic/ForensicSettings'
 // Add each finished page here as: 'role/path': Component
 const realPages = {
   'lawyer/dashboard': LawyerDashboard,
@@ -91,7 +102,17 @@ const realPages = {
        'police/sharing': CaseSharing, 
          'police/notifications': PoliceNotifications,   
           'police/settings': PoliceSettings, 
-
+    'forensic/dashboard': ForensicDashboard,
+  'forensic/requests': ExaminationRequests,
+    'forensic/register': EvidenceRegister,
+      'forensic/examinations': Examinations,
+      'forensic/custody': ChainOfCustody,
+        'forensic/reports': ForensicReports,
+    'forensic/review': ReportReview,
+      'forensic/storage': EvidenceStorage,
+        'forensic/sharing': ForensicSharing,
+    'forensic/notifications': ForensicNotifications,
+      'forensic/settings': ForensicSettings,
 }
 
 export default function App() {

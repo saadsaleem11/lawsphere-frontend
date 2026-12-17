@@ -3,6 +3,7 @@ import {
   CalendarDays, MessageSquare, FileText, Bell, Settings, FolderOpen, FlaskConical,
   Inbox, Search,  Gavel, ScrollText, History as HistoryIcon,
     ClipboardList, Package, Activity, Share2,
+      Microscope, ArrowLeftRight, ShieldCheck, Archive,
 } from 'lucide-react'
 
 export const portals = {
@@ -55,9 +56,17 @@ export const portals = {
     { path: 'notifications', label: 'Notifications', icon: Bell, more: true },
     { path: 'settings', label: 'Profile & Settings', icon: Settings, more: true },
   ],
-  forensic: [
+    forensic: [
     { path: 'dashboard', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, mobile: true },
-    { path: 'research', label: 'Legal research', short: 'Research', icon: Sparkles, mobile: true },
-    { path: 'evidence', label: 'Evidence reports', short: 'Evidence', icon: FlaskConical, mobile: true },
+    { path: 'requests', label: 'Examination Requests', short: 'Requests', icon: Inbox, mobile: true },
+    { path: 'register', label: 'Evidence Register', icon: ClipboardList },
+    { path: 'examinations', label: 'Examinations', short: 'Exams', icon: Microscope, mobile: true },
+    { path: 'custody', label: 'Chain of Custody', icon: ArrowLeftRight },
+    { path: 'reports', label: 'Forensic Reports', short: 'Reports', icon: FileText, mobile: true },
+    { path: 'review', label: 'Report Review & Approval', icon: ShieldCheck, more: true },
+    { path: 'storage', label: 'Evidence Storage', icon: Archive, more: true },
+    { path: 'sharing', label: 'Authorized Case Sharing', icon: Share2, more: true },
+    { path: 'notifications', label: 'Notifications', icon: Bell, more: true },
+    { path: 'settings', label: 'Profile & Settings', icon: Settings, more: true },
   ],
 }
