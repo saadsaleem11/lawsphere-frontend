@@ -52,15 +52,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
   main .grid > *,
-  main .flex > * {
+  main .flex > *:not(button):not(a) {
     min-width: 0;
   }
   main {
     overflow-wrap: break-word;
   }
-  main h2,
-  main h3 {
-    overflow-wrap: anywhere;
+  /* Buttons and links keep their words whole */
+  main button,
+  main a {
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
+  /* Rows of filter / tab buttons wrap onto a second line when needed */
+  main .flex:has(> button[aria-pressed]) {
+    flex-wrap: wrap;
   }
   main table {
     display: block;
@@ -88,6 +94,13 @@
   }
 
   @media (max-width: 640px) {
+    /* On phones, rows that don't fit (name, badge, button) wrap instead of crushing the text */
+    main .flex.justify-between,
+    main .flex:has(> button),
+    main .flex:has(> a) {
+      flex-wrap: wrap;
+      row-gap: 0.5rem;
+    }
     main input,
     main select,
     main textarea {
