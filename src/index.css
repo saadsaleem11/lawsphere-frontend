@@ -68,11 +68,6 @@
   main .flex:has(> button[aria-pressed]) {
     flex-wrap: wrap;
   }
-  main table {
-    display: block;
-    max-width: 100%;
-    overflow-x: auto;
-  }
   main pre {
     white-space: pre-wrap;
   }
@@ -94,6 +89,12 @@
   }
 
   @media (max-width: 640px) {
+    /* Wide tables scroll sideways inside their own box on phones only */
+    main table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+    }
     /* On phones, rows that don't fit (name, badge, button) wrap instead of crushing the text */
     main .flex.justify-between,
     main .flex:has(> button),
