@@ -249,6 +249,29 @@ html.dark .shadow-sm,
 html.dark .shadow-2xl {
   --tw-shadow-color: rgb(0 0 0 / 0.5);
 }
+/* Smooth switch between light and dark */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, fill 0.4s ease, stroke 0.4s ease !important;
+}
+@keyframes theme-icon-in {
+  from { transform: rotate(-90deg) scale(0.4); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.theme-icon {
+  display: flex;
+  animation: theme-icon-in 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-icon { animation: none; }
+}
 .urdu {
   font-family: 'Noto Nastaliq Urdu', serif;
   direction: rtl;

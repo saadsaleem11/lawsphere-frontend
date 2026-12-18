@@ -123,7 +123,7 @@ export default function PortalLayout({ role }) {
             </button>
            <ThemeToggle />
             <LanguageToggle />
-            <LanguageToggle />
+           
             {bell && (
               <Link
                 to={to(bell)}
