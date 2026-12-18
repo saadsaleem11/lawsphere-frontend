@@ -114,7 +114,141 @@
     }
   }
 }
+/* ───────────── Dark mode ─────────────
+   Turned on by the "dark" class on <html> (device setting or the sun/moon button).
+   The colour palette is swapped here, so every page follows without changes. */
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
 
+  /* Cards (white) and the grey scale, flipped */
+  --color-white: #131D2E;
+  --color-slate-50: #0F1828;
+  --color-slate-100: #1A2538;
+  --color-slate-200: #26334A;
+  --color-slate-300: #334360;
+  --color-slate-400: #5E6E89;
+  --color-slate-500: #8592A8;
+  --color-slate-600: #A1ACBF;
+  --color-slate-700: #BEC7D5;
+  --color-slate-800: #D8DEE8;
+  --color-slate-900: #EDF0F5;
+  --color-slate-950: #F7F8FA;
+
+  /* Brand: main buttons become gold with dark text */
+  --color-teal-50: #241F12;
+  --color-teal-100: #332A16;
+  --color-teal-200: #4A3C1D;
+  --color-teal-300: #8C7037;
+  --color-teal-400: #B8913F;
+  --color-teal-500: #C9A45C;
+  --color-teal-600: #E3C98F;
+  --color-teal-700: #D4AF6A;
+  --color-teal-800: #E3C98F;
+  --color-teal-900: #F3DFA2;
+  --color-teal-950: #FBF6EA;
+
+  /* Status colours: dark tinted backgrounds, light text */
+  --color-red-50: #2A1517;
+  --color-red-200: #5C2A2E;
+  --color-red-300: #7A3337;
+  --color-red-400: #B4474D;
+  --color-red-600: #E0605B;
+  --color-red-700: #F08A8A;
+  --color-red-800: #F4A6A6;
+  --color-red-900: #F8C4C4;
+  --color-amber-50: #2A2210;
+  --color-amber-200: #4D3B17;
+  --color-amber-300: #6B521F;
+  --color-amber-700: #F2B85B;
+  --color-amber-800: #F5C77A;
+  --color-amber-900: #F8D79B;
+  --color-emerald-50: #10261C;
+  --color-emerald-200: #1F4A35;
+  --color-emerald-700: #7ED3A6;
+  --color-emerald-800: #9BDDB8;
+  --color-emerald-900: #B9E8CD;
+  --color-green-50: #12261A;
+  --color-green-400: #3FA968;
+  --color-green-700: #7CCB8E;
+  --color-green-800: #9ADAA9;
+  --color-indigo-50: #1C1E3A;
+  --color-indigo-700: #A9AEF5;
+  --color-indigo-800: #C1C5F8;
+  --color-sky-50: #0F2433;
+  --color-sky-800: #9AD3F0;
+}
+
+html.dark body {
+  background: #0B1320;
+  color: #EDF0F5;
+}
+html.dark:not([lang="ur"]) main h1 {
+  color: #F3EDE0;
+}
+html.dark ::selection {
+  background: #4A3C1D;
+  color: #FBF6EA;
+}
+
+/* Fixed brand colours used directly in some pages */
+html.dark .bg-\[\#FBF9F4\] { background-color: #0B1320; }
+html.dark .bg-\[\#FBF6EA\],
+html.dark .hover\:bg-\[\#FBF6EA\]:hover { background-color: #241F12; }
+html.dark .bg-\[\#F4E9CF\],
+html.dark .hover\:bg-\[\#F4E9CF\]:hover { background-color: #332A16; }
+html.dark .bg-\[\#DAD5C9\] { background-color: #26334A; }
+html.dark .bg-\[\#0B2239\],
+html.dark .bg-\[\#0E1A2B\],
+html.dark .hover\:bg-\[\#0E1A2B\]:hover { background-color: #D4AF6A; }
+html.dark .bg-\[\#1B2D47\],
+html.dark .hover\:bg-\[\#1B2D47\]:hover { background-color: #E3C98F; }
+html.dark .text-\[\#0E1A2B\],
+html.dark .text-\[\#0B2239\],
+html.dark .hover\:text-\[\#0E1A2B\]:hover { color: #EDF0F5; }
+html.dark .bg-\[\#0E1A2B\].text-\[\#E3C98F\],
+html.dark .bg-\[\#0E1A2B\] .text-\[\#E3C98F\],
+html.dark .bg-\[\#0B2239\] .text-\[\#E3C98F\] { color: #0B1320; }
+html.dark .text-\[\#B8913F\] { color: #D4AF6A; }
+html.dark .text-\[\#9C7A33\] { color: #E3C98F; }
+html.dark .border-\[\#0B2239\],
+html.dark .border-\[\#0E1A2B\],
+html.dark .hover\:border-\[\#0E1A2B\]:hover { border-color: #D4AF6A; }
+html.dark .border-\[\#E6E1D6\],
+html.dark .border-\[\#DAD5C9\],
+html.dark .border-\[\#E9D6A8\] { border-color: #26334A; }
+html.dark .accent-\[\#0E1A2B\] { accent-color: #D4AF6A; }
+
+/* The camera box on sign-up stays dark */
+html.dark .aspect-\[4\/3\].bg-\[\#0E1A2B\] { background-color: #0B1320; }
+html.dark .aspect-\[4\/3\].bg-\[\#0E1A2B\] .text-\[\#E3C98F\] { color: #E3C98F; }
+
+/* Form fields without their own background */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.dark select,
+html.dark textarea {
+  color: #EDF0F5;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #6F7D96;
+}
+html.dark select option {
+  background: #131D2E;
+  color: #EDF0F5;
+}
+html.dark input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.8);
+}
+
+/* Softer shadows on dark surfaces */
+html.dark .shadow-lg,
+html.dark .shadow-sm,
+html.dark .shadow-2xl {
+  --tw-shadow-color: rgb(0 0 0 / 0.5);
+}
 .urdu {
   font-family: 'Noto Nastaliq Urdu', serif;
   direction: rtl;

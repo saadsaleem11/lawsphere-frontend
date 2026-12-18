@@ -6,6 +6,7 @@ import { isSuspended } from '../context/AdminDataContext'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LanguageContext'
 import LanguageToggle from '../components/LanguageToggle'
+import ThemeToggle from '../components/ThemeToggle'
 import LoginShowcase from '../components/auth/LoginShowcase'
 
 const demoAccounts = [
@@ -71,7 +72,10 @@ export default function Login() {
             </span>
             <span className="font-serif text-xl">LawSphere</span>
           </div>
-          <LanguageToggle />
+                   <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LanguageToggle />
+          </div>
         </div>
 
         <form onSubmit={submit} className="mx-auto my-auto w-full max-w-sm py-10">

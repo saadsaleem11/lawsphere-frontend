@@ -7,6 +7,7 @@ import {
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LanguageContext'
 import LanguageToggle from '../components/LanguageToggle'
+import ThemeToggle from '../components/ThemeToggle'
 import LoginShowcase from '../components/auth/LoginShowcase'
 import FaceCapture from '../components/auth/FaceCapture'
 import { prepareLicenceFile } from '../components/auth/imageTools'
@@ -180,7 +181,10 @@ export default function Signup() {
             </span>
             <span className="font-serif text-xl">LawSphere</span>
           </div>
-          <LanguageToggle />
+                   <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LanguageToggle />
+          </div>
         </div>
 
         <form onSubmit={next} noValidate className="mx-auto my-auto flex w-full max-w-md flex-col gap-4 py-8">

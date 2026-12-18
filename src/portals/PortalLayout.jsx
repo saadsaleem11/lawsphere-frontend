@@ -4,6 +4,7 @@ import { Scale, Search, Bell, ChevronDown, LogOut, MoreHorizontal } from 'lucide
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LanguageContext'
 import LanguageToggle from '../components/LanguageToggle'
+import ThemeToggle from '../components/ThemeToggle'
 import { portals } from './portalConfig'
 import { useNotifications } from '../context/NotificationsContext'
 import { useJudgeData } from '../context/JudgeDataContext'
@@ -100,7 +101,7 @@ export default function PortalLayout({ role }) {
             <div className="flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-[#B8913F] text-[#B8913F]">
               <Scale size={18} />
             </div>
-            <span className="font-serif text-xl text-[#0E1A2B]">LawSphere</span>
+           <span className="font-serif text-xl text-[#0E1A2B] max-[400px]:hidden">LawSphere</span>
           </div>
 
           <div className="relative hidden min-w-0 flex-1 md:ms-3 md:block md:max-w-xs lg:ms-6 lg:max-w-sm">
@@ -120,6 +121,8 @@ export default function PortalLayout({ role }) {
             >
               <Search size={20} />
             </button>
+           <ThemeToggle />
+            <LanguageToggle />
             <LanguageToggle />
             {bell && (
               <Link
