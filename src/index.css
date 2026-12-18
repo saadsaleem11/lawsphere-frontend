@@ -249,11 +249,10 @@ html.dark .shadow-sm,
 html.dark .shadow-2xl {
   --tw-shadow-color: rgb(0 0 0 / 0.5);
 }
-/* Smooth switch between light and dark */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 html.theme-fade,
 html.theme-fade *,

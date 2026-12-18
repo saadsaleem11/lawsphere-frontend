@@ -25,8 +25,8 @@ function save(list) {
   }
 }
 
-const field = 'h-10 rounded-md border border-slate-300 bg-white px-3 text-sm'
-const btn = 'cursor-pointer rounded-md border border-teal-800 px-4 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50'
+const field = 'h-10 max-w-full rounded-md border border-slate-300 bg-white px-3 text-sm'
+const btn = 'inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-md border border-teal-800 px-4 py-2 text-center text-sm font-semibold text-teal-800 hover:bg-teal-50 sm:w-auto'
 
 export default function UploadDocuments() {
   const { cases } = useLawyerData()
@@ -106,11 +106,11 @@ export default function UploadDocuments() {
         onDragOver={(e) => { e.preventDefault(); setOver(true) }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files) }}
-        className={`rounded-lg border-2 border-dashed bg-white p-6 text-center ${over ? 'border-teal-700' : 'border-slate-400'}`}
+        className={`rounded-lg border-2 border-dashed bg-white p-4 text-center sm:p-6 ${over ? 'border-teal-700' : 'border-slate-400'}`}
       >
         <div className="font-semibold">Drag files here, or choose an option</div>
         <div className="mb-4 text-sm text-slate-600">PDF, DOCX, JPG, PNG · up to {MAX_MB} MB each</div>
-        <div className="flex flex-wrap justify-center gap-3">
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
           <label className={btn}>
             Take a photo
             <input type="file" accept="image/jpeg,image/png" capture="environment" className="hidden" onChange={onChoose} />
@@ -175,8 +175,8 @@ export default function UploadDocuments() {
 
       <div className="mb-2 mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-semibold">Uploaded documents ({docs.length})</h2>
-        <div className="flex gap-3">
-          <input className={`${field} w-48`} placeholder="Search by file name" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="flex w-full gap-3 sm:w-auto">
+          <input className={`${field} min-w-0 flex-1 sm:w-48 sm:flex-none`} placeholder="Search by file name" value={search} onChange={(e) => setSearch(e.target.value)} />
           <select className={field} value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
             <option value="">All types</option>
             {TYPES.map((t) => <option key={t}>{t}</option>)}
