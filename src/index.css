@@ -47,26 +47,48 @@
     flex-shrink: 0;
   }
 
-  /* Grids and flex rows may shrink to the phone's width. */
-  main .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  /* ── Fit any text in any box, on any screen ──
+     Boxes may shrink to the screen; text wraps between words;
+     a word is split only if it is longer than the whole box. */
   main .grid > *,
-  main .flex > *:not(button):not(a) {
+  main .flex > *:not(button):not(a):not(label) {
     min-width: 0;
   }
   main {
     overflow-wrap: break-word;
   }
-  /* Buttons and links keep their words whole */
-  main button,
-  main a {
-    overflow-wrap: normal;
-    white-space: nowrap;
+  main input,
+  main select,
+  main textarea {
+    max-width: 100%;
+    min-width: 0;
   }
-  /* Rows of filter / tab buttons wrap onto a second line when needed */
+  /* Buttons and button-like links: never narrower than their longest word,
+     long labels wrap onto balanced, centred lines */
+  main button,
+  main a,
+  main label {
+    overflow-wrap: break-word;
+  }
+  main button,
+  main a[class*="rounded"],
+  main label[class*="rounded"] {
+    text-wrap: balance;
+  }
+  main a[class*="justify-center"],
+  main label[class*="justify-center"] {
+    text-align: center;
+  }
+  /* Filter / tab pills: one line each, the row wraps instead */
   main .flex:has(> button[aria-pressed]) {
     flex-wrap: wrap;
+  }
+  main .flex:has(> button[aria-pressed]) > button {
+    white-space: nowrap;
+  }
+  main h2,
+  main h3 {
+    text-wrap: balance;
   }
   main pre {
     white-space: pre-wrap;
@@ -114,6 +136,13 @@
     }
   }
 }
+
+/* Page titles size themselves to the screen (outside the base layer so it wins over text-2xl) */
+main h1 {
+  font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.75rem);
+  line-height: 1.25;
+}
+
 /* ───────────── Dark mode ─────────────
    Turned on by the "dark" class on <html> (device setting or the sun/moon button).
    The colour palette is swapped here, so every page follows without changes. */
@@ -249,6 +278,8 @@ html.dark .shadow-sm,
 html.dark .shadow-2xl {
   --tw-shadow-color: rgb(0 0 0 / 0.5);
 }
+
+/* Smooth switch between light and dark */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.6s;
@@ -271,6 +302,7 @@ html.theme-fade *::after {
 @media (prefers-reduced-motion: reduce) {
   .theme-icon { animation: none; }
 }
+
 .urdu {
   font-family: 'Noto Nastaliq Urdu', serif;
   direction: rtl;
