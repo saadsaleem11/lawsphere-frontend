@@ -171,7 +171,8 @@ export default function PortalLayout({ role }) {
   const accountRows = (
     <>
       {settingsItem && (
-        <NavLink to={to('settings')} className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm hover:bg-[#FBF6EA]">
+        // On phones the profile card at the top of the menu already opens settings, so this row is laptop only.
+        <NavLink to={to('settings')} className="hidden min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm hover:bg-[#FBF6EA] md:flex">
           <Settings size={17} className="text-[#B8913F]" /> {settingsItem.label}
         </NavLink>
       )}
