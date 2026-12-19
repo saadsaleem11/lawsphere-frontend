@@ -1,0 +1,79 @@
+import { useEffect } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
+import { useCaseFile, REQ_STATUSES } from '../../context/CaseFileContext'
+import { Badge, Card, Empty, fmt, fmtDate, input } from '../casefile/ui'
+
+export default function ExaminationDetails() {
+  const { id } = useParams()
+  const { myRequests, caseById, ref, setRequestStatus, subsFor, logView } = useCaseFile()
+  const r = myRequests().find((x) => x.id === id)
+  const c = r && caseById(r.caseId)
+
+  useEffect(() => {
+    if (r) logView(r.id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [r?.id])
+
+  const back = (
+    <Link to="/forensic/requests" className="mb-3 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-teal-700"><ArrowLeft size={16} /> Assigned requests</Link>
+  )
+  if (!r) return <div>{back}<div role="alert" className="rounded-lg bg-red-50 p-4 text-red-800">This request is not assigned to you, or it does not exist.</div></div>
+
+  const reports = subsFor(r.caseId).filter((s) => s.requestId === r.id)
+
+  return (
+    <div className="max-w-4xl space-y-5">
+      {back}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="text-xs font-semibold tracking-wide text-teal-700">{r.id}</div>
+          <h1 className="text-2xl font-bold">{r.exam}</h1>
+          <p className="text-sm text-slate-600">{c?.id} · {c?.title}</p>
+        </div>
+        <Badge status={r.status} />
+      </div>
+
+      <Card title="Request">
+        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <div><dt className="text-slate-500">Requested by</dt><dd>{r.requestedBy.name} ({r.requestedBy.role === 'judge' ? 'Court' : 'Police'})</dd></div>
+          <div><dt className="text-slate-500">Authority / reference</dt><dd>{r.authority}</dd></div>
+          <div><dt className="text-slate-500">Date</dt><dd>{fmt(r.date)}</dd></div>
+          <div><dt className="text-slate-500">Due</dt><dd>{fmtDate(r.due)}</dd></div>
+          <div><dt className="text-slate-500">FIR</dt><dd>{ref(c, 'FIR')}</dd></div>
+          <div><dt className="text-slate-500">Court case</dt><dd>{ref(c, 'Court')}</dd></div>
+        </dl>
+        <p className="mt-3 text-sm text-slate-700">{c?.summary}</p>
+        <label className="mt-4 block max-w-xs text-sm">
+          Examination status
+          <select className={`${input} mt-1`} value={r.status} onChange={(e) => setRequestStatus(r.id, e.target.value)}>
+            {REQ_STATUSES.map((s) => <option key={s}>{s}</option>)}
+          </select>
+        </label>
+      </Card>
+
+      <Card title={`Evidence (${r.evidence.length})`} action="Receipt & custody" to="/forensic/custody">
+        <ul className="divide-y divide-slate-100 text-sm">
+          {r.evidence.map((e) => (
+            <li key={e.code} className="flex flex-wrap items-start justify-between gap-2 py-2">
+              <span className="min-w-0"><span className="font-semibold">{e.code}</span> · {e.item}{e.received && <span className="block text-slate-600">{e.seal} · {e.condition}</span>}</span>
+              <Badge status={e.received ? 'Evidence received' : 'Assigned'} />
+            </li>
+          ))}
+        </ul>
+      </Card>
+
+      <Card title={`Findings (${r.findings.length})`} action="Record finding" to="/forensic/findings">
+        {r.findings.length === 0 ? <Empty>No findings recorded yet.</Empty> : (
+          <ul className="space-y-2 text-sm">{r.findings.map((f) => <li key={f.id}><span className="text-slate-500">{fmt(f.at)} · {f.by}:</span> {f.text}</li>)}</ul>
+        )}
+      </Card>
+
+      <Card title={`Reports (${reports.length})`} action="Write report" to="/forensic/reports">
+        {reports.length === 0 ? <Empty>No report submitted yet.</Empty> : (
+          <ul className="divide-y divide-slate-100">{reports.map((s) => <li key={s.id} className="flex justify-between gap-3 py-2 text-sm"><span>{s.title} · v{s.versions.length}</span><Badge status={s.status} /></li>)}</ul>
+        )}
+      </Card>
+    </div>
+  )
+}

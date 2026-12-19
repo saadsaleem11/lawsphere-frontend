@@ -1,74 +1,42 @@
 import { Link } from 'react-router-dom'
-import { Inbox, ClipboardList, Microscope, FileText } from 'lucide-react'
-import { useAuth } from '../../context/AuthContext'
-import { useForensicData } from '../../context/ForensicDataContext'
+import { Inbox, ArrowLeftRight, Microscope, FileText } from 'lucide-react'
+import { useCaseFile } from '../../context/CaseFileContext'
+import { Badge, Card, Empty, fmtDate } from '../casefile/ui'
 import { daysUntil } from '../../utils/dates'
 
 const actions = [
-  { to: '/forensic/requests', label: 'Review request', icon: Inbox, primary: true },
-  { to: '/forensic/register', label: 'Register evidence', icon: ClipboardList },
-  { to: '/forensic/examinations', label: 'Update examination', icon: Microscope },
-  { to: '/forensic/reports', label: 'Prepare report', icon: FileText },
+  { to: '/forensic/requests', label: 'Assigned requests', icon: Inbox, primary: true },
+  { to: '/forensic/custody', label: 'Evidence & custody', icon: ArrowLeftRight },
+  { to: '/forensic/findings', label: 'Findings', icon: Microscope },
+  { to: '/forensic/reports', label: 'Forensic reports', icon: FileText },
 ]
 
-function Card({ title, link, to, children }) {
-  return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-semibold">{title}</h2>
-        {link && <Link to={to} className="text-sm font-semibold text-teal-700 hover:underline">{link}</Link>}
-      </div>
-      {children}
-    </section>
-  )
-}
-
-const Empty = ({ text }) => <p className="text-sm text-slate-600">{text}</p>
-
-function dueText(date) {
-  const d = daysUntil(date)
-  if (d < 0) return { text: `${-d} day${d === -1 ? '' : 's'} overdue`, cls: 'text-red-700' }
-  if (d === 0) return { text: 'Due today', cls: 'text-red-700' }
-  return { text: `Due in ${d} day${d === 1 ? '' : 's'}`, cls: d <= 3 ? 'text-amber-700' : 'text-slate-600' }
-}
-
+// Only authorized examination requests assigned to this examiner.
 export default function ForensicDashboard() {
-  const { user } = useAuth()
-  const { cases, evOf, activity } = useForensicData()
-
-  const fresh = cases.filter((c) => c.stage === 'New')
-  const examining = cases.filter((c) => c.stage === 'Examination')
-  const reporting = cases.filter((c) => c.stage === 'Reporting')
-  const done = cases.filter((c) => c.stage === 'Approved' || c.stage === 'Released')
+  const { user, myRequests, caseById, clarifications } = useCaseFile()
+  const reqs = myRequests()
+  const active = reqs.filter((r) => r.status !== 'Completed')
+  const pendingEv = reqs.flatMap((r) => r.evidence.filter((e) => !e.received).map((e) => ({ ...e, req: r })))
+  const openQ = clarifications.filter((c) => c.targetRole === 'forensic' && reqs.some((r) => r.caseId === c.caseId) && c.status === 'Open')
 
   const stats = [
-    { label: 'New examination requests', value: fresh.length },
-    { label: 'Cases under examination', value: examining.length },
-    { label: 'Pending reports', value: reporting.length },
-    { label: 'Completed reports', value: done.length },
+    { label: 'Active requests', value: active.length },
+    { label: 'Evidence awaiting receipt', value: pendingEv.length },
+    { label: 'In examination', value: reqs.filter((r) => r.status === 'In examination').length },
+    { label: 'Open clarifications', value: openQ.length },
   ]
-
-  const awaiting = fresh.flatMap((c) => c.evidenceIds.map((id) => ({ c, ev: evOf(id) }))).filter((x) => x.ev)
-  const deadlines = [...examining].sort((a, b) => (a.lab.due || '').localeCompare(b.lab.due || ''))
 
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold">Welcome, {user.name}</h1>
-        <p className="text-sm text-slate-600">Laboratory workload and pending tasks.</p>
+        <h1 className="text-2xl font-bold">Welcome, {user?.name}</h1>
+        <p className="text-sm text-slate-600">Examination requests assigned to you.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {actions.map(({ to, label, icon: Icon, primary }) => (
-          <Link
-            key={label}
-            to={to}
-            className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-4 text-sm font-semibold ${
-              primary ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-50'
-            }`}
-          >
-            <Icon size={20} />
-            {label}
+          <Link key={to} to={to} className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-4 text-sm font-semibold ${primary ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-200 bg-white text-slate-800 hover:border-teal-700'}`}>
+            <Icon size={18} />{label}
           </Link>
         ))}
       </div>
@@ -83,30 +51,18 @@ export default function ForensicDashboard() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title="Evidence awaiting receipt" link="Requests" to="/forensic/requests">
-          {awaiting.length === 0 ? <Empty text="No evidence waiting to be received." /> : (
+        <Card title="Active requests" action="All requests" to="/forensic/requests">
+          {active.length === 0 ? <Empty>No active requests.</Empty> : (
             <ul className="divide-y divide-slate-100">
-              {awaiting.map(({ c, ev }) => (
-                <li key={`${c.id}-${ev.id}`} className="py-2.5 text-sm">
-                  <div className="font-semibold">{ev.code} · {ev.item}</div>
-                  <div className="text-slate-600">{c.code} · {c.exam}{c.priority === 'Urgent' && <span className="font-semibold text-red-700"> · Urgent</span>}</div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
-        <Card title="Assigned analysts and deadlines" link="Examinations" to="/forensic/examinations">
-          {deadlines.length === 0 ? <Empty text="No examinations in progress." /> : (
-            <ul className="divide-y divide-slate-100">
-              {deadlines.map((c) => {
-                const due = dueText(c.lab.due)
+              {active.map((r) => {
+                const d = daysUntil(r.due)
                 return (
-                  <li key={c.id} className="py-2.5 text-sm">
-                    <div className="font-semibold">{c.code} · {c.exam}</div>
-                    <div className="text-slate-600">
-                      {c.lab.analyst || 'Not assigned'} · {c.lab.examStatus} · <span className={`font-semibold ${due.cls}`}>{due.text}</span>
+                  <li key={r.id} className="flex items-start justify-between gap-3 py-3">
+                    <div className="min-w-0">
+                      <Link to={`/forensic/requests/${r.id}`} className="font-semibold hover:underline">{r.id} · {r.exam}</Link>
+                      <div className="text-sm text-slate-600">{caseById(r.caseId)?.title} · due {fmtDate(r.due)}{d >= 0 && d <= 3 ? <span className="font-semibold text-amber-700"> · {d === 0 ? 'today' : `in ${d} day${d === 1 ? '' : 's'}`}</span> : ''}</div>
                     </div>
+                    <Badge status={r.status} />
                   </li>
                 )
               })}
@@ -114,38 +70,17 @@ export default function ForensicDashboard() {
           )}
         </Card>
 
-        <Card title="Report status" link="Reports" to="/forensic/reports">
-          {reporting.length + done.length === 0 ? <Empty text="No reports yet." /> : (
+        <Card title="Evidence awaiting receipt" action="Receive" to="/forensic/custody">
+          {pendingEv.length === 0 ? <Empty>All evidence received.</Empty> : (
             <ul className="divide-y divide-slate-100">
-              {[...reporting, ...done].map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <div className="min-w-0">
-                    <div className="truncate font-semibold">{c.code} · {c.exam}</div>
-                    <div className="text-slate-600">{c.lab?.analyst || '—'}</div>
-                  </div>
-                  <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700">
-                    {c.stage === 'Reporting' ? c.lab.report.status : c.stage}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
-        <Card title="Recent activity">
-          {activity.length === 0 ? <Empty text="No activity yet." /> : (
-            <ul className="divide-y divide-slate-100">
-              {activity.slice(0, 5).map((a) => (
-                <li key={a.id} className="py-2.5 text-sm">
-                  <div>{a.text}</div>
-                  <div className="text-xs text-slate-600">{a.date}</div>
-                </li>
+              {pendingEv.map((e) => (
+                <li key={e.code} className="py-3 text-sm"><div className="font-semibold">{e.code} · {e.item}</div><div className="text-slate-600">{e.req.id} · {e.req.exam}</div></li>
               ))}
             </ul>
           )}
         </Card>
       </div>
-      <p className="text-xs text-slate-600">Sample records for demonstration. Reports are released only to authorized recipients.</p>
+      <p className="text-xs text-slate-600">You see only requests assigned to you. Reports are attached to the linked LawSphere Case ID; you cannot create new cases.</p>
     </div>
   )
 }

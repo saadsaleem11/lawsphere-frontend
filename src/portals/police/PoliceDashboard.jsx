@@ -1,74 +1,41 @@
 import { Link } from 'react-router-dom'
-import { ClipboardList, Briefcase, Package, FlaskConical } from 'lucide-react'
-import { useAuth } from '../../context/AuthContext'
-import { usePoliceData } from '../../context/PoliceDataContext'
-import { daysUntil } from '../../utils/dates'
+import { Briefcase, FileText, ClipboardList, MessageSquare } from 'lucide-react'
+import { useCaseFile } from '../../context/CaseFileContext'
+import { Badge, Card, Empty, fmt } from '../casefile/ui'
 
 const actions = [
-  { to: '/police/firs', label: 'Register FIR', icon: ClipboardList, primary: true },
-  { to: '/police/investigations', label: 'Create investigation', icon: Briefcase },
-  { to: '/police/evidence', label: 'Add evidence', icon: Package },
-  { to: '/police/forensic', label: 'Request forensic analysis', icon: FlaskConical },
+  { to: '/police/cases', label: 'Assigned cases', icon: Briefcase, primary: true },
+  { to: '/police/statements', label: 'Witness statements', icon: ClipboardList },
+  { to: '/police/reports', label: 'Investigation reports', icon: FileText },
+  { to: '/police/clarifications', label: 'Clarifications', icon: MessageSquare },
 ]
 
-function Card({ title, link, to, children }) {
-  return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-semibold">{title}</h2>
-        {link && <Link to={to} className="text-sm font-semibold text-teal-700 hover:underline">{link}</Link>}
-      </div>
-      {children}
-    </section>
-  )
-}
-
-function Empty({ text }) {
-  return <p className="text-sm text-slate-600">{text}</p>
-}
-
+// Only work assigned to this officer: no station-wide data.
 export default function PoliceDashboard() {
-  const { user } = useAuth()
-  const { firs, investigations, evidence, requests, firOf } = usePoliceData()
+  const { user, myCases, submissions, clarifications, caseById, ref } = useCaseFile()
+  const cases = myCases()
+  const ids = cases.map((c) => c.id)
+  const mine = submissions.filter((s) => ids.includes(s.caseId) && s.by.email === user?.email)
+  const openQ = clarifications.filter((c) => c.targetRole === 'police' && ids.includes(c.caseId) && c.status === 'Open')
 
-  const active = investigations.filter((i) => i.status !== 'Completed')
-  const pendingForensic = requests.filter((r) => r.status !== 'Report ready')
   const stats = [
-    { label: 'Total investigations', value: investigations.length },
-    { label: 'Active investigations', value: active.length },
-    { label: 'Pending forensic requests', value: pendingForensic.length },
-    { label: 'Completed investigations', value: investigations.length - active.length },
+    { label: 'Assigned cases', value: cases.length },
+    { label: 'Drafts to finish', value: mine.filter((s) => s.status === 'Draft').length },
+    { label: 'Awaiting court review', value: mine.filter((s) => ['Submitted', 'Resubmitted', 'Under Review'].includes(s.status)).length },
+    { label: 'Open clarifications', value: openQ.length },
   ]
-
-  const recentFirs = [...firs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4)
-  const awaiting = evidence.filter((e) => e.status === 'In custody')
-  const deadlines = [...active].sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 4)
-
-  const dueText = (date) => {
-    const d = daysUntil(date)
-    if (d < 0) return { text: `${-d} day${d === -1 ? '' : 's'} overdue`, cls: 'text-red-700' }
-    if (d === 0) return { text: 'Due today', cls: 'text-red-700' }
-    return { text: `Due in ${d} day${d === 1 ? '' : 's'}`, cls: d <= 3 ? 'text-amber-700' : 'text-slate-600' }
-  }
 
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold">Welcome, {user.name}</h1>
-        <p className="text-sm text-slate-600">Investigations and pending tasks at a glance.</p>
+        <h1 className="text-2xl font-bold">Welcome, {user?.name}</h1>
+        <p className="text-sm text-slate-600">Your assigned cases and what is waiting on you.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {actions.map(({ to, label, icon: Icon, primary }) => (
-          <Link
-            key={label}
-            to={to}
-            className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-4 text-sm font-semibold ${
-              primary ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-50'
-            }`}
-          >
-            <Icon size={20} />
-            {label}
+          <Link key={to} to={to} className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-4 text-sm font-semibold ${primary ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-200 bg-white text-slate-800 hover:border-teal-700'}`}>
+            <Icon size={18} />{label}
           </Link>
         ))}
       </div>
@@ -83,64 +50,51 @@ export default function PoliceDashboard() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title="Recent FIRs" link="All FIRs" to="/police/firs">
-          {recentFirs.length === 0 ? <Empty text="No FIRs registered yet." /> : (
+        <Card title="Assigned cases" action="All cases" to="/police/cases">
+          {cases.length === 0 ? <Empty>No cases assigned.</Empty> : (
             <ul className="divide-y divide-slate-100">
-              {recentFirs.map((f) => (
-                <li key={f.id} className="py-2.5 text-sm">
-                  <div className="font-semibold">{f.number} · {f.offence}</div>
-                  <div className="text-slate-600">{f.sections} · {f.date} · {f.status}</div>
+              {cases.map((c) => (
+                <li key={c.id} className="py-3">
+                  <Link to={`/police/cases/${encodeURIComponent(c.id)}`} className="font-semibold hover:underline">{c.title}</Link>
+                  <div className="text-sm text-slate-600">{c.id} · {ref(c, 'FIR')}</div>
+                  <p className="mt-1 text-sm text-slate-700">{c.instructions}</p>
                 </li>
               ))}
             </ul>
           )}
         </Card>
 
-        <Card title="Investigation deadlines" link="Investigations" to="/police/investigations">
-          {deadlines.length === 0 ? <Empty text="No open investigations." /> : (
-            <ul className="divide-y divide-slate-100">
-              {deadlines.map((i) => {
-                const due = dueText(i.deadline)
-                return (
-                  <li key={i.id} className="py-2.5 text-sm">
-                    <div className="font-semibold">{i.title}</div>
-                    <div className="text-slate-600">
-                      {firOf(i.firId)?.number} · {i.officer} · <span className={`font-semibold ${due.cls}`}>{due.text}</span>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </Card>
-
-        <Card title="Evidence awaiting transfer or examination" link="Evidence" to="/police/evidence">
-          {awaiting.length === 0 ? <Empty text="All evidence has been sent or returned." /> : (
-            <ul className="divide-y divide-slate-100">
-              {awaiting.map((e) => (
-                <li key={e.id} className="py-2.5 text-sm">
-                  <div className="font-semibold">{e.code} · {e.item}</div>
-                  <div className="text-slate-600">{firOf(e.firId)?.number} · {e.location}</div>
+        <Card title="Clarifications from the court" action="Reply" to="/police/clarifications">
+          {openQ.length === 0 ? <Empty>Nothing waiting.</Empty> : (
+            <ul className="space-y-3">
+              {openQ.map((q) => (
+                <li key={q.id} className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                  <div className="font-semibold">{caseById(q.caseId)?.title}</div>
+                  <p className="mt-1">{q.question}</p>
+                  <div className="mt-1 text-xs">{q.from.name} · {fmt(q.at)}</div>
                 </li>
               ))}
             </ul>
           )}
         </Card>
 
-        <Card title="Pending forensic reports" link="Forensic requests" to="/police/forensic">
-          {pendingForensic.length === 0 ? <Empty text="No reports pending." /> : (
+        <Card title="Recent submissions" action="History" to="/police/history">
+          {mine.length === 0 ? <Empty>Nothing submitted yet.</Empty> : (
             <ul className="divide-y divide-slate-100">
-              {pendingForensic.map((r) => (
-                <li key={r.id} className="py-2.5 text-sm">
-                  <div className="font-semibold">{r.code} · {r.exam}</div>
-                  <div className="text-slate-600">{r.lab} · sent {r.sent} · {r.status}</div>
+              {[...mine].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 5).map((s) => (
+                <li key={s.id} className="flex items-start justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold">{s.title}</div>
+                    <div className="text-sm text-slate-600">{s.kind} · {s.caseId}</div>
+                  </div>
+                  <Badge status={s.status} />
                 </li>
               ))}
             </ul>
           )}
         </Card>
       </div>
-      <p className="text-xs text-slate-600">Sample records for demonstration. Police records are shared only with authorized users.</p>
+      <p className="text-xs text-slate-600">You see only cases assigned to you. Every view and submission is recorded in the audit log.</p>
     </div>
   )
 }

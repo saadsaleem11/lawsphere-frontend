@@ -4,6 +4,7 @@ import { ArrowLeft, FileText } from 'lucide-react'
 import { useJudgeData } from '../../context/JudgeDataContext'
 import { niceDate, todayStr } from '../../utils/dates'
 import { statusStyle } from './AssignedCases'
+import UnifiedCaseFile from '../casefile/UnifiedCaseFile'
 
 const evStyle = {
   Filed: 'bg-slate-100 text-slate-700',
@@ -114,6 +115,8 @@ export default function JudgeCaseDetail() {
               <div><dt className="text-slate-600">Respondent / Accused</dt><dd className="font-semibold">{c.respondent}</dd></div>
             </dl>
           </Card>
+
+          <UnifiedCaseFile courtNo={c.number} />
 
           <Card title={`Documents (${c.documents.length})`}>
             <ul className="divide-y divide-slate-100">
