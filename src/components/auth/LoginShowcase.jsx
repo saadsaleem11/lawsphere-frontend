@@ -136,7 +136,7 @@ export default function LoginShowcase({ className = '' }) {
 
         <path d="M106 225 L194 225 L187 234 L194 243 L106 243 L113 234 Z" fill="#0E1A2B" stroke={GOLD} strokeWidth="1.6" />
         <text x="150" y="238.5" textAnchor="middle" fontSize="12.5" fill="#F3DFA2"
-          fontFamily="'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif">
+          fontFamily="'Noto Naskh Arabic',serif" fontWeight="600">
           عدل و انصاف
         </text>
 
@@ -148,7 +148,7 @@ export default function LoginShowcase({ className = '' }) {
 
       {ur ? (
         <>
-          <div dir="rtl" className="ls-up" style={{ position: 'relative', fontFamily: "'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif", fontSize: 24, lineHeight: 2, color: '#F5EFE3', marginTop: 10, animationDelay: '1.1s' }}>
+          <div dir="rtl" className="ls-up" style={{ position: 'relative', fontFamily: "'Noto Naskh Arabic',serif", fontWeight: 600, fontSize: 24, lineHeight: 1.6, color: '#F5EFE3', marginTop: 10, animationDelay: '1.1s' }}>
             انصاف، <span style={{ color: '#E3C98F' }}>ایک جگہ۔</span>
           </div>
           <div dir="rtl" className="ls-up" style={{ position: 'relative', fontSize: 13, color: '#8E9AAE', marginTop: 2, animationDelay: '1.3s' }}>

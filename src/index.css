@@ -303,15 +303,20 @@ html.theme-fade *::after {
   .theme-icon { animation: none; }
 }
 
+/* Urdu uses Naskh: the plain, easy-to-read style used in newspapers and apps */
 .urdu {
-  font-family: 'Noto Nastaliq Urdu', serif;
+  font-family: 'Inter', 'Noto Naskh Arabic', sans-serif;
   direction: rtl;
   text-align: right;
-  line-height: 2.2;
+  line-height: 1.8;
 }
 html[lang="ur"] body {
-  font-family: 'Noto Nastaliq Urdu', 'Inter', sans-serif;
-  line-height: 1.9;
+  font-family: 'Inter', 'Noto Naskh Arabic', sans-serif;
+  line-height: 1.7;
+}
+/* Headings and serif text use the same simple Urdu font */
+html[lang="ur"] :is(h1, h2, h3, h4, .font-serif, [class*="font-\[Georgia"]) {
+  font-family: 'Inter', 'Noto Naskh Arabic', sans-serif;
 }
 @media print {
   body * {
