@@ -179,7 +179,8 @@ export default function PortalLayout({ role }) {
         <span>Appearance</span>
         <ThemeToggle />
       </div>
-      <div className="flex min-h-[48px] items-center justify-between gap-3 rounded-lg px-3 text-sm">
+      {/* On laptops the language switch sits in the top bar, so it shows here only on phones. */}
+      <div className="flex min-h-[48px] items-center justify-between gap-3 rounded-lg px-3 text-sm md:hidden">
         <span>Language</span>
         <LanguageToggle />
       </div>

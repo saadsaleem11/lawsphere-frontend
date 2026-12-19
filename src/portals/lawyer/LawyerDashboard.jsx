@@ -52,7 +52,7 @@ export default function LawyerDashboard() {
         </div>
         <div className="hidden text-end sm:block">
           <div className="font-serif text-3xl text-[#E3C98F]">{new Date().getDate()}</div>
-          <div className="text-xs text-[#B8C2D3]">{new Date().toLocaleDateString('en-GB', { month: 'long', weekday: 'short' })}</div>
+          <div className="text-xs text-[#B8C2D3]">{new Date().toLocaleDateString('en-GB', { weekday: 'short' })} · {new Date().toLocaleDateString('en-GB', { month: 'long' })}</div>
         </div>
       </section>
 
