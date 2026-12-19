@@ -47,7 +47,8 @@ export default function PortalLayout({ role }) {
   const sheetItems = items.filter((i) => !i.mobile)
   const bell = items.find((i) => i.path === 'notifications')
   const to = (i) => `/${role}/${i.path}`
-  const label = (i) => t(`nav.${i.path}`, i.label)
+  // Police and forensic use 'history' for their submission history, not a case history.
+  const label = (i) => (i.label === 'Submission History' ? i.label : t(`nav.${i.path}`, i.label))
   const shortLabel = (i) => (i.short ? t(`short.${i.path}`, i.short) : label(i))
 
   // The tab row shows as many tabs as fit; the rest move into More.
@@ -101,7 +102,7 @@ export default function PortalLayout({ role }) {
             <div className="flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-[#B8913F] text-[#B8913F]">
               <Scale size={18} />
             </div>
-           <span className="font-serif text-xl text-[#0E1A2B] max-[400px]:hidden">LawSphere</span>
+            <span className="font-serif text-xl text-[#0E1A2B] max-[400px]:hidden">LawSphere</span>
           </div>
 
           <div className="relative hidden min-w-0 flex-1 md:ms-3 md:block md:max-w-xs lg:ms-6 lg:max-w-sm">
@@ -121,9 +122,8 @@ export default function PortalLayout({ role }) {
             >
               <Search size={20} />
             </button>
-           <ThemeToggle />
+            <ThemeToggle />
             <LanguageToggle />
-           
             {bell && (
               <Link
                 to={to(bell)}

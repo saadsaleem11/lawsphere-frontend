@@ -1543,6 +1543,8 @@ export const phrases = {
   "Seal PS-City-0152, intact": "مہر PS-City-0152، درست حالت میں",
   "Verify": "تصدیق",
   "Step": "مرحلہ",
+  "Planned maintenance": "طے شدہ مرمت",
+  "LawSphere will be unavailable on Sunday from 1 am to 3 am for updates.": "اپ ڈیٹس کی وجہ سے LawSphere اتوار کو رات 1 بجے سے 3 بجے تک دستیاب نہیں ہوگا۔",
 }
 
 // Sentences with changing parts. {0} {1} = any words, {#0} {#1} = numbers only, {s} = an optional plural "s".

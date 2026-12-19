@@ -142,7 +142,7 @@ export default function SubmissionPage({ kind, title, sub, cases, extraFor }) {
     <div className="max-w-5xl space-y-5">
       <PageHeader title={title} sub={sub}>
         {cases.length > 0 && !editing && (
-          <button onClick={() => setEditing('new')} className={primary}><Plus size={16} />New {kind.toLowerCase()}</button>
+          <button onClick={() => setEditing('new')} className={primary}><Plus size={16} />{`New ${kind.toLowerCase()}`}</button>
         )}
       </PageHeader>
       {editing && (
