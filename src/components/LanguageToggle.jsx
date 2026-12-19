@@ -1,34 +1,34 @@
 import { flushSync } from 'react-dom'
 import { useLang } from '../context/LanguageContext'
 
-// Waits until the browser has painted the next frame, so the Urdu translation and
-// the right-to-left layout are both in place before the cross-fade finishes.
-const nextFrame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+// A quick fade just for the language switch (0.2s), faster than the light/dark one.
+if (typeof document !== 'undefined' && !document.getElementById('lang-fade-css')) {
+  const st = document.createElement('style')
+  st.id = 'lang-fade-css'
+  st.textContent =
+    'html.lang-fast::view-transition-old(root),html.lang-fast::view-transition-new(root){animation-duration:.2s!important;animation-timing-function:ease-out!important}'
+  document.head.appendChild(st)
+}
 
 export default function LanguageToggle() {
   const { lang, setLang } = useLang()
 
-  // Same soft cross-fade as the light/dark switch.
   function change(next) {
     if (next === lang) return
+    const root = document.documentElement
     const swap = () => {
-      document.documentElement.lang = next
-      document.documentElement.dir = next === 'ur' ? 'rtl' : 'ltr'
+      root.lang = next
+      root.dir = next === 'ur' ? 'rtl' : 'ltr'
       flushSync(() => setLang(next))
-      return nextFrame()
     }
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce || !document.startViewTransition) {
-      const root = document.documentElement
-      if (!reduce) root.classList.add('theme-fade')
-      swap()
-      setTimeout(() => root.classList.remove('theme-fade'), 450)
-      return
-    }
-    document.startViewTransition(swap)
+    if (reduce || !document.startViewTransition) return swap()
+    root.classList.add('lang-fast')
+    const vt = document.startViewTransition(swap)
+    vt.finished.finally(() => root.classList.remove('lang-fast'))
   }
 
-  const base = 'min-h-[44px] px-3 text-[13px] transition-colors duration-300 md:min-h-[40px]'
+  const base = 'min-h-[44px] px-3 text-[13px] md:min-h-[40px]'
   const on = 'bg-[#0B2239] font-semibold text-white'
   const off = 'bg-white text-slate-700'
   return (
