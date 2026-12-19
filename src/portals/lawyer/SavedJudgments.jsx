@@ -27,7 +27,7 @@ export default function SavedJudgments() {
           <BookmarkCheck size={32} className="mx-auto mb-3 text-slate-400" />
           <p className="font-semibold">No saved judgments yet</p>
           <p className="mb-4 text-sm text-slate-600">Tap the bookmark on any judgment to keep it here.</p>
-          <Link to="/lawyer/library" className="inline-block rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white">
+          <Link to="/lawyer/research?tab=library" className="inline-block rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white">
             Browse the library
           </Link>
         </div>

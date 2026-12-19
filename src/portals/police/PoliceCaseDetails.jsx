@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ClipboardList, FileText } from 'lucide-react'
 import { useCaseFile } from '../../context/CaseFileContext'
-import { Badge, Card, Empty, fmt } from '../casefile/ui'
+import { Badge, Card, Empty, fmt, fmtDate } from '../casefile/ui'
 
 export default function PoliceCaseDetails() {
   const { id } = useParams()
@@ -53,6 +53,19 @@ export default function PoliceCaseDetails() {
         </ul>
       </Card>
 
+      {(c.docs || []).some((d) => d.police) && (
+        <Card title="Documents shared with you by counsel">
+          <ul className="divide-y divide-slate-100">
+            {c.docs.filter((d) => d.police).map((d) => (
+              <li key={d.id} className="flex items-center gap-3 py-2.5 text-sm">
+                <FileText size={16} className="shrink-0 text-[#B8913F]" />
+                <span className="min-w-0 flex-1 break-all">{d.name} <span className="text-slate-500">v{d.v}</span></span>
+                <span className="text-xs text-slate-500">{d.by} · {fmtDate(d.at)}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       <Card title={`Your submissions for this case (${mine.length})`}>
         {mine.length === 0 ? <Empty>Nothing submitted yet.</Empty> : (
           <ul className="divide-y divide-slate-100">

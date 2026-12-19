@@ -1,138 +1,115 @@
 import { Link } from 'react-router-dom'
-import { Plus, Upload, Sparkles, UserPlus } from 'lucide-react'
+import { Briefcase, CalendarDays, Inbox, FilePen, Upload, Send, Hourglass, ChevronRight, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { useLang } from '../../context/LanguageContext'
-import { useLawyerData } from '../../context/LawyerDataContext'
+import { useCaseFile } from '../../context/CaseFileContext'
+import { useHire } from '../../context/HireContext'
+import { daysUntil, niceDate } from '../../utils/dates'
 
-const today = new Date().toISOString().slice(0, 10)
-
-const statusStyle = {
-  'In progress': 'bg-teal-50 text-teal-800',
-  'Awaiting hearing': 'bg-amber-50 text-amber-800',
-  Closed: 'bg-slate-100 text-slate-700',
+const greeting = () => {
+  const h = new Date().getHours()
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
 }
 
-const actions = [
-  { to: '/lawyer/cases', key: 'dash.newCase', icon: Plus, primary: true },
-  { to: '/lawyer/upload', key: 'dash.upload', icon: Upload },
-  { to: '/lawyer/research', key: 'dash.research', icon: Sparkles },
-  { to: '/lawyer/clients', key: 'dash.addClient', icon: UserPlus },
-]
-
-function Card({ title, link, to, children }) {
-  return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-semibold">{title}</h2>
-        {link && <Link to={to} className="text-sm font-semibold text-teal-700 hover:underline">{link}</Link>}
-      </div>
-      {children}
-    </section>
-  )
-}
-
+// The lawyer's start page: what needs doing today, and the hearings coming up.
 export default function LawyerDashboard() {
   const { user } = useAuth()
-  const { t, lang } = useLang()
-  const { cases, clients } = useLawyerData()
+  const cf = useCaseFile()
+  const { requests } = useHire()
+  const cases = cf.lawyerCases()
+  const pending = requests.filter((r) => r.status === 'Pending' && r.lawyer.email.toLowerCase() === user.email.toLowerCase())
+  const upcoming = cases.filter((c) => c.nextHearing && daysUntil(c.nextHearing) >= 0).sort((a, b) => a.nextHearing.localeCompare(b.nextHearing))
+  const thisWeek = upcoming.filter((c) => daysUntil(c.nextHearing) <= 7).length
+  const active = cases.filter((c) => !['Judgment', 'Closed'].includes(c.stage)).length
+  const drafts = cases.filter((c) => c.stage === 'Draft').length
 
-  const todayLabel = new Date().toLocaleDateString(lang === 'ur' ? 'ur-PK' : 'en-GB', {
-    weekday: 'short', day: 'numeric', month: 'short',
+  const todo = []
+  if (pending.length) todo.push({ icon: Inbox, title: `${pending.length} client request${pending.length > 1 ? 's' : ''} waiting`, sub: 'Accept or decline them', to: '/lawyer/requests', act: 'See' })
+  cases.forEach((c) => {
+    if (c.stage === 'Draft' && c.docs.length === 0) todo.push({ icon: Upload, title: `Upload documents for ${c.title}`, sub: 'No documents yet', to: `/lawyer/cases/${c.id}?tab=documents`, act: 'Upload' })
+    else if (c.stage === 'Draft') todo.push({ icon: Send, title: `Ready to submit: ${c.title}`, sub: `${c.docs.length} document${c.docs.length > 1 ? 's' : ''} attached`, to: `/lawyer/cases/${c.id}`, act: 'Review' })
+    if (c.stage === 'Submitted') todo.push({ icon: Hourglass, title: `Waiting for the court registry: ${c.title}`, sub: 'The admin is checking it', to: `/lawyer/cases/${c.id}?tab=timeline`, act: 'View' })
+    if (c.nextHearing && daysUntil(c.nextHearing) >= 0 && daysUntil(c.nextHearing) <= 3) {
+      const d = daysUntil(c.nextHearing)
+      todo.push({ icon: CalendarDays, title: `Hearing ${d === 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`}: ${c.title}`, sub: c.court, to: `/lawyer/cases/${c.id}?tab=hearings`, act: 'Open' })
+    }
   })
-  const clientName = (id) => clients.find((c) => c.id === id)?.name || t('common.unassigned')
-  const courtOf = (c) => c.court || t('common.courtNotSet')
-
-  const todays = cases.filter((c) => c.nextHearing === today)
-  const coming = cases
-    .filter((c) => c.nextHearing > today)
-    .sort((a, b) => a.nextHearing.localeCompare(b.nextHearing))
-    .slice(0, 3)
-  const recent = [...cases].sort((a, b) => b.id - a.id).slice(0, 3)
 
   const stats = [
-    { label: t('dash.active'), value: cases.filter((c) => c.status !== 'Closed').length },
-    { label: t('dash.clients'), value: clients.length },
-    { label: t('dash.upcoming'), value: cases.filter((c) => c.nextHearing >= today).length },
-    { label: t('dash.closed'), value: cases.filter((c) => c.status === 'Closed').length },
+    { label: 'Active cases', n: active, icon: Briefcase, tone: 'bg-[#F4E9CF] text-[#9C7A33]' },
+    { label: 'Hearings this week', n: thisWeek, icon: CalendarDays, tone: 'bg-indigo-50 text-indigo-800' },
+    { label: 'Client requests', n: pending.length, icon: Inbox, tone: 'bg-red-50 text-red-700' },
+    { label: 'Drafts', n: drafts, icon: FilePen, tone: 'bg-emerald-50 text-emerald-800' },
   ]
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">{t('dash.welcome')} {user.name}</h1>
-        <p className="text-sm text-slate-600">{t('dash.sub')}</p>
-      </div>
+    <div>
+      <section className="mb-5 flex items-center gap-4 rounded-2xl bg-[#13203A] p-5 text-[#F5EFE3] md:p-6">
+        <div className="min-w-0 flex-1">
+          <h1 className="font-serif text-2xl text-[#F5EFE3]">{greeting()}, {user.name.split(' ')[0]}</h1>
+          <p className="mt-1 text-sm text-[#B8C2D3]">
+            {todo.length ? <span className="font-semibold text-[#E3C98F]">{todo.length > 1 ? `${todo.length} things need your attention.` : '1 thing needs your attention.'}</span> : 'You are all caught up.'}
+          </p>
+        </div>
+        <div className="hidden text-end sm:block">
+          <div className="font-serif text-3xl text-[#E3C98F]">{new Date().getDate()}</div>
+          <div className="text-xs text-[#B8C2D3]">{new Date().toLocaleDateString('en-GB', { month: 'long', weekday: 'short' })}</div>
+        </div>
+      </section>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {actions.map(({ to, key, icon: Icon, primary }) => (
-          <Link
-            key={key}
-            to={to}
-            className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-4 text-sm font-semibold ${
-              primary ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-50'
-            }`}
-          >
-            <Icon size={20} />
-            {t(key)}
-          </Link>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4 lg:p-5">
-            <div className="text-3xl font-bold text-teal-700">{s.value}</div>
-            <div className="mt-1 text-sm text-slate-600">{s.label}</div>
+          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4">
+            <span className={`mb-2 flex h-9 w-9 items-center justify-center rounded-lg ${s.tone}`}><s.icon size={18} /></span>
+            <div className="text-2xl font-semibold">{s.n}</div>
+            <div className="text-sm text-slate-600">{s.label}</div>
           </div>
         ))}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title={t('dash.today')} link={t('dash.calendar')} to="/lawyer/hearings">
-          <div className="mb-2 inline-block rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700">{todayLabel}</div>
-          {todays.length === 0 ? (
-            <p className="py-2 text-sm text-slate-600">{t('dash.noToday')}</p>
+        <section>
+          <h2 className="mb-2 font-semibold">Needs your attention</h2>
+          {todo.length === 0 ? (
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600"><CheckCircle2 size={18} className="text-emerald-700" /> Nothing waiting. Well done.</div>
           ) : (
-            <ul className="divide-y divide-slate-100">
-              {todays.map((c) => (
-                <li key={c.id} className="py-2.5 text-sm">
-                  <div className="font-semibold">{c.title}</div>
-                  <div className="text-slate-600">{courtOf(c)} · {clientName(c.clientId)}</div>
+            <ul className="space-y-2">
+              {todo.map((x) => (
+                <li key={x.title}>
+                  <Link to={x.to} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 hover:border-[#C9A45C]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F4E9CF] text-[#9C7A33]"><x.icon size={18} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold">{x.title}</span>
+                      <span className="block truncate text-xs text-slate-600">{x.sub}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-[#9C7A33]">{x.act}<ChevronRight size={16} className="rtl:rotate-180" /></span>
+                  </Link>
                 </li>
               ))}
             </ul>
           )}
-          {coming.length > 0 && (
-            <div className="mt-3 border-t border-slate-100 pt-3">
-              <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-600">{t('dash.comingUp')}</div>
-              <ul className="space-y-1.5 text-sm text-slate-700">
-                {coming.map((c) => (
-                  <li key={c.id}>{c.nextHearing} · {c.title}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </Card>
+        </section>
 
-        <Card title={t('dash.recent')} link={t('dash.viewAll')} to="/lawyer/cases">
-          {recent.length === 0 ? (
-            <p className="text-sm text-slate-600">{t('dash.noCases')}</p>
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <h2 className="mb-2 font-semibold">Upcoming hearings</h2>
+          {upcoming.length === 0 ? (
+            <p className="text-sm text-slate-600">No hearings fixed yet. The judge fixes dates after a case is registered.</p>
           ) : (
             <ul className="divide-y divide-slate-100">
-              {recent.map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <div className="min-w-0">
-                    <div className="truncate font-semibold">{c.title}</div>
-                    <div className="text-slate-600">{t(`type.${c.type}`, c.type)} · {clientName(c.clientId)}</div>
-                  </div>
-                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs ${statusStyle[c.status] || statusStyle.Closed}`}>
-                    {t(`status.${c.status}`, c.status)}
-                  </span>
+              {upcoming.slice(0, 5).map((c) => (
+                <li key={c.id}>
+                  <Link to={`/lawyer/cases/${c.id}?tab=hearings`} className="flex items-center gap-3 py-3">
+                    <span className="w-24 shrink-0 text-sm font-semibold text-[#9C7A33]">{niceDate(c.nextHearing).split(' ').slice(1, 3).join(' ')}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{c.title}</span>
+                      <span className="block truncate text-xs text-slate-600">{c.court}</span>
+                    </span>
+                    <span className="shrink-0 rounded-full bg-[#F4E9CF] px-2.5 py-0.5 text-xs text-[#9C7A33]">{daysUntil(c.nextHearing) === 0 ? 'Today' : `in ${daysUntil(c.nextHearing)}d`}</span>
+                  </Link>
                 </li>
               ))}
             </ul>
           )}
-        </Card>
+        </section>
       </div>
     </div>
   )

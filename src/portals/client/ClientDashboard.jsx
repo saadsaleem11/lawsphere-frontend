@@ -1,134 +1,73 @@
-import { Link } from 'react-router-dom'
-import { Search, Briefcase, MessageSquare, CalendarDays } from 'lucide-react'
-import { STAGES, stageIndex } from '../../data/stages'
-import { useClientData } from './useClientData'
+import { CalendarDays, Gavel, Hourglass, Briefcase } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext'
+import { useCaseFile, STAGE_HINT } from '../../context/CaseFileContext'
+import { useHire } from '../../context/HireContext'
+import CaseTracker, { StageBadge } from '../../components/CaseTracker'
+import { daysUntil, niceDate } from '../../utils/dates'
 
-const today = new Date().toISOString().slice(0, 10)
-
-const statusStyle = {
-  'In progress': 'bg-teal-50 text-teal-800',
-  'Awaiting hearing': 'bg-amber-50 text-amber-800',
-  Closed: 'bg-slate-100 text-slate-700',
-}
-
-const actions = [
-  { to: '/client/lawyers', label: 'Find a lawyer', icon: Search, primary: true },
-  { to: '/client/cases', label: 'My cases', icon: Briefcase },
-  { to: '/client/messages', label: 'Messages', icon: MessageSquare },
-]
-
+// The client's start page: each case's progress at a glance and the next hearing.
 export default function ClientDashboard() {
-  const { user, myCases, myRequests } = useClientData()
-
-  const active = myCases.filter((c) => c.status !== 'Closed')
-  const upcoming = myCases
-    .filter((c) => c.nextHearing && c.nextHearing >= today)
-    .sort((a, b) => a.nextHearing.localeCompare(b.nextHearing))
-  const pending = myRequests.filter((r) => r.status === 'Pending').length
-  const next = upcoming[0]
-
-  const stats = [
-    { label: 'Active cases', value: active.length },
-    { label: 'Upcoming hearings', value: upcoming.length },
-    { label: 'Pending requests', value: pending },
-  ]
+  const { user } = useAuth()
+  const cf = useCaseFile()
+  const { requests } = useHire()
+  const cases = cf.clientCases()
+  const mine = requests.filter((r) => r.client.email.toLowerCase() === user.email.toLowerCase())
+  const waiting = mine.filter((r) => r.status === 'Pending')
+  const next = cases.filter((c) => c.nextHearing && daysUntil(c.nextHearing) >= 0).sort((a, b) => a.nextHearing.localeCompare(b.nextHearing))[0]
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">Welcome, {user.name}</h1>
-        <p className="text-sm text-slate-600">Track your cases and stay in touch with your lawyer.</p>
-      </div>
+    <div>
+      <section className="mb-5 rounded-2xl bg-[#13203A] p-5 text-[#F5EFE3] md:p-6">
+        <h1 className="font-serif text-2xl text-[#F5EFE3]">Welcome, {user.name.split(' ')[0]}</h1>
+        <p className="mt-1 text-sm text-[#B8C2D3]">
+          {next ? <>Your next hearing is on <span className="font-semibold text-[#E3C98F]">{niceDate(next.nextHearing)}</span>.</> : cases.length ? 'No hearing is fixed at the moment.' : 'Find a lawyer to get started.'}
+        </p>
+      </section>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {actions.map(({ to, label, icon: Icon, primary }) => (
-          <Link
-            key={label}
-            to={to}
-            className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-4 text-sm font-semibold ${
-              primary ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-50'
-            }`}
-          >
-            <Icon size={20} />
-            {label}
-          </Link>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-3 gap-3 lg:gap-4">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4 lg:p-5">
-            <div className="text-3xl font-bold text-teal-700">{s.value}</div>
-            <div className="mt-1 text-sm text-slate-600">{s.label}</div>
-          </div>
-        ))}
-      </div>
-
-      {myCases.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-          <Briefcase size={32} className="mx-auto mb-3 text-slate-400" />
-          <p className="font-semibold">No cases yet</p>
-          <p className="mb-4 text-sm text-slate-600">
-            {pending > 0
-              ? 'Your hire request is waiting for a lawyer to respond. Your case will appear here once it is accepted.'
-              : 'Hire a lawyer and your case will appear here, with its progress.'}
-          </p>
-          <Link to="/client/lawyers" className="inline-block min-h-[44px] rounded-lg bg-teal-700 px-5 py-3 text-sm font-semibold text-white">
-            {pending > 0 ? 'View my requests' : 'Find a lawyer'}
-          </Link>
-        </div>
-      ) : (
-        <div className="grid gap-5 lg:grid-cols-3">
-          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-1">
-            <h2 className="mb-3 flex items-center gap-2 font-semibold"><CalendarDays size={18} /> Next hearing</h2>
-            {next ? (
-              <>
-                <div className="text-lg font-bold text-teal-700">{next.nextHearing}</div>
-                <div className="font-semibold">{next.title}</div>
-                <div className="text-sm text-slate-600">{next.court || 'Court to be confirmed'}</div>
-              </>
-            ) : (
-              <p className="text-sm text-slate-600">No hearing is scheduled yet.</p>
-            )}
-            <Link to="/client/hearings" className="mt-3 inline-block text-sm font-semibold text-teal-700 hover:underline">All hearings</Link>
-          </section>
-
-          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-semibold">Case progress</h2>
-              <Link to="/client/cases" className="text-sm font-semibold text-teal-700 hover:underline">View details</Link>
-            </div>
-            <ul className="divide-y divide-slate-100">
-              {myCases.map((c) => {
-                const i = stageIndex(c)
-                const pct = ((i + 1) / STAGES.length) * 100
-                return (
-                  <li key={c.id} className="py-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="truncate font-semibold">{c.title}</div>
-                        <div className="text-sm text-slate-600">Stage {i + 1} of {STAGES.length}: {STAGES[i]}</div>
-                      </div>
-                      <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs ${statusStyle[c.status] || statusStyle.Closed}`}>{c.status}</span>
-                    </div>
-                    <div
-                      className="mt-2 h-2 rounded-full bg-slate-200"
-                      role="progressbar"
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={Math.round(pct)}
-                      aria-label={`Progress for ${c.title}`}
-                    >
-                      <div className="h-2 rounded-full bg-teal-600" style={{ width: `${pct}%` }} />
-                    </div>
-                    {c.update && <p className="mt-2 line-clamp-2 text-sm text-slate-700">Latest update: {c.update}</p>}
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
+      {waiting.length > 0 && (
+        <div className="mb-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <Hourglass size={18} className="mt-0.5 shrink-0" />
+          <span>{waiting.length} request{waiting.length > 1 ? 's are' : ' is'} waiting for a lawyer to accept.</span>
         </div>
       )}
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <section>
+          <h2 className="mb-2 font-semibold">Your cases</h2>
+          {cases.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
+              <Briefcase size={28} className="mx-auto mb-2 text-slate-400" />You don’t have a case yet.
+            </div>
+          ) : (
+            <ul className="space-y-3">
+              {cases.map((c) => (
+                <li key={c.id}>
+                  <div className="rounded-xl border border-slate-200 bg-white p-4">
+                    <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0"><div className="font-semibold">{c.title}</div><div className="text-xs text-slate-600">{STAGE_HINT[c.stage]}</div></div>
+                      <StageBadge stage={c.stage} />
+                    </div>
+                    <CaseTracker c={c} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <aside className="space-y-3">
+          <section className="rounded-xl border border-slate-200 bg-white p-4">
+            <h2 className="mb-1 flex items-center gap-2 font-semibold"><CalendarDays size={18} className="text-[#B8913F]" />Next hearing</h2>
+            {next ? <><p className="text-sm font-medium">{niceDate(next.nextHearing)}</p><p className="text-xs text-slate-600">{next.title} · {next.court}</p></> : <p className="text-sm text-slate-600">Not fixed yet.</p>}
+          </section>
+          <section className="rounded-xl border border-slate-200 bg-white p-4">
+            <h2 className="mb-1 flex items-center gap-2 font-semibold"><Gavel size={18} className="text-[#B8913F]" />Latest court order</h2>
+            {(() => {
+              const o = cases.flatMap((c) => (c.orders || []).map((x) => ({ ...x, c }))).sort((a, b) => (b.at > a.at ? 1 : -1))[0]
+              return o ? <><p className="text-sm font-medium">{o.title}</p><p className="text-xs text-slate-600">{o.c.title}</p></> : <p className="text-sm text-slate-600">No orders yet.</p>
+            })()}
+          </section>
+        </aside>
+      </div>
     </div>
   )
 }

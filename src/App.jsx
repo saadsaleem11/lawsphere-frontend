@@ -4,7 +4,6 @@ import ProtectedRoute from './routes/ProtectedRoute'
 import PortalLayout from './portals/PortalLayout'
 import PlaceholderPage from './portals/PlaceholderPage'
 import LawyerDashboard from './portals/lawyer/LawyerDashboard'
-import Research from './portals/shared/Research'
 import CaseDetail from './portals/shared/CaseDetail'
 import { portals } from './portals/portalConfig'
 import PoliceDashboard from './portals/police/PoliceDashboard'
@@ -24,34 +23,24 @@ import SubmissionHistory from './portals/casefile/SubmissionHistory'
 import Clarifications from './portals/casefile/Clarifications'
 import CaseLinking from './portals/admin/CaseLinking'
 import MyCases from './portals/lawyer/MyCases'
+import LawyerCaseFile from './portals/lawyer/LawyerCaseFile'
+import ResearchHub from './portals/lawyer/ResearchHub'
+import Notifications from './portals/shared/Notifications'
+import FilingQueue from './portals/admin/FilingQueue'
 import Clients from './portals/lawyer/Clients'
 import Hearings from './portals/lawyer/Hearings'
-import UploadDocuments from './portals/lawyer/UploadDocuments'
-import CaseLawLibrary from './portals/lawyer/CaseLawLibrary'
-import SavedJudgments from './portals/lawyer/SavedJudgments'
-import Notifications from './portals/lawyer/Notifications'
 import ProfileSettings from './portals/lawyer/ProfileSettings'
-import Messages from './portals/lawyer/Messages'
-import Reports from './portals/lawyer/Reports'
 import Signup from './pages/Signup'
 import Requests from './portals/lawyer/Requests'
 import FindLawyer from './portals/client/FindLawyer'
 import ClientDashboard from './portals/client/ClientDashboard'
 import ClientCases from './portals/client/ClientCases'
-import ClientHearings from './portals/client/ClientHearings'
-import ClientMessages from './portals/client/ClientMessages'
-import ClientDocuments from './portals/client/ClientDocuments'
 import ClientSettings from './portals/client/ClientSettings'
 import JudgeDashboard from './portals/judge/JudgeDashboard'
 import AssignedCases from './portals/judge/AssignedCases'
 import JudgeCaseDetail from './portals/judge/JudgeCaseDetail'
 import CourtCalendar from './portals/judge/CourtCalendar'
-import CaseDocuments from './portals/judge/CaseDocuments'
-import LegalResearch from './portals/judge/LegalResearch'
-import AIAssistant from './portals/judge/AIAssistant'
 import JudgmentsOrders from './portals/judge/JudgmentsOrders'
-import CaseHistory from './portals/judge/CaseHistory'
-import JudgeNotifications from './portals/judge/JudgeNotifications'
 import JudgeSettings from './portals/judge/JudgeSettings'
 import AdminDashboard from './portals/admin/AdminDashboard'
 import UserManagement from './portals/admin/UserManagement'
@@ -89,6 +78,7 @@ const realPages = {
   'police/history': SubmissionHistory,
   'police/clarifications': PoliceClarifications,
   'police/settings': PoliceSettings,
+  'police/notifications': Notifications,
   'forensic/dashboard': ForensicDashboard,
   'forensic/requests': AssignedRequests,
   'forensic/custody': EvidenceCustody,
@@ -97,36 +87,28 @@ const realPages = {
   'forensic/history': SubmissionHistory,
   'forensic/clarifications': ForensicClarifications,
   'forensic/settings': ForensicSettings,
+  'forensic/notifications': Notifications,
   'admin/case-linking': CaseLinking,
+  'admin/filing': FilingQueue,
+  'admin/notifications': Notifications,
   'lawyer/dashboard': LawyerDashboard,
-  'lawyer/research': Research,
+  'lawyer/research': ResearchHub,
   'lawyer/cases': MyCases,
   'lawyer/clients': Clients,
   'lawyer/hearings': Hearings,
-  'lawyer/upload': UploadDocuments,
-  'lawyer/library': CaseLawLibrary,
-  'lawyer/saved': SavedJudgments,
   'lawyer/notifications': Notifications,
   'lawyer/settings': ProfileSettings,
-  'lawyer/messages': Messages,
-  'lawyer/reports': Reports,
   'lawyer/requests': Requests,
   'client/lawyers': FindLawyer,
   'client/dashboard': ClientDashboard,
   'client/cases': ClientCases,
-  'client/hearings': ClientHearings,
-  'client/messages': ClientMessages,
-  'client/documents': ClientDocuments,
+  'client/notifications': Notifications,
   'client/settings': ClientSettings,
   'judge/dashboard': JudgeDashboard,
   'judge/assigned': AssignedCases,
   'judge/calendar': CourtCalendar,
-  'judge/case-documents': CaseDocuments,
-  'judge/legal-research': LegalResearch,
-  'judge/ai-assistant': AIAssistant,
   'judge/orders': JudgmentsOrders,
-  'judge/history': CaseHistory,
-  'judge/notifications': JudgeNotifications,
+  'judge/notifications': Notifications,
   'judge/settings': JudgeSettings,
   'admin/dashboard': AdminDashboard,
   'admin/users': UserManagement,
@@ -169,7 +151,8 @@ export default function App() {
               />
             )
           })}
-          <Route path="research/:id" element={<CaseDetail />} />
+          {role === 'lawyer' && <Route path="research/:id" element={<CaseDetail />} />}
+          {role === 'lawyer' && <Route path="cases/:id" element={<LawyerCaseFile />} />}
           {role === 'judge' && <Route path="assigned/:id" element={<JudgeCaseDetail />} />}
           {role === 'police' && <Route path="cases/:id" element={<PoliceCaseDetails />} />}
           {role === 'forensic' && <Route path="requests/:id" element={<ExaminationDetails />} />}

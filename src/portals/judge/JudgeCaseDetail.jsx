@@ -1,217 +1,174 @@
-import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, FileText } from 'lucide-react'
-import { useJudgeData } from '../../context/JudgeDataContext'
-import { niceDate, todayStr } from '../../utils/dates'
-import { statusStyle } from './AssignedCases'
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, CalendarDays, Gavel, FileText, Image as ImageIcon, Lock, CheckCircle2 } from 'lucide-react'
+import { useCaseFile, STAGE_HINT } from '../../context/CaseFileContext'
+import CaseTracker, { StageBadge } from '../../components/CaseTracker'
 import UnifiedCaseFile from '../casefile/UnifiedCaseFile'
+import Modal from '../../components/Modal'
+import { fmt, fmtDate } from '../casefile/ui'
+import { addDays } from '../../utils/dates'
 
-const evStyle = {
-  Filed: 'bg-slate-100 text-slate-700',
-  Hearing: 'bg-teal-50 text-teal-800',
-  Note: 'bg-amber-50 text-amber-800',
-  Order: 'bg-indigo-50 text-indigo-800',
-  Judgment: 'bg-emerald-50 text-emerald-800',
-}
+const field = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm'
 
-const input = 'w-full rounded-lg border border-slate-400 bg-white px-3 text-sm'
-
-function Card({ title, children }) {
-  return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5">
-      <h2 className="mb-3 font-semibold">{title}</h2>
-      {children}
-    </section>
-  )
-}
-
+// The judge's one view of a case: progress, every document, police and forensic material,
+// and the judicial actions (hearing dates, orders, judgment). Only the judge can do these.
 export default function JudgeCaseDetail() {
   const { id } = useParams()
-  const navigate = useNavigate()
-  const { cases, orders, setHearing, addNote, reserve, issueOrder } = useJudgeData()
-  const c = cases.find((x) => x.id === Number(id))
-
-  const [date, setDate] = useState(c?.nextHearing || '')
-  const [note, setNote] = useState('')
-  const [form, setForm] = useState({ kind: 'Order', title: '', text: '' })
+  const cf = useCaseFile()
+  const c = cf.caseById(id)
+  const [date, setDate] = useState('')
+  const [dialog, setDialog] = useState(null) // 'Order' | 'Judgment' | 'close'
+  const [o, setO] = useState({ title: '', text: '' })
   const [err, setErr] = useState('')
-  const [msg, setMsg] = useState('')
+  const [notice, setNotice] = useState('')
 
-  const back = (
-    <button onClick={() => navigate('/judge/assigned')} className="mb-3 flex min-h-[44px] items-center gap-2 text-sm font-semibold text-teal-700">
-      <ArrowLeft size={16} /> Assigned cases
-    </button>
-  )
+  useEffect(() => { if (c) setDate(c.nextHearing || addDays(14)) }, [c?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!c) {
+  if (!c || c.judge?.email !== cf.user?.email) {
     return (
-      <div>
-        {back}
-        <div role="alert" className="rounded-lg bg-red-50 p-4 text-red-800">Case not found.</div>
+      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+        <p className="font-semibold">This case is not allocated to you.</p>
+        <Link to="/judge/assigned" className="mt-2 inline-block text-sm font-semibold text-[#9C7A33] hover:underline">Back to My Cases</Link>
       </div>
     )
   }
 
-  const decided = c.status === 'Decided'
-  const caseOrders = orders.filter((o) => o.caseId === c.id).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
-  const history = [...c.history].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
+  const courtNo = c.links.filter((l) => l.kind === 'Court').map((l) => l.number)[0] || ''
+  const decided = ['Judgment', 'Closed'].includes(c.stage)
+  const flash = (m) => { setNotice(m); setTimeout(() => setNotice(''), 3500) }
 
-  function saveHearing() {
-    setMsg('')
-    if (date && date < todayStr()) return setErr('Choose today or a future date.')
-    setErr('')
-    setHearing(c.id, date)
-    setMsg('Hearing date saved.')
-  }
-
-  function saveNote() {
-    setMsg('')
-    if (note.trim().length < 3) return setErr('Write a short note first.')
-    setErr('')
-    addNote(c.id, note.trim())
-    setNote('')
-    setMsg('Note added to the case history.')
-  }
-
-  function submitOrder(e) {
+  function saveDate(e) {
     e.preventDefault()
-    setMsg('')
-    if (form.title.trim().length < 3) return setErr('Give the order a short title.')
-    if (form.text.trim().length < 10) return setErr('Write the text of the order (at least 10 characters).')
-    if (form.kind === 'Judgment' && !window.confirm('Issuing a judgment closes this case. Continue?')) return
-    setErr('')
-    issueOrder({ caseId: c.id, kind: form.kind, title: form.title.trim(), text: form.text.trim() })
-    setForm({ kind: 'Order', title: '', text: '' })
-    setMsg(`${form.kind} recorded.`)
+    if (!date) return
+    cf.fixHearing(c.id, date)
+    flash(`Next hearing fixed for ${fmtDate(date)}. The lawyer and client have been told.`)
   }
-
-  function doReserve() {
-    if (!window.confirm('Mark this case as reserved for judgment?')) return
-    reserve(c.id)
-    setDate('')
-    setMsg('Marked as reserved for judgment.')
+  function saveOrder(e) {
+    e.preventDefault()
+    if (o.title.trim().length < 3) return setErr('Give it a title.')
+    if (o.text.trim().length < 10) return setErr('Write the order.')
+    cf.recordOrder(c.id, { kind: dialog, title: o.title.trim(), text: o.text.trim() })
+    flash(dialog === 'Judgment' ? 'Judgment delivered and recorded.' : 'Order recorded.')
+    setDialog(null); setO({ title: '', text: '' }); setErr('')
   }
 
   return (
-    <div className="max-w-4xl">
-      {back}
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">{c.title}</h1>
-          <p className="text-sm text-slate-600">{c.number} · {c.type} · Filed {c.filed}</p>
-        </div>
-        <span className={`rounded-full px-3 py-1 text-sm ${statusStyle[c.status]}`}>{c.status}</span>
+    <div>
+      <Link to="/judge/assigned" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#9C7A33] hover:underline"><ArrowLeft size={16} className="rtl:rotate-180" />My Cases</Link>
+      <div className="mb-4">
+        <div className="text-xs text-slate-600">{c.id} · {c.type}{courtNo ? ` · ${courtNo}` : ''} · {c.court}</div>
+        <h1 className="text-2xl font-bold">{c.title}</h1>
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-600"><StageBadge stage={c.stage} /><span>{STAGE_HINT[c.stage]}</span></div>
       </div>
 
-      {err && <div role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</div>}
-      {msg && <div role="status" className="mb-4 rounded-lg bg-teal-50 p-3 text-sm text-teal-900">{msg}</div>}
+      <section className="mb-4 rounded-xl border border-slate-200 bg-white px-3 py-4"><CaseTracker c={c} /></section>
+      {notice && <p role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800"><CheckCircle2 size={16} />{notice}</p>}
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className="space-y-5 lg:col-span-2">
-          <Card title="Summary">
-            <p className="text-sm text-slate-800">{c.summary}</p>
-            <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-              <div><dt className="text-slate-600">Petitioner / State</dt><dd className="font-semibold">{c.petitioner}</dd></div>
-              <div><dt className="text-slate-600">Respondent / Accused</dt><dd className="font-semibold">{c.respondent}</dd></div>
-            </dl>
-          </Card>
-
-          <UnifiedCaseFile courtNo={c.number} />
-
-          <Card title={`Documents (${c.documents.length})`}>
-            <ul className="divide-y divide-slate-100">
-              {c.documents.map((d) => (
-                <li key={d.id} className="flex items-start gap-3 py-2.5 text-sm">
-                  <FileText size={18} className="mt-0.5 shrink-0 text-slate-500" />
-                  <div className="min-w-0">
-                    <div className="truncate font-semibold">{d.name}</div>
-                    <div className="text-slate-600">{d.kind} · {d.filedBy} · {d.date} · {d.sizeKb} KB</div>
-                  </div>
-                </li>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <section className="rounded-xl border border-slate-200 bg-white p-5">
+            <h2 className="mb-3 font-semibold">Parties and counsel</h2>
+            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+              {[['Client / party', c.client?.name || '—'], ['Counsel', c.lawyer?.name || 'State (prosecution)'], ['Court number', courtNo || '—'], ['FIR', c.links.filter((l) => l.kind === 'FIR').map((l) => l.number).join(', ') || '—']].map(([k, v]) => (
+                <div key={k}><dt className="text-slate-500">{k}</dt><dd className="font-medium">{v}</dd></div>
               ))}
-            </ul>
-            <p className="mt-2 text-xs text-slate-600">Demo: file previews need the backend.</p>
-          </Card>
+            </dl>
+            {c.summary && <p className="mt-3 border-t border-slate-100 pt-3 text-sm text-slate-700">{c.summary}</p>}
+          </section>
 
-          <Card title="Orders and judgments">
-            {caseOrders.length === 0 ? (
-              <p className="text-sm text-slate-600">None issued yet.</p>
-            ) : (
-              <ul className="space-y-3">
-                {caseOrders.map((o) => (
-                  <li key={o.id} className="rounded-lg bg-slate-50 p-3 text-sm">
-                    <div className="font-semibold">{o.title}</div>
-                    <div className="text-slate-600">{o.kind} · {o.date}</div>
-                    <p className="mt-1 whitespace-pre-wrap break-words text-slate-800">{o.text}</p>
+          <section className="rounded-xl border border-slate-200 bg-white p-5">
+            <h2 className="mb-2 font-semibold">Documents filed by counsel ({c.docs.length})</h2>
+            {c.docs.length === 0 ? <p className="text-sm text-slate-600">No documents filed by counsel.</p> : (
+              <ul className="divide-y divide-slate-100">
+                {c.docs.map((d) => (
+                  <li key={d.id} className="flex items-center gap-3 py-2.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F4E9CF] text-[#9C7A33]">{/\.(jpe?g|png)$/i.test(d.name) ? <ImageIcon size={16} /> : <FileText size={16} />}</span>
+                    <span className="min-w-0 flex-1"><span className="block break-all text-sm font-medium">{d.name} <span className="font-normal text-slate-500">v{d.v}</span></span><span className="block text-xs text-slate-500">{d.size} · {fmtDate(d.at)} · {d.by}</span></span>
                   </li>
                 ))}
               </ul>
             )}
-          </Card>
+            <p className="mt-2 text-xs text-slate-500">File previews need the backend.</p>
+          </section>
 
-          <Card title="Case history">
-            <ol className="space-y-3">
-              {history.map((h) => (
-                <li key={h.id} className="flex items-start gap-3 text-sm">
-                  <span className={`mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-xs ${evStyle[h.type]}`}>{h.type}</span>
-                  <div>
-                    <div>{h.text}</div>
-                    <div className="text-xs text-slate-600">{h.date}</div>
-                  </div>
+          {courtNo && <UnifiedCaseFile courtNo={courtNo} />}
+
+          <section className="rounded-xl border border-slate-200 bg-white p-5">
+            <h2 className="mb-3 font-semibold">Timeline</h2>
+            <ol className="relative space-y-4 border-s-2 border-slate-100 ps-5">
+              {(c.timeline || []).map((e) => (
+                <li key={e.id} className="relative">
+                  <span className={`absolute -start-[27px] top-1 h-3 w-3 rounded-full border-2 border-white ${e.role === 'judge' ? 'bg-indigo-500' : e.role === 'admin' ? 'bg-sky-500' : e.role === 'lawyer' ? 'bg-[#C9A45C]' : 'bg-slate-400'}`} />
+                  <div className="text-sm font-medium">{e.text}</div>
+                  <div className="text-xs text-slate-500">{e.who} · {fmt(e.at)}</div>
                 </li>
               ))}
             </ol>
-          </Card>
+          </section>
         </div>
 
-        <div className="space-y-5">
-          {decided ? (
-            <Card title="Case decided">
-              <p className="text-sm text-slate-700">This case has been decided. Hearings and new orders are closed.</p>
-            </Card>
-          ) : (
-            <>
-              <Card title="Next hearing">
-                <p className="mb-2 text-sm text-slate-700">{c.nextHearing ? niceDate(c.nextHearing) : 'No hearing fixed.'}</p>
-                <label htmlFor="hd" className="text-sm font-semibold">Fix or change the date</label>
-                <input id="hd" type="date" className={`${input} mt-1 h-11`} value={date} min={todayStr()} onChange={(e) => setDate(e.target.value)} />
-                <button onClick={saveHearing} className="mt-3 min-h-[44px] w-full rounded-lg bg-teal-700 text-sm font-semibold text-white">Save date</button>
-                {c.status !== 'Reserved for judgment' && (
-                  <button onClick={doReserve} className="mt-2 min-h-[44px] w-full rounded-lg border border-slate-300 text-sm font-semibold text-slate-800">Reserve judgment</button>
-                )}
-              </Card>
+        <aside className="space-y-4">
+          <section className="rounded-xl border border-slate-200 bg-white p-5">
+            <h2 className="mb-2 flex items-center gap-2 font-semibold"><CalendarDays size={18} className="text-[#B8913F]" />Next hearing</h2>
+            {decided ? <p className="text-sm text-slate-600">The case is decided. No more hearings.</p> : (
+              <form onSubmit={saveDate} className="space-y-2">
+                <p className="text-sm">{c.nextHearing ? new Date(`${c.nextHearing}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Not fixed yet'}</p>
+                <label className="block text-sm">Fix or change the date<input type="date" className={`${field} mt-1`} value={date} min={addDays(0)} onChange={(e) => setDate(e.target.value)} /></label>
+                <button className="min-h-[44px] w-full rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white">Save date</button>
+              </form>
+            )}
+          </section>
 
-              <Card title="Add a note">
-                <label htmlFor="nt" className="sr-only">Note</label>
-                <textarea id="nt" className={`${input} min-h-[88px] py-2.5`} maxLength={400} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Record what happened or what is needed" />
-                <button onClick={saveNote} className="mt-3 min-h-[44px] w-full rounded-lg border border-slate-300 text-sm font-semibold text-slate-800">Add to history</button>
-              </Card>
-
-              <Card title="Issue an order or judgment">
-                <form onSubmit={submitOrder} className="space-y-3" noValidate>
-                  <div>
-                    <label htmlFor="ok" className="text-sm font-semibold">Type</label>
-                    <select id="ok" className={`${input} mt-1 h-11`} value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
-                      <option>Order</option>
-                      <option>Interim order</option>
-                      <option>Judgment</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="ot" className="text-sm font-semibold">Title</label>
-                    <input id="ot" className={`${input} mt-1 h-11`} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-                  </div>
-                  <div>
-                    <label htmlFor="ox" className="text-sm font-semibold">Text</label>
-                    <textarea id="ox" className={`${input} mt-1 min-h-[110px] py-2.5`} value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} />
-                  </div>
-                  <button className="min-h-[44px] w-full rounded-lg bg-[#0B2239] text-sm font-semibold text-white">Record</button>
-                </form>
-              </Card>
-            </>
-          )}
-        </div>
+          <section className="rounded-xl border border-slate-200 bg-white p-5">
+            <h2 className="mb-2 flex items-center gap-2 font-semibold"><Gavel size={18} className="text-[#B8913F]" />Orders and judgment</h2>
+            {(c.orders || []).length > 0 && (
+              <ul className="mb-3 space-y-2">
+                {c.orders.map((x) => (
+                  <li key={x.id} className="rounded-lg bg-slate-50 p-3 text-sm">
+                    <div className="flex items-center justify-between gap-2"><span className="font-semibold">{x.title}</span><span className="inline-flex items-center gap-1 text-xs text-slate-500"><Lock size={11} />{x.kind}</span></div>
+                    <p className="mt-1 text-slate-700">{x.text}</p>
+                    <div className="mt-1 text-xs text-slate-500">{fmtDate(x.at)}</div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!decided && (
+              <div className="grid gap-2">
+                <button onClick={() => { setDialog('Order'); setErr('') }} className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800">Record an order</button>
+                <button onClick={() => { setDialog('Judgment'); setErr(''); setO({ title: 'Judgment', text: '' }) }} className="min-h-[44px] rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white">Deliver judgment</button>
+              </div>
+            )}
+            {c.stage === 'Judgment' && (
+              <button onClick={() => setDialog('close')} className="mt-2 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800">Close the case</button>
+            )}
+            <p className="mt-3 text-xs text-slate-500">Orders and judgments are locked once recorded. Only you can issue them.</p>
+          </section>
+        </aside>
       </div>
+
+      {(dialog === 'Order' || dialog === 'Judgment') && (
+        <Modal title={dialog === 'Judgment' ? 'Deliver judgment' : 'Record an order'} onClose={() => setDialog(null)} wide>
+          <form onSubmit={saveOrder} className="space-y-3" noValidate>
+            <label className="block text-sm">Title<input className={`${field} mt-1`} value={o.title} onChange={(e) => { setO({ ...o, title: e.target.value }); setErr('') }} placeholder={dialog === 'Judgment' ? 'Judgment' : 'e.g. Interim order on bail'} /></label>
+            <label className="block text-sm">Text<textarea rows={5} className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm" value={o.text} onChange={(e) => { setO({ ...o, text: e.target.value }); setErr('') }} /></label>
+            {dialog === 'Judgment' && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Delivering judgment moves the case to Judgment and ends its hearings. It can’t be edited afterwards.</p>}
+            {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setDialog(null)} className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold">Cancel</button>
+              <button className="min-h-[44px] rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white">{dialog === 'Judgment' ? 'Deliver judgment' : 'Record order'}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+      {dialog === 'close' && (
+        <Modal title="Close this case?" onClose={() => setDialog(null)}>
+          <p className="text-sm text-slate-700">The case moves to Closed. The lawyer and client are told.</p>
+          <div className="mt-4 flex justify-end gap-2">
+            <button onClick={() => setDialog(null)} className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold">Cancel</button>
+            <button onClick={() => { cf.closeCase(c.id); setDialog(null); flash('Case closed.') }} className="min-h-[44px] rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white">Close case</button>
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }

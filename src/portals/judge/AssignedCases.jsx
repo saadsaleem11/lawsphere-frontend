@@ -1,81 +1,50 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Search, Briefcase } from 'lucide-react'
-import { useJudgeData } from '../../context/JudgeDataContext'
+import { useCaseFile } from '../../context/CaseFileContext'
+import CaseTracker, { StageBadge } from '../../components/CaseTracker'
 import { niceDate } from '../../utils/dates'
 
-export const statusStyle = {
-  Pending: 'bg-slate-100 text-slate-700',
-  'Hearing scheduled': 'bg-teal-50 text-teal-800',
-  'Reserved for judgment': 'bg-amber-50 text-amber-800',
-  Decided: 'bg-emerald-50 text-emerald-800',
-}
+const FILTERS = { All: () => true, 'In hearing': (c) => ['Registered', 'Hearing'].includes(c.stage), Decided: (c) => ['Judgment', 'Closed'].includes(c.stage) }
 
-const field = 'h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm'
-
+// Cases the court registry has allocated to this judge.
 export default function AssignedCases() {
-  const { cases } = useJudgeData()
+  const cf = useCaseFile()
+  const [filter, setFilter] = useState('All')
   const [q, setQ] = useState('')
-  const [status, setStatus] = useState('')
-  const [type, setType] = useState('')
-
-  const text = q.trim().toLowerCase()
-  const shown = cases
-    .filter((c) => !status || c.status === status)
-    .filter((c) => !type || c.type === type)
-    .filter((c) => !text || `${c.number} ${c.title}`.toLowerCase().includes(text))
+  const cases = cf.judgeCases()
+  const court = (c) => c.links.filter((l) => l.kind === 'Court').map((l) => l.number).join(', ')
+  const shown = cases.filter(FILTERS[filter]).filter((c) => `${c.title} ${court(c)} ${c.id}`.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => (a.nextHearing || '9999').localeCompare(b.nextHearing || '9999'))
 
   return (
-    <div className="max-w-4xl">
-      <h1 className="text-2xl font-bold">Assigned Cases</h1>
-      <p className="mb-4 text-sm text-slate-600">Cases assigned to your court, sorted by the next hearing date.</p>
-
-      <div className="mb-4 flex flex-col gap-3">
-        <div className="relative">
-          <Search size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
-          <input
-            aria-label="Search cases"
-            className="h-11 w-full rounded-lg border border-slate-300 bg-white ps-10 pe-3 text-sm"
-            placeholder="Search by case number or title"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <select className={field} value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">All statuses</option>
-            {Object.keys(statusStyle).map((s) => <option key={s}>{s}</option>)}
-          </select>
-          <select className={field} value={type} onChange={(e) => setType(e.target.value)}>
-            <option value="">All types</option>
-            <option>Criminal</option>
-            <option>Civil</option>
-          </select>
+    <div>
+      <h1 className="text-2xl font-bold">My Cases</h1>
+      <p className="mb-4 mt-1 text-sm text-slate-600">Cases allocated to your court, the next hearing first.</p>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {Object.keys(FILTERS).map((k) => (
+          <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)} className={`min-h-[38px] rounded-full border px-4 text-sm ${filter === k ? 'border-[#0E1A2B] bg-[#0E1A2B] font-semibold text-[#E3C98F]' : 'border-slate-300 bg-white text-slate-700'}`}>
+            {k} ({cases.filter(FILTERS[k]).length})
+          </button>
+        ))}
+        <div className="relative ms-auto w-full sm:w-64">
+          <Search size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Case title or number" aria-label="Filter cases" className="h-10 w-full rounded-lg border border-slate-300 bg-white ps-9 pe-3 text-sm" />
         </div>
       </div>
-
       {shown.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-          <Briefcase size={32} className="mx-auto mb-3 text-slate-400" />
-          <p className="font-semibold">No cases match</p>
-          <p className="text-sm text-slate-600">Try different filters.</p>
-        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center"><Briefcase size={30} className="mx-auto mb-2 text-slate-400" /><p className="font-semibold">No cases here</p></div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
           {shown.map((c) => (
             <li key={c.id}>
-              <Link to={`/judge/assigned/${c.id}`} className="block rounded-xl border border-slate-200 bg-white p-5 hover:border-teal-300">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <div className="font-semibold">{c.title}</div>
-                    <div className="text-sm text-slate-600">{c.number} · {c.type}</div>
-                  </div>
-                  <span className={`rounded-full px-2.5 py-1 text-xs ${statusStyle[c.status]}`}>{c.status}</span>
-                </div>
-                <div className="mt-2 text-sm text-slate-700">
-                  {c.nextHearing ? `Next hearing: ${niceDate(c.nextHearing)}` : c.status === 'Decided' ? 'Case decided' : 'No hearing fixed'}
-                </div>
+              <Link to={`/judge/assigned/${c.id}`} className="flex items-center gap-3 px-4 py-3.5 hover:bg-[#FBF6EA]">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{c.title}</span>
+                  <span className="block truncate text-xs text-slate-600">{court(c)} · {c.type} · {c.nextHearing ? `Next hearing ${niceDate(c.nextHearing)}` : 'No hearing fixed'}</span>
+                  <CaseTracker c={c} compact />
+                </span>
+                <StageBadge stage={c.stage} />
               </Link>
             </li>
           ))}

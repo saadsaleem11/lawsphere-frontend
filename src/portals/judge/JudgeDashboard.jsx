@@ -1,124 +1,63 @@
 import { Link } from 'react-router-dom'
-import { CalendarDays, Gavel, Sparkles } from 'lucide-react'
+import { Briefcase, CalendarDays, Gavel, HelpCircle, ChevronRight, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { useJudgeData } from '../../context/JudgeDataContext'
-import { daysUntil, todayStr } from '../../utils/dates'
+import { useCaseFile } from '../../context/CaseFileContext'
+import { daysUntil } from '../../utils/dates'
 
-const actions = [
-  { to: '/judge/calendar', label: 'Court calendar', icon: CalendarDays, primary: true },
-  { to: '/judge/orders', label: 'Judgments & orders', icon: Gavel },
-  { to: '/judge/ai-assistant', label: 'AI research assistant', icon: Sparkles },
-]
-
-function Card({ title, link, to, children }) {
-  return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-semibold">{title}</h2>
-        {link && <Link to={to} className="text-sm font-semibold text-teal-700 hover:underline">{link}</Link>}
-      </div>
-      {children}
-    </section>
-  )
-}
-
+// The judge's start page: today's cause list, new allocations and what needs a decision.
 export default function JudgeDashboard() {
   const { user } = useAuth()
-  const { cases, orders } = useJudgeData()
-  const today = todayStr()
+  const cf = useCaseFile()
+  const cases = cf.judgeCases()
+  const active = cases.filter((c) => ['Registered', 'Hearing'].includes(c.stage))
+  const today = active.filter((c) => c.nextHearing && daysUntil(c.nextHearing) === 0)
+  const week = active.filter((c) => c.nextHearing && daysUntil(c.nextHearing) >= 0 && daysUntil(c.nextHearing) <= 7)
+  const pendingReview = cf.submissions.filter((s) => cases.some((c) => c.id === s.caseId) && ['Submitted', 'Resubmitted'].includes(s.status))
 
-  const live = cases.filter((c) => c.status !== 'Decided')
-  const todays = live.filter((c) => c.nextHearing === today)
-  const week = live.filter((c) => c.nextHearing && daysUntil(c.nextHearing) >= 0 && daysUntil(c.nextHearing) <= 7)
-  const reserved = live.filter((c) => c.status === 'Reserved for judgment')
-  const recent = [...orders].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 3)
-  const caseOf = (id) => cases.find((c) => c.id === id)
+  const todo = [
+    ...cases.filter((c) => c.stage === 'Registered' && !c.nextHearing).map((c) => ({ icon: CalendarDays, title: `Fix the first hearing: ${c.title}`, sub: 'Newly allocated to you', to: `/judge/assigned/${c.id}` })),
+    ...week.map((c) => ({ icon: CalendarDays, title: `${daysUntil(c.nextHearing) === 0 ? 'Today' : daysUntil(c.nextHearing) === 1 ? 'Tomorrow' : `In ${daysUntil(c.nextHearing)} days`}: ${c.title}`, sub: c.court, to: `/judge/assigned/${c.id}` })),
+    ...pendingReview.map((s) => ({ icon: HelpCircle, title: `New ${s.kind.toLowerCase()} to review`, sub: `${s.title} · ${cf.caseById(s.caseId)?.title}`, to: `/judge/assigned/${s.caseId}` })),
+  ]
 
   const stats = [
-    { label: 'Assigned cases', value: live.length },
-    { label: 'Hearings today', value: todays.length },
-    { label: 'Next 7 days', value: week.length },
-    { label: 'Awaiting judgment', value: reserved.length },
+    { label: 'Active cases', n: active.length, icon: Briefcase },
+    { label: 'Hearings today', n: today.length, icon: CalendarDays },
+    { label: 'Next 7 days', n: week.length, icon: CalendarDays },
+    { label: 'Decided', n: cases.filter((c) => ['Judgment', 'Closed'].includes(c.stage)).length, icon: Gavel },
   ]
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">Welcome, {user.name}</h1>
-        <p className="text-sm text-slate-600">Your court at a glance.</p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {actions.map(({ to, label, icon: Icon, primary }) => (
-          <Link
-            key={label}
-            to={to}
-            className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-4 text-sm font-semibold ${
-              primary ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-50'
-            }`}
-          >
-            <Icon size={20} />
-            {label}
-          </Link>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+    <div>
+      <section className="mb-5 rounded-2xl bg-[#13203A] p-5 text-[#F5EFE3] md:p-6">
+        <h1 className="font-serif text-2xl text-[#F5EFE3]">Welcome, {user.name}</h1>
+        <p className="mt-1 text-sm text-[#B8C2D3]">{today.length ? `${today.length} hearing${today.length > 1 ? 's' : ''} on today’s cause list.` : 'No hearings listed for today.'}</p>
+      </section>
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4 lg:p-5">
-            <div className="text-3xl font-bold text-teal-700">{s.value}</div>
-            <div className="mt-1 text-sm text-slate-600">{s.label}</div>
+          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4">
+            <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-[#F4E9CF] text-[#9C7A33]"><s.icon size={18} /></span>
+            <div className="text-2xl font-semibold">{s.n}</div>
+            <div className="text-sm text-slate-600">{s.label}</div>
           </div>
         ))}
       </div>
-
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card title="Today’s cause list" link="Calendar" to="/judge/calendar">
-          {todays.length === 0 ? (
-            <p className="text-sm text-slate-600">No hearings listed for today.</p>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {todays.map((c) => (
-                <li key={c.id} className="py-2.5 text-sm">
-                  <Link to={`/judge/assigned/${c.id}`} className="font-semibold hover:underline">{c.title}</Link>
-                  <div className="text-slate-600">{c.number} · {c.type}</div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
-        <Card title="Awaiting judgment" link="Assigned cases" to="/judge/assigned">
-          {reserved.length === 0 ? (
-            <p className="text-sm text-slate-600">No reserved judgments.</p>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {reserved.map((c) => (
-                <li key={c.id} className="py-2.5 text-sm">
-                  <Link to={`/judge/assigned/${c.id}`} className="font-semibold hover:underline">{c.title}</Link>
-                  <div className="text-slate-600">{c.number}</div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
-        <Card title="Recent orders" link="View all" to="/judge/orders">
-          {recent.length === 0 ? (
-            <p className="text-sm text-slate-600">No orders issued yet.</p>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {recent.map((o) => (
-                <li key={o.id} className="py-2.5 text-sm">
-                  <div className="font-semibold">{o.title}</div>
-                  <div className="text-slate-600">{o.kind} · {caseOf(o.caseId)?.number} · {o.date}</div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </div>
-      <p className="text-xs text-slate-600">Sample records for demonstration.</p>
+      <h2 className="mb-2 font-semibold">Needs your attention</h2>
+      {todo.length === 0 ? (
+        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600"><CheckCircle2 size={18} className="text-emerald-700" />Nothing waiting.</div>
+      ) : (
+        <ul className="grid gap-2 lg:grid-cols-2">
+          {todo.map((x) => (
+            <li key={x.title}>
+              <Link to={x.to} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 hover:border-[#C9A45C]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F4E9CF] text-[#9C7A33]"><x.icon size={18} /></span>
+                <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{x.title}</span><span className="block truncate text-xs text-slate-600">{x.sub}</span></span>
+                <ChevronRight size={16} className="shrink-0 text-[#9C7A33] rtl:rotate-180" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
