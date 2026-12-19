@@ -130,6 +130,7 @@ export const translations = {
     'login.footer': 'وکلاء، ججوں، پولیس اور فرانزک ٹیموں کے لیے',
     'login.welcome': 'خوش آمدید',
     'login.subtitle': 'اپنے پورٹل میں جانے کے لیے سائن اِن کریں۔',
+    'login.tagline': 'اپنے پورٹل میں جانے کے لیے سائن اِن کریں۔',
     'login.iam': 'میں ہوں',
     'login.email': 'ای میل',
     'login.password': 'پاس ورڈ',

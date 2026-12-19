@@ -1,9 +1,12 @@
 import { useMemo } from 'react'
+import { useLang } from '../../context/LanguageContext'
 import './LoginShowcase.css'
 
 const GOLD = 'url(#lsGold)'
 
 export default function LoginShowcase({ className = '' }) {
+  const { lang } = useLang()
+  const ur = lang === 'ur'
   const leaves = useMemo(() => {
     const out = []
     for (let i = 0; i < 6; i++) {
@@ -45,7 +48,8 @@ export default function LoginShowcase({ className = '' }) {
   )
 
   return (
-    <div className={`ls-panel ${className}`} data-no-translate>
+    // dir="ltr" keeps the seal's curved text and the spin working when the page is in Urdu (right-to-left).
+    <div className={`ls-panel ${className}`} dir="ltr" style={{ direction: 'ltr' }} data-no-translate>
       <div className="ls-glow" />
       {dust.map((d, i) => (
         <span
@@ -67,7 +71,7 @@ export default function LoginShowcase({ className = '' }) {
         </g>
       </svg>
 
-      <svg className="ls-seal" viewBox="0 0 300 300" role="img" aria-label="LawSphere seal">
+      <svg className="ls-seal" viewBox="0 0 300 300" role="img" aria-label="LawSphere seal" direction="ltr">
         <defs>
           <linearGradient id="lsGold" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#F7E7B4" />
@@ -142,12 +146,25 @@ export default function LoginShowcase({ className = '' }) {
         </g>
       </svg>
 
-      <div className="ls-up" style={{ position: 'relative', fontFamily: 'Georgia, serif', fontSize: 24, color: '#F5EFE3', marginTop: 10, animationDelay: '1.1s' }}>
-        Justice, <span style={{ color: '#E3C98F' }}>connected.</span>
-      </div>
-      <div className="ls-up" style={{ position: 'relative', fontSize: 12, color: '#8E9AAE', marginTop: 6, animationDelay: '1.3s' }}>
-        Advocates · Courts · Police · Forensic labs
-      </div>
+      {ur ? (
+        <>
+          <div dir="rtl" className="ls-up" style={{ position: 'relative', fontFamily: "'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif", fontSize: 24, lineHeight: 2, color: '#F5EFE3', marginTop: 10, animationDelay: '1.1s' }}>
+            انصاف، <span style={{ color: '#E3C98F' }}>ایک جگہ۔</span>
+          </div>
+          <div dir="rtl" className="ls-up" style={{ position: 'relative', fontSize: 13, color: '#8E9AAE', marginTop: 2, animationDelay: '1.3s' }}>
+            وکلاء · عدالتیں · پولیس · فرانزک لیبز
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="ls-up" style={{ position: 'relative', fontFamily: 'Georgia, serif', fontSize: 24, color: '#F5EFE3', marginTop: 10, animationDelay: '1.1s' }}>
+            Justice, <span style={{ color: '#E3C98F' }}>connected.</span>
+          </div>
+          <div className="ls-up" style={{ position: 'relative', fontSize: 12, color: '#8E9AAE', marginTop: 6, animationDelay: '1.3s' }}>
+            Advocates · Courts · Police · Forensic labs
+          </div>
+        </>
+      )}
     </div>
   )
 }
