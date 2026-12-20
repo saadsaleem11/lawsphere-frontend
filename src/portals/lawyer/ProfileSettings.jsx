@@ -92,7 +92,7 @@ export default function ProfileSettings() {
         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0B2239] text-lg font-semibold text-white">{initials}</div>
         <div className="min-w-0">
           <div className="text-lg font-semibold">{user.name}</div>
-          <div className="truncate text-sm capitalize text-slate-600">{user.role} · {user.email}</div>
+          <div className="truncate text-sm text-slate-600"><span className="capitalize">{user.role}</span> · {user.email}</div>
         </div>
       </div>
 
@@ -128,23 +128,6 @@ export default function ProfileSettings() {
         </Section>
       </form>
 
-      <Section title="Language" hint="Applies to the navigation, login and dashboard for now.">
-        <div role="group" aria-label="Language" className="flex gap-2">
-          {[['en', 'English'], ['ur', 'اردو']].map(([k, name]) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={lang === k}
-              onClick={() => setLang(k)}
-              className={`min-h-[44px] rounded-lg border px-5 text-sm ${
-                lang === k ? 'border-[#0B2239] bg-[#0B2239] font-semibold text-white' : 'border-slate-300 bg-white text-slate-700'
-              }`}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      </Section>
 
       <form onSubmit={changePassword}>
         <Section title="Account security" hint="Choose a strong password you do not use elsewhere.">
@@ -163,13 +146,6 @@ export default function ProfileSettings() {
           {wMsg && <div role="status" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{wMsg}</div>}
           <div className="mt-4 flex flex-wrap gap-3">
             <button className="min-h-[44px] rounded-lg bg-teal-700 px-6 text-sm font-semibold text-white">Change password</button>
-            <button
-              type="button"
-              onClick={() => { logout(); navigate('/login') }}
-              className="flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 px-5 text-sm font-semibold text-slate-800"
-            >
-              <LogOut size={16} /> Sign out
-            </button>
           </div>
         </Section>
       </form>

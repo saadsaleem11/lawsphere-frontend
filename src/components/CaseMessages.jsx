@@ -81,8 +81,8 @@ export default function CaseMessages({ role }) {
       <h1 className="font-serif text-3xl">Messages</h1>
       <p className="mb-4 text-sm text-slate-600">{intro}</p>
 
-      <div className="grid h-[calc(100dvh-15rem)] min-h-[440px] overflow-hidden rounded-xl border border-slate-200 bg-white md:grid-cols-[320px_1fr]">
-        <div className={`${active ? 'hidden md:flex' : 'flex'} min-h-0 flex-col border-slate-200 md:border-e`}>
+      <div className="grid h-[calc(100dvh-15rem)] min-h-[440px] grid-cols-1 overflow-hidden rounded-xl border border-slate-200 bg-white md:grid-cols-[320px_minmax(0,1fr)]">
+        <div className={`${active ? 'hidden md:flex' : 'flex'} min-h-0 min-w-0 flex-col border-slate-200 *:min-w-0 md:border-e`}>
           <div className="border-b border-slate-200 p-3">
             <div className="relative">
               <Search size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -95,7 +95,7 @@ export default function CaseMessages({ role }) {
               />
             </div>
           </div>
-          <ul className="flex-1 overflow-y-auto">
+          <ul className="min-h-0 grow basis-0 overflow-y-auto">
             {list.length === 0 && <li className="p-4 text-sm text-slate-600">No conversations match.</li>}
             {list.map((c) => {
               const m = last(c)
@@ -124,7 +124,7 @@ export default function CaseMessages({ role }) {
           </ul>
         </div>
 
-        <div className={`${active ? 'flex' : 'hidden md:flex'} min-h-0 flex-col`}>
+        <div className={`${active ? 'flex' : 'hidden md:flex'} min-h-0 min-w-0 flex-col *:min-w-0`}>
           {!active ? (
             <div className="m-auto p-6 text-center text-slate-600">
               <MessageSquare size={32} className="mx-auto mb-3 text-slate-400" />
@@ -145,7 +145,7 @@ export default function CaseMessages({ role }) {
                 </div>
               </div>
 
-              <div ref={scroller} className="flex flex-1 flex-col gap-2 overflow-y-auto bg-[#FBF9F4] p-4">
+              <div ref={scroller} className="flex min-h-0 grow basis-0 flex-col gap-2 overflow-y-auto bg-[#FBF9F4] p-4">
                 {messages.length === 0 && <p className="m-auto text-sm text-slate-600">No messages yet. Say hello below.</p>}
                 {messages.map((m) => (
                   <div

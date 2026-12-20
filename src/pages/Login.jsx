@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Scale, Mail, Lock, Eye, EyeOff, ArrowRight, ChevronDown } from 'lucide-react'
 import { allUsers } from '../data/accounts'
 import { isSuspended } from '../context/AdminDataContext'
@@ -27,7 +27,7 @@ export default function Login() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [demoOpen, setDemoOpen] = useState(false)
-  const { setUser } = useAuth()
+  const { user, setUser } = useAuth()
   const navigate = useNavigate()
 
   function useDemo(acc) {
@@ -60,6 +60,9 @@ export default function Login() {
 
   const field =
     'flex h-12 items-center gap-2.5 rounded-lg border border-[#DAD5C9] bg-white px-3.5 text-slate-500 transition focus-within:border-[#C9A45C] focus-within:ring-4 focus-within:ring-[#C9A45C]/15 hover:border-[#C9A45C]'
+
+  // Someone already signed in goes to their portal instead of seeing the sign-in form again.
+  if (user) return <Navigate to={`/${user.role}/dashboard`} replace />
 
   return (
     <div className="flex min-h-screen bg-[#FBF9F4]">
@@ -108,7 +111,7 @@ export default function Login() {
           <div className="ls-up mb-4" style={{ animationDelay: '.65s' }}>
             <div className="mb-1.5 flex items-center justify-between text-[13px]">
               <label htmlFor="password" className="text-slate-700">{t('login.password')}</label>
-              <a href="#" className="text-[#9C7A33] hover:underline">{t('login.forgot')}</a>
+              <Link to="/forgot-password" className="text-[#9C7A33] hover:underline">{t('login.forgot')}</Link>
             </div>
             <div className={field}>
               <Lock size={17} />

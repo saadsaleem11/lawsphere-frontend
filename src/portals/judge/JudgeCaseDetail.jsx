@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Gavel, FileText, Image as ImageIcon, Lock, CheckCircle2 } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Gavel, FileText, Image as ImageIcon, Lock, CheckCircle2, FlaskConical } from 'lucide-react'
 import { useCaseFile, STAGE_HINT } from '../../context/CaseFileContext'
 import CaseTracker, { StageBadge } from '../../components/CaseTracker'
 import UnifiedCaseFile from '../casefile/UnifiedCaseFile'
@@ -62,6 +62,14 @@ export default function JudgeCaseDetail() {
       </div>
 
       <section className="mb-4 rounded-xl border border-slate-200 bg-white px-3 py-4"><CaseTracker c={c} /></section>
+      {cf.asksFor(c.id).some((x) => x.status === 'Awaiting approval') && (
+        <a href="#forensic-approvals" onClick={(e) => { e.preventDefault(); document.getElementById('forensic-approvals')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
+          className="mb-4 flex min-h-[48px] items-center gap-3 rounded-xl border-2 border-[#C9A45C] bg-[#FBF6EA] px-4 py-3 text-sm font-semibold">
+          <FlaskConical size={18} className="shrink-0 text-[#9C7A33]" />
+          <span className="flex-1">{`${cf.asksFor(c.id).filter((x) => x.status === 'Awaiting approval').length} forensic request awaiting your approval`}</span>
+          <span className="text-[#9C7A33]">Review</span>
+        </a>
+      )}
       {notice && <p role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800"><CheckCircle2 size={16} />{notice}</p>}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">

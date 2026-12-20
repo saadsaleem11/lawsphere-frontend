@@ -43,10 +43,10 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">Welcome, {user.name}</h1>
-        <p className="text-sm text-slate-600">Platform statistics and administrative alerts.</p>
-      </div>
+      <section className="mb-5 rounded-2xl bg-[#13203A] p-5 text-[#F5EFE3] md:p-6">
+        <h1 className="font-serif text-2xl text-[#F5EFE3]">{new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 17 ? 'Good afternoon' : 'Good evening'}, {user.name}</h1>
+        <p className="mt-1 text-sm text-[#B8C2D3]">Platform statistics and administrative alerts.</p>
+      </section>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {stats.map((s) => (

@@ -73,31 +73,7 @@ export default function ClientSettings() {
         <button className="mt-4 min-h-[44px] rounded-lg bg-teal-700 px-6 text-sm font-semibold text-white">Save changes</button>
       </form>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 md:p-6">
-        <h2 className="mb-4 font-semibold">Language</h2>
-        <div role="group" aria-label="Language" className="flex gap-2">
-          {[['en', 'English'], ['ur', 'اردو']].map(([k, name]) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={lang === k}
-              onClick={() => setLang(k)}
-              className={`min-h-[44px] rounded-lg border px-5 text-sm ${
-                lang === k ? 'border-[#0B2239] bg-[#0B2239] font-semibold text-white' : 'border-slate-300 bg-white text-slate-700'
-              }`}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      </section>
 
-      <button
-        onClick={() => { logout(); navigate('/login') }}
-        className="flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800"
-      >
-        <LogOut size={16} /> Sign out
-      </button>
     </div>
   )
 }

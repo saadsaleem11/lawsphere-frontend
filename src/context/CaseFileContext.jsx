@@ -11,7 +11,7 @@ import { addDays } from '../utils/dates'
 // hearings and decides it. The client follows the progress but never sees documents.
 
 const Ctx = createContext(null)
-const KEY = 'ls_casefile_v3'
+const KEY = 'ls_casefile_v4'
 
 export const STAGES = ['Draft', 'Submitted', 'Registered', 'Hearing', 'Judgment', 'Closed']
 export const STAGE_HINT = {
@@ -25,13 +25,17 @@ export const STAGE_HINT = {
 export const JUDGES = [{ email: 'judge@lawsphere.pk', name: 'Justice Raza' }]
 
 export const SUB_STATUSES = ['Draft', 'Submitted', 'Under Review', 'Clarification Requested', 'Resubmitted', 'Accepted']
-export const REQ_STATUSES = ['Assigned', 'Evidence received', 'In examination', 'Report submitted', 'Clarification requested', 'Completed']
+export const REQ_STATUSES = ['Awaiting police', 'Assigned', 'Evidence received', 'In examination', 'Report submitted', 'Clarification requested', 'Completed']
 export const EXAM_TYPES = ['DNA profiling', 'Fingerprints', 'Post-mortem', 'Document examination', 'Digital forensics', 'Blood grouping', 'Ballistics']
 
 export const OFFICERS = [
   { email: 'police@lawsphere.pk', name: 'Insp. Bilal', station: 'PS City, Rawalpindi' },
   { email: 'si.ahmed@lawsphere.pk', name: 'SI Ahmed', station: 'PS Saddar, Rawalpindi' },
 ]
+// Forensic examination asked of the court by a lawyer or the police (path 2).
+// The judge only approves, rejects or asks for changes; the person asking writes every detail.
+export const ASK_STATUSES = ['Awaiting approval', 'Changes asked', 'Approved', 'Rejected']
+
 export const LAB_STAFF = [
   { email: 'forensic@lawsphere.pk', name: 'Dr. Sana', lab: 'Punjab Forensic Science Agency' },
 ]
@@ -217,7 +221,7 @@ function seed() {
     requests: [
       {
         id: 'FR-2026-007', caseId: 'LS-2026-0022', exam: 'DNA profiling',
-        requestedBy: judge, authority: 'Court order in CR-2026-022', date: at(18),
+        requestedBy: judge, authority: 'Court order in CR-2026-022', source: 'court', date: at(18),
         assignedTo: 'forensic@lawsphere.pk', status: 'In examination', due: addDays(3),
         evidence: [
           { code: 'EV-2026-014', item: 'Blood-stained knife', seal: 'Seal PS-City-0141, intact', condition: 'Sealed parcel, intact', received: true },
@@ -231,7 +235,7 @@ function seed() {
       },
       {
         id: 'FR-2026-003', caseId: 'LS-2026-0009', exam: 'Digital forensics',
-        requestedBy: ahmed, authority: 'Magistrate permission No. 44/2026', date: at(60),
+        requestedBy: ahmed, authority: 'Police referral (investigation)', source: 'police', date: at(60),
         assignedTo: 'forensic@lawsphere.pk', status: 'Completed', due: addDays(-45),
         evidence: [{ code: 'EV-2026-009', item: 'Mobile phone of the accused', seal: 'Seal PS-Saddar-0090, intact', condition: 'Powered off, screen cracked', received: true }],
         custody: [
@@ -240,6 +244,18 @@ function seed() {
           { id: 5, at: at(40), code: 'EV-2026-009', from: 'Lab evidence room', to: 'PS Saddar store room', by: 'Dr. Sana', note: 'Returned after examination.' },
         ],
         findings: [{ id: 2, at: at(46), by: 'Dr. Sana', text: 'Chats and transfer screenshots recovered.' }],
+      },
+    ],
+    forensicAsks: [
+      {
+        id: 'FA-2026-001', caseId: 'LS-2026-0014', from: { ...ayesha, role: 'lawyer' }, at: at(1, 16), status: 'Awaiting approval',
+        exam: 'Document examination', lab: 'Punjab Forensic Science Agency',
+        reason: 'The defence disputes the signature of the accused on the recovery memo. A handwriting comparison will settle whether he signed it.',
+        items: [
+          { code: 'EX-D-3', item: 'Recovery memo dated 21 Nov 2026 (original held by the court)', docId: null },
+          { code: 'EX-D-4', item: 'Specimen signatures of the accused, taken in court', docId: null },
+        ],
+        history: [{ at: at(1, 16), who: 'Ayesha Khan', text: 'Asked the court for a forensic examination' }],
       },
     ],
     clarifications: [
@@ -281,6 +297,7 @@ export function CaseFileProvider({ children }) {
 
   const actor = user ? { name: user.name, email: user.email, role: user.role } : { name: 'Unknown', email: '', role: '' }
   const note = (to, text, link, icon) => ({ id: uid('N'), to: to.filter(Boolean), text, link, icon, at: now(), readBy: [] })
+  const notify = note // for functions where a field is also called note
   const entry = (action, target) => ({ id: Date.now() + Math.random(), at: now(), actor: actor.name, action, target })
   const change = (fn, action, target) => setDb((d) => ({ ...fn(d), audit: [entry(action, target), ...d.audit] }))
 
@@ -290,6 +307,8 @@ export function CaseFileProvider({ children }) {
   const ref = (c, kind) => c?.links.filter((l) => l.kind === kind).map((l) => l.number).join(', ') || '—'
   const myCases = () => db.cases.filter((c) => c.officer === user?.email)
   const myRequests = () => db.requests.filter((r) => r.assignedTo === user?.email)
+  const asksFor = (caseId) => (db.forensicAsks || []).filter((a) => a.caseId === caseId)
+  const asksAwaitingJudge = () => (db.forensicAsks || []).filter((a) => a.status === 'Awaiting approval' && caseById(a.caseId)?.judge?.email === user?.email)
   const subsFor = (caseId) => db.submissions.filter((s) => s.caseId === caseId)
   const latest = (s) => s.versions[s.versions.length - 1]
 
@@ -320,10 +339,20 @@ export function CaseFileProvider({ children }) {
         id: newId, caseId, source: actor.role, kind, by: actor, title, refNo: refNo || '', examType, requestId,
         status: submit ? 'Submitted' : 'Draft', versions: [{ v: 1, ...version }], createdAt: now(), updatedAt: now(),
       }
+      // A forensic report goes to the judge, and to whoever asked for the examination.
+      // A lawyer who asked the court gets it at once; a police referral reaches counsel only if the judge shares it.
+      const r = requestId && db.requests.find((x) => x.id === requestId)
+      const c = caseById(caseId)
+      if (r && r.source === 'court' && r.requestedBy?.role === 'lawyer') s.sharedWithCounsel = true
+      const reportNotes = submit && r && c ? [
+        notify([c.judge?.email], `Forensic report received: ${r.exam} (${c.title})`, `assigned/${caseId}`, 'lab'),
+        notify([r.source === 'police' ? c.officer : r.requestedBy?.email !== c.judge?.email && r.requestedBy?.email], `Forensic report ready: ${r.exam} (${c.title})`, r.requestedBy?.role === 'lawyer' ? `cases/${caseId}?tab=forensic` : `cases/${caseId}`, 'lab'),
+      ] : []
       change((d) => ({
         ...d,
         submissions: [s, ...d.submissions],
-        requests: requestId && submit ? d.requests.map((r) => (r.id === requestId ? { ...r, status: 'Report submitted' } : r)) : d.requests,
+        requests: requestId && submit ? d.requests.map((x) => (x.id === requestId ? { ...x, status: 'Report submitted' } : x)) : d.requests,
+        notifs: [...reportNotes, ...(d.notifs || [])],
       }), submit ? `Submitted ${kind.toLowerCase()}` : `Saved draft ${kind.toLowerCase()}`, newId)
       return newId
     }
@@ -347,17 +376,28 @@ export function CaseFileProvider({ children }) {
     change((d) => ({ ...d, submissions: d.submissions.map((s) => (s.id === id ? { ...s, status, updatedAt: now() } : s)) }), `Marked ${status}`, id)
 
   // ── Forensic requests ──
-  function createRequest({ caseId, exam, authority, evidence, assignedTo }) {
+  function createRequest({ caseId, exam, authority, evidence, assignedTo, source = 'court', reason = '', status = 'Assigned', askId = null, due = addDays(14) }) {
     const year = new Date().getFullYear()
     const n = Math.max(0, ...db.requests.map((r) => Number(r.id.split('-').pop()) || 0)) + 1
     const id = `FR-${year}-${String(n).padStart(3, '0')}`
     const r = {
-      id, caseId, exam, authority, requestedBy: actor, date: now(), assignedTo, status: 'Assigned', due: addDays(14),
+      id, caseId, exam, authority, source, reason, askId, requestedBy: actor, date: now(), assignedTo, status, due,
       evidence: evidence.map((e) => ({ ...e, seal: '', condition: '', received: false })), custody: [], findings: [],
     }
     change((d) => ({ ...d, requests: [r, ...d.requests], notifs: [note([assignedTo], `New examination request ${id}: ${exam}`, `requests/${id}`, 'lab'), ...(d.notifs || [])] }), 'Ordered forensic examination', id)
     return id
   }
+  // Builds a forensic request without saving it, so one change can save it together with the case.
+  function buildRequest(d, { caseId, exam, authority, evidence, source, reason, status, askId, due }) {
+    const year = new Date().getFullYear()
+    const n = Math.max(0, ...d.requests.map((r) => Number(r.id.split('-').pop()) || 0)) + 1
+    return {
+      id: `FR-${year}-${String(n).padStart(3, '0')}`, caseId, exam, authority, source, reason: reason || '', askId: askId || null,
+      requestedBy: actor, date: now(), assignedTo: LAB_STAFF[0].email, status: status || 'Assigned', due: due || addDays(14),
+      evidence: evidence.map((e) => ({ code: e.code, item: e.item, seal: e.seal || '', condition: '', received: false })), custody: [], findings: [],
+    }
+  }
+
   const updateRequest = (id, fn, action) => change((d) => ({ ...d, requests: d.requests.map((r) => (r.id === id ? fn(r) : r)) }), action, id)
   const receiveEvidence = (id, code, { seal, condition, note }) =>
     updateRequest(id, (r) => ({
@@ -511,6 +551,146 @@ export function CaseFileProvider({ children }) {
     step(caseId, (k) => withStage({ ...k, nextHearing: '' }, 'Closed'), 'Closed the case', [note([c.lawyer?.email, clientMail(c)], `Case closed: ${c.title}`, `cases/${caseId}`, 'case')])
   }
 
+  // ── Forensic referrals ──
+  const cleanItems = (items) => (items || []).map((e) => ({ code: String(e.code || '').trim(), item: String(e.item || '').trim(), seal: String(e.seal || '').trim(), docId: e.docId || null })).filter((e) => e.code && e.item)
+  const tlLine = (text, who = actor) => ({ id: uid('T'), at: now(), who: who.name, role: who.role, text })
+
+  // Path 1: the police send seized evidence straight to the lab during investigation.
+  // No approval is needed; the judge of the case is told automatically and can only read it.
+  function sendToForensic(caseId, { exam, reason, items }) {
+    const c = caseById(caseId)
+    const ev = cleanItems(items)
+    if (!c || !ev.length) return null
+    let id = null
+    change((d) => {
+      const r = buildRequest(d, { caseId, exam, reason, evidence: ev, source: 'police', authority: 'Police referral (investigation)' })
+      id = r.id
+      const codes = ev.map((e) => e.code).join(', ')
+      return {
+        ...d,
+        requests: [r, ...d.requests],
+        cases: d.cases.map((k) => (k.id === caseId ? { ...k, timeline: [tlLine(`Police sent ${codes} to forensic for ${exam.toLowerCase()} (${r.id})`), ...(k.timeline || [])] } : k)),
+        notifs: [
+          note([r.assignedTo], `New examination request ${r.id}: ${exam}`, `requests/${r.id}`, 'lab'),
+          note([c.judge?.email], `Forensic referral notice: police sent ${codes} to forensic (${c.title})`, `assigned/${caseId}`, 'lab'),
+          ...(d.notifs || []),
+        ],
+      }
+    }, 'Sent evidence to forensic', caseId)
+    return id
+  }
+
+  // Path 2: a lawyer or the police ask the court to order an examination. Everything is written by them.
+  function askForensic(caseId, { exam, reason, items, lab }) {
+    const c = caseById(caseId)
+    const ev = cleanItems(items)
+    if (!c || !ev.length || !c.judge) return null
+    const year = new Date().getFullYear()
+    const all = db.forensicAsks || []
+    const n = Math.max(0, ...all.map((a) => Number(a.id.split('-').pop()) || 0)) + 1
+    const id = `FA-${year}-${String(n).padStart(3, '0')}`
+    const a = { id, caseId, from: actor, at: now(), status: 'Awaiting approval', exam, lab: lab || LAB_STAFF[0].lab, reason: String(reason || '').trim(), items: ev, history: [{ at: now(), who: actor.name, text: 'Asked the court for a forensic examination' }] }
+    change((d) => ({
+      ...d,
+      forensicAsks: [a, ...(d.forensicAsks || [])],
+      cases: d.cases.map((k) => (k.id === caseId ? { ...k, timeline: [tlLine(`Asked the court for ${exam.toLowerCase()} (${id})`), ...(k.timeline || [])] } : k)),
+      notifs: [note([c.judge.email], `Forensic request awaiting your approval: ${c.title}`, `assigned/${caseId}`, 'lab'), ...(d.notifs || [])],
+    }), 'Asked the court for a forensic examination', id)
+    return id
+  }
+
+  // The person who asked fixes what the judge asked for and sends it again.
+  function resubmitForensic(askId, { exam, reason, items, lab }) {
+    const a = (db.forensicAsks || []).find((x) => x.id === askId)
+    const c = a && caseById(a.caseId)
+    const ev = cleanItems(items)
+    if (!a || !c || !ev.length) return
+    change((d) => ({
+      ...d,
+      forensicAsks: d.forensicAsks.map((x) => (x.id === askId ? { ...x, exam, reason: String(reason || '').trim(), items: ev, lab: lab || x.lab, status: 'Awaiting approval', note: '', history: [...x.history, { at: now(), who: actor.name, text: 'Sent the request again with the changes' }] } : x)),
+      notifs: [note([c.judge?.email], `Forensic request sent again: ${c.title}`, `assigned/${a.caseId}`, 'lab'), ...(d.notifs || [])],
+    }), 'Sent the forensic request again', askId)
+  }
+
+  // The judge decides. Approval creates the court order and the lab request in one step.
+  function decideForensic(askId, decision, { note: text = '', carriedBy = 'forensic', due = '' } = {}) {
+    const a = (db.forensicAsks || []).find((x) => x.id === askId)
+    const c = a && caseById(a.caseId)
+    if (!a || !c) return
+    const courtNo = c.links?.find((l) => l.kind === 'Court')?.number || c.id
+    const codes = a.items.map((e) => e.code).join(', ')
+    if (decision !== 'Approved') {
+      const msg = decision === 'Rejected' ? `Forensic request rejected: ${c.title}` : `Changes asked on your forensic request: ${c.title}`
+      change((d) => ({
+        ...d,
+        forensicAsks: d.forensicAsks.map((x) => (x.id === askId ? { ...x, status: decision, note: text, decidedAt: now(), history: [...x.history, { at: now(), who: actor.name, text: decision === 'Rejected' ? `Rejected: ${text}` : `Asked for changes: ${text}` }] } : x)),
+        cases: d.cases.map((k) => (k.id === a.caseId ? { ...k, timeline: [tlLine(decision === 'Rejected' ? `Rejected the forensic request ${askId}` : `Asked for changes to the forensic request ${askId}`), ...(k.timeline || [])] } : k)),
+        notifs: [note([a.from.email], msg, a.from.role === 'police' ? `cases/${a.caseId}` : `cases/${a.caseId}?tab=forensic`, 'lab'), ...(d.notifs || [])],
+      }), decision === 'Rejected' ? 'Rejected forensic request' : 'Asked for changes', askId)
+      return
+    }
+    const day = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+    const who = carriedBy === 'police' ? 'the investigating officer, who will deliver the items to the laboratory' : LAB_STAFF[0].lab
+    const order = {
+      id: uid('O'), at: now(), kind: 'Order', by: actor.name, title: 'Order for forensic examination',
+      text: `On the request of ${a.from.name} (${a.id}), ${a.exam.toLowerCase()} of ${codes} is allowed. It is to be carried out through ${who}${due ? `, with the report due by ${nice(due)}` : ''}.${text ? ` ${text}` : ''}`,
+    }
+    change((d) => {
+      const r = buildRequest(d, {
+        caseId: a.caseId, exam: a.exam, reason: a.reason, evidence: a.items, source: 'court', askId,
+        authority: `Court order in ${courtNo}, ${day}`, status: carriedBy === 'police' ? 'Awaiting police' : 'Assigned', due: due || addDays(14),
+      })
+      r.requestedBy = { ...a.from }
+      r.carriedBy = carriedBy
+      return {
+        ...d,
+        requests: [r, ...d.requests],
+        forensicAsks: d.forensicAsks.map((x) => (x.id === askId ? { ...x, status: 'Approved', note: text, decidedAt: now(), requestId: r.id, carriedBy, history: [...x.history, { at: now(), who: actor.name, text: `Approved. ${r.id} sent to ${carriedBy === 'police' ? 'police' : 'the forensic lab'}` }] } : x)),
+        cases: d.cases.map((k) => (k.id === a.caseId ? { ...k, orders: [order, ...(k.orders || [])], timeline: [tlLine('Order recorded: Order for forensic examination'), ...(k.timeline || [])] } : k)),
+        notifs: [
+          note([a.from.email], `Forensic request approved: ${c.title}`, a.from.role === 'police' ? `cases/${a.caseId}` : `cases/${a.caseId}?tab=forensic`, 'lab'),
+          carriedBy === 'police'
+            ? note([c.officer], `Court order: collect ${codes} and send them to the forensic lab (${c.title})`, `cases/${a.caseId}`, 'lab')
+            : note([r.assignedTo], `New examination request ${r.id}: ${a.exam}`, `requests/${r.id}`, 'lab'),
+          note([c.lawyer?.email !== a.from.email && c.lawyer?.email, clientMail(c)], `New order: ${c.title}`, `cases/${a.caseId}`, 'order'),
+          ...(d.notifs || []),
+        ],
+      }
+    }, 'Approved forensic request', askId)
+  }
+
+  // Police deliver court-ordered evidence to the lab.
+  function dispatchToLab(requestId) {
+    const r = db.requests.find((x) => x.id === requestId)
+    if (!r) return
+    change((d) => ({
+      ...d,
+      requests: d.requests.map((x) => (x.id === requestId ? { ...x, status: 'Assigned', custody: [...x.custody, ...x.evidence.map((e, i) => ({ id: Date.now() + i, at: now(), code: e.code, from: 'Police', to: LAB_STAFF[0].lab, by: actor.name, note: 'Sent under court order.' }))] } : x)),
+      notifs: [note([r.assignedTo], `Evidence on its way for ${r.id}: ${r.exam}`, `requests/${r.id}`, 'lab'), ...(d.notifs || [])],
+    }), 'Sent evidence to the forensic lab', requestId)
+  }
+
+  // The judge asks a party to file a forensic request, instead of writing one himself.
+  function inviteForensicRequest(caseId, role, text) {
+    const c = caseById(caseId)
+    if (!c) return
+    const to = role === 'police' ? c.officer : c.lawyer?.email
+    step(caseId, (k) => k, `Asked the ${role === 'police' ? 'police' : 'counsel'} to file a forensic request`,
+      [note([to], `The court asks you to file a forensic request: ${c.title}${text ? `. ${text}` : ''}`, role === 'police' ? `cases/${caseId}` : `cases/${caseId}?tab=forensic`, 'lab')])
+  }
+
+  // The judge shares a forensic report with counsel. Police referrals stay with the court until then.
+  const shareReportWithCounsel = (submissionId) =>
+    change((d) => {
+      const s = d.submissions.find((x) => x.id === submissionId)
+      const c = s && d.cases.find((k) => k.id === s.caseId)
+      return {
+        ...d,
+        submissions: d.submissions.map((x) => (x.id === submissionId ? { ...x, sharedWithCounsel: true } : x)),
+        notifs: c ? [note([c.lawyer?.email], `The court shared a forensic report with you: ${c.title}`, `cases/${c.id}?tab=forensic`, 'lab'), ...(d.notifs || [])] : d.notifs,
+      }
+    }, 'Shared forensic report with counsel', submissionId)
+
   // The judge notes something on a case, such as a precedent found in research.
   const addNote = (caseId, text) => step(caseId, (k) => k, text)
 
@@ -541,6 +721,7 @@ export function CaseFileProvider({ children }) {
         stageOf, lawyerCases, clientCases, judgeCases, filingQueue,
         openCase, uploadDoc, toggleShare, submitToCourt, registerCase, returnToLawyer, fixHearing, recordOrder, closeCase,
         addNote, sendMessage,
+        asksFor, asksAwaitingJudge, sendToForensic, askForensic, resubmitForensic, decideForensic, dispatchToLab, inviteForensicRequest, shareReportWithCounsel,
       }}
     >
       {children}

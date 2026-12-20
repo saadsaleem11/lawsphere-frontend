@@ -129,12 +129,6 @@ export default function SystemSettings() {
         </button>
       </Section>
 
-      <button
-        onClick={() => { logout(); navigate('/login') }}
-        className="flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800"
-      >
-        <LogOut size={16} /> Sign out
-      </button>
       <p className="text-xs text-slate-600">Demo: these settings are saved and audited here. The backend will enforce them.</p>
     </div>
   )

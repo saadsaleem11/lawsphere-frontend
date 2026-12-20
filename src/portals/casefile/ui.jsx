@@ -20,6 +20,7 @@ const tone = {
   Completed: 'bg-emerald-50 text-emerald-800',
   Open: 'bg-amber-50 text-amber-800',
   Answered: 'bg-emerald-50 text-emerald-800',
+  'Awaiting police': 'bg-amber-50 text-amber-800',
 }
 
 export function Badge({ status }) {

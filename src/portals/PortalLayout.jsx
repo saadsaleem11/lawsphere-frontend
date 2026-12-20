@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Scale, Search, Bell, LogOut, Menu as MenuIcon, X, ChevronsUpDown, Settings, ChevronRight,
-  Briefcase, CalendarDays, Gavel, FileCheck, HelpCircle, Inbox, FileText, FlaskConical, CheckCircle2, MessageSquare,
+  Briefcase, CalendarDays, Gavel, FileCheck, HelpCircle, Inbox, FileText, FlaskConical, CheckCircle2, MessageSquare, LifeBuoy,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LanguageContext'
@@ -176,6 +176,9 @@ export default function PortalLayout({ role }) {
           <Settings size={17} className="text-[#B8913F]" /> {settingsItem.label}
         </NavLink>
       )}
+      <NavLink to={to('help')} className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm hover:bg-[#FBF6EA]">
+        <LifeBuoy size={17} className="text-[#B8913F]" /> Help &amp; guide
+      </NavLink>
       <div className="flex min-h-[48px] items-center justify-between gap-3 rounded-lg px-3 text-sm">
         <span>Appearance</span>
         <ThemeToggle />
@@ -206,6 +209,7 @@ export default function PortalLayout({ role }) {
 
   return (
     <div className="min-h-screen bg-[#FBF9F4] text-slate-900 md:flex">
+      <a href="#main-content" className="sr-only z-[60] rounded-lg bg-[#0E1A2B] px-4 py-3 text-sm font-semibold text-[#E3C98F] focus:not-sr-only focus:fixed focus:start-3 focus:top-3">Skip to main content</a>
       {/* Sidebar, laptops */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-[#E6E1D6] bg-white px-3 py-4 md:flex">
         <div className="px-2 pb-5">{brand}</div>
@@ -281,7 +285,7 @@ export default function PortalLayout({ role }) {
           {phoneSearch && <div className="border-t border-[#E6E1D6] px-4 py-3 md:hidden">{searchBox(true)}</div>}
         </header>
 
-        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-5 pb-28 sm:px-6 md:px-8 md:py-8 md:pb-10">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-5 pb-28 sm:px-6 md:px-8 md:py-8 md:pb-10">
           <AnnouncementBanner role={role} />
           <Outlet />
         </main>

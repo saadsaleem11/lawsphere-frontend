@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, FileText } from 'lucide-react'
 import { useCaseFile } from '../../context/CaseFileContext'
 import { Badge, Card, Empty, fmt, fmtDate } from '../casefile/ui'
+import ForensicPanel from '../../components/ForensicPanel'
 
 export default function PoliceCaseDetails() {
   const { id } = useParams()
@@ -63,6 +64,8 @@ export default function PoliceCaseDetails() {
           </ul>
         </Card>
       )}
+      <div className="mb-4"><ForensicPanel caseId={c.id} role="police" /></div>
+
       <Card title={`Your submissions for this case (${mine.length})`}>
         {mine.length === 0 ? <Empty>Nothing submitted yet.</Empty> : (
           <ul className="divide-y divide-slate-100">

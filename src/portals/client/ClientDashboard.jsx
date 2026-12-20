@@ -34,7 +34,7 @@ export default function ClientDashboard() {
   return (
     <div>
       <section className="mb-5 rounded-2xl bg-[#13203A] p-5 text-[#F5EFE3] md:p-6">
-        <h1 className="font-serif text-2xl text-[#F5EFE3]">Welcome, {user.name.split(' ')[0]}</h1>
+        <h1 className="font-serif text-2xl text-[#F5EFE3]">{new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 17 ? 'Good afternoon' : 'Good evening'}, {user.name.split(' ')[0]}</h1>
         <p className="mt-1 text-sm text-[#B8C2D3]">
           {next ? <>Your next hearing is on <span className="font-semibold text-[#E3C98F]">{niceDate(next.nextHearing)}</span>.</> : cases.length ? 'No hearing is fixed at the moment.' : 'Find a lawyer to get started.'}
         </p>

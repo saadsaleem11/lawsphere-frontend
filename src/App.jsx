@@ -41,6 +41,9 @@ import FilingQueue from './portals/admin/FilingQueue'
 import Clients from './portals/lawyer/Clients'
 import Hearings from './portals/lawyer/Hearings'
 import ProfileSettings from './portals/lawyer/ProfileSettings'
+import NotFound from './pages/NotFound'
+import Help from './portals/shared/Help'
+import ForgotPassword from './pages/ForgotPassword'
 import Signup from './pages/Signup'
 import Requests from './portals/lawyer/Requests'
 import FindLawyer from './portals/client/FindLawyer'
@@ -101,6 +104,12 @@ const realPages = {
   'admin/filing': FilingQueue,
   'admin/notifications': Notifications,
   'lawyer/dashboard': LawyerDashboard,
+  'lawyer/help': Help,
+  'client/help': Help,
+  'judge/help': Help,
+  'police/help': Help,
+  'forensic/help': Help,
+  'admin/help': Help,
   'lawyer/research': Research,
   'lawyer/library': CaseLawLibrary,
   'lawyer/saved': SavedJudgments,
@@ -149,6 +158,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
       {Object.keys(portals).map((role) => (
         <Route
           key={role}
@@ -177,9 +187,10 @@ export default function App() {
           {role === 'judge' && <Route path="assigned/:id" element={<JudgeCaseDetail />} />}
           {role === 'police' && <Route path="cases/:id" element={<PoliceCaseDetails />} />}
           {role === 'forensic' && <Route path="requests/:id" element={<ExaminationDetails />} />}
+          <Route path="*" element={<NotFound inPortal />} />
         </Route>
       ))}
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }

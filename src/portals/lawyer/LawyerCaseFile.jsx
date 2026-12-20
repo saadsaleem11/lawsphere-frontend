@@ -4,9 +4,10 @@ import { ArrowLeft, Send, Upload, FileText, Image as ImageIcon, Check, X, Plus, 
 import { useCaseFile, STAGE_HINT } from '../../context/CaseFileContext'
 import CaseTracker, { StageBadge } from '../../components/CaseTracker'
 import Modal from '../../components/Modal'
+import ForensicPanel from '../../components/ForensicPanel'
 import { fmt, fmtDate } from '../casefile/ui'
 
-const TABS = [['details', 'Details'], ['documents', 'Documents'], ['hearings', 'Hearings & orders'], ['timeline', 'Timeline']]
+const TABS = [['details', 'Details'], ['documents', 'Documents'], ['hearings', 'Hearings & orders'], ['forensic', 'Forensic'], ['timeline', 'Timeline']]
 const sizeOf = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`)
 
 function See({ ok, children }) {
@@ -186,6 +187,8 @@ export default function LawyerCaseFile() {
           </section>
         </div>
       )}
+
+      {tab === 'forensic' && <ForensicPanel caseId={c.id} role="lawyer" />}
 
       {tab === 'timeline' && (
         <section className="rounded-xl border border-slate-200 bg-white p-5">

@@ -29,6 +29,25 @@ const compiled = Object.entries(patterns).map(([en, ur]) => {
 
 const word = (s) => phrases[s] || lower.get(s.toLowerCase())
 
+// Dates such as "23 Dec", "Wed, 23 Dec 2026, 10:15 AM" or "Sun · December": only the month and day names change.
+const MONTHS = ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر']
+const MONTH_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+const DAYS = { sun: 'اتوار', mon: 'پیر', tue: 'منگل', wed: 'بدھ', thu: 'جمعرات', fri: 'جمعہ', sat: 'ہفتہ' }
+function dateWord(w) {
+  const l = w.toLowerCase()
+  if (l === 'am') return 'صبح'
+  if (l === 'pm') return 'شام'
+  const m = MONTH_EN.findIndex((x) => x === l || (l.length >= 3 && x.startsWith(l) && (l.length === 3 || l === 'sept')))
+  if (m >= 0) return MONTHS[m]
+  const d = Object.keys(DAYS).find((k) => l === k || (l.startsWith(k) && /^(sun|mon|tues|wednes|thurs|fri|satur)day$/.test(l)))
+  return d ? DAYS[d] : null
+}
+function dateLike(s) {
+  const words = s.match(/[A-Za-z]+/g)
+  if (!words || !words.every(dateWord)) return null
+  return s.replace(/[A-Za-z]+/g, (w) => dateWord(w))
+}
+
 // A gap may hold a name or a number, but not an English sentence: that would
 // leave half-English, half-Urdu text, so the pattern is skipped instead.
 const looksEnglish = (v) => /\b[a-z]{3,}\b/.test(v) && !/[\u0600-\u06FF]/.test(v)
@@ -38,7 +57,7 @@ function fill(p, m) {
   const out = p.ur.replace(/\{(#?\d)\}/g, (_, key) => {
     const v = m[p.groups.indexOf(key) + 1] ?? ''
     if (key.startsWith('#')) return v
-    const t = word(v.trim())
+    const t = word(v.trim()) || dateLike(v.trim())
     if (t) return t
     if (looksEnglish(v)) ok = false
     return v
@@ -47,8 +66,14 @@ function fill(p, m) {
 }
 
 function lookup(s) {
-  const direct = word(s)
+  const direct = word(s) || dateLike(s)
   if (direct) return direct
+  // "Ayesha Khan · 19 Dec 2026, 10:15": translate each part on its own first.
+  if (s.includes(' · ')) {
+    const parts = s.split(' · ')
+    const out = parts.map((x) => lookup(x.trim()) || x)
+    if (out.some((x, i) => x !== parts[i])) return out.join(' · ')
+  }
   for (const p of compiled) {
     const m = s.match(p.re)
     const out = m && fill(p, m)

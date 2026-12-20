@@ -23,6 +23,7 @@ export const portals = {
     { path: 'upload', label: 'Research Uploads', icon: FileUp, group: 'Research' },
     { path: 'reports', label: 'Reports', icon: FileText, group: 'Research' },
     { path: 'notifications', label: 'Notifications', icon: Bell, hidden: true },
+    { path: 'help', label: 'Help & guide', icon: Settings, hidden: true },
     { path: 'settings', label: 'Profile & Settings', icon: Settings, hidden: true },
   ],
   client: [
@@ -33,6 +34,7 @@ export const portals = {
     { path: 'messages', label: 'Messages', icon: MessageSquare, group: 'My case', mobile: true },
     { path: 'lawyers', label: 'Find a Lawyer', short: 'Lawyers', icon: Search, group: 'Lawyers' },
     { path: 'notifications', label: 'Notifications', icon: Bell, hidden: true },
+    { path: 'help', label: 'Help & guide', icon: Settings, hidden: true },
     { path: 'settings', label: 'Profile & Settings', icon: Settings, hidden: true },
   ],
   judge: [
@@ -45,6 +47,7 @@ export const portals = {
     { path: 'legal-research', label: 'Legal Research', icon: Search, group: 'Research' },
     { path: 'ai-assistant', label: 'AI Research Assistant', icon: Sparkles, group: 'Research' },
     { path: 'notifications', label: 'Notifications', icon: Bell, hidden: true },
+    { path: 'help', label: 'Help & guide', icon: Settings, hidden: true },
     { path: 'settings', label: 'Profile & Settings', icon: Settings, hidden: true },
   ],
   police: [
@@ -52,8 +55,9 @@ export const portals = {
     { path: 'cases', label: 'Assigned Cases', short: 'Cases', icon: Briefcase, group: 'Work', mobile: true },
     { path: 'statements', label: 'Witness Statements', short: 'Statements', icon: ClipboardList, group: 'Work', mobile: true },
     { path: 'reports', label: 'Investigation Reports', short: 'Reports', icon: FileText, group: 'Work', mobile: true },
-    { path: 'clarifications', label: 'Clarification Requests', icon: MessageSquare, group: 'Court' },
+    { path: 'clarifications', label: 'Clarifications', icon: MessageSquare, group: 'Court' },
     { path: 'notifications', label: 'Notifications', icon: Bell, hidden: true },
+    { path: 'help', label: 'Help & guide', icon: Settings, hidden: true },
     { path: 'settings', label: 'Profile & Settings', icon: Settings, hidden: true },
   ],
   forensic: [
@@ -62,8 +66,9 @@ export const portals = {
     { path: 'custody', label: 'Evidence & Custody', short: 'Custody', icon: ArrowLeftRight, group: 'Work', mobile: true },
     { path: 'findings', label: 'Findings', icon: Microscope, group: 'Work' },
     { path: 'reports', label: 'Forensic Reports', short: 'Reports', icon: FileText, group: 'Work', mobile: true },
-    { path: 'clarifications', label: 'Clarification Requests', icon: MessageSquare, group: 'Court' },
+    { path: 'clarifications', label: 'Clarifications', icon: MessageSquare, group: 'Court' },
     { path: 'notifications', label: 'Notifications', icon: Bell, hidden: true },
+    { path: 'help', label: 'Help & guide', icon: Settings, hidden: true },
     { path: 'settings', label: 'Profile & Settings', icon: Settings, hidden: true },
   ],
   admin: [
@@ -80,6 +85,7 @@ export const portals = {
     { path: 'audit', label: 'Audit Logs', icon: ScrollText, group: 'Monitoring' },
     { path: 'analytics', label: 'Reports & Analytics', icon: BarChart3, group: 'Monitoring' },
     { path: 'notifications', label: 'Notifications', icon: Bell, hidden: true },
+    { path: 'help', label: 'Help & guide', icon: Settings, hidden: true },
     { path: 'settings', label: 'System Settings', icon: Settings, hidden: true },
   ],
 }

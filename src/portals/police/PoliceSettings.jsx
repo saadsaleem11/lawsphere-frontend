@@ -151,23 +151,6 @@ export default function PoliceSettings() {
         </ul>
       </Section>
 
-      <Section title="Language" hint="Applies to the whole portal.">
-        <div role="group" aria-label="Language" className="flex gap-2">
-          {[['en', 'English'], ['ur', '\u0627\u0631\u062F\u0648']].map(([k, name]) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={lang === k}
-              onClick={() => setLang(k)}
-              className={`min-h-[44px] rounded-lg border px-5 text-sm ${
-                lang === k ? 'border-[#0B2239] bg-[#0B2239] font-semibold text-white' : 'border-slate-300 bg-white text-slate-700'
-              }`}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      </Section>
 
       <form onSubmit={changePassword} noValidate>
         <Section title="Change password" hint="At least 8 characters.">
@@ -188,12 +171,6 @@ export default function PoliceSettings() {
         </Section>
       </form>
 
-      <button
-        onClick={() => { logout(); navigate('/login') }}
-        className="flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800"
-      >
-        <LogOut size={16} /> Sign out
-      </button>
     </div>
   )
 }

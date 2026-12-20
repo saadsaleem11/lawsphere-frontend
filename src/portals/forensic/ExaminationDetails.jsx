@@ -36,8 +36,9 @@ export default function ExaminationDetails() {
 
       <Card title="Request">
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          <div><dt className="text-slate-500">Requested by</dt><dd>{r.requestedBy.name} ({r.requestedBy.role === 'judge' ? 'Court' : 'Police'})</dd></div>
           <div><dt className="text-slate-500">Authority / reference</dt><dd>{r.authority}</dd></div>
+          <div><dt className="text-slate-500">Came from</dt><dd>{r.source === 'police' ? `Police referral by ${r.requestedBy.name}` : r.requestedBy.role === 'judge' ? 'Court order' : `Court-approved, asked by ${r.requestedBy.name}`}</dd></div>
+          {r.reason && <div className="sm:col-span-2"><dt className="text-slate-500">What to find out</dt><dd>{r.reason}</dd></div>}
           <div><dt className="text-slate-500">Date</dt><dd>{fmt(r.date)}</dd></div>
           <div><dt className="text-slate-500">Due</dt><dd>{fmtDate(r.due)}</dd></div>
           <div><dt className="text-slate-500">FIR</dt><dd>{ref(c, 'FIR')}</dd></div>

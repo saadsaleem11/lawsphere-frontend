@@ -23,6 +23,7 @@ export default function AssignedRequests() {
                 <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
                   <div><dt className="text-slate-500">Requested by</dt><dd>{r.requestedBy.name}</dd></div>
                   <div><dt className="text-slate-500">Authority</dt><dd>{r.authority}</dd></div>
+                  <div><dt className="text-slate-500">Came from</dt><dd>{r.source === 'police' ? `Police referral by ${r.requestedBy.name}` : r.requestedBy.role === 'judge' ? 'Court order' : `Court-approved, asked by ${r.requestedBy.name}`}</dd></div>
                   <div><dt className="text-slate-500">Date · due</dt><dd>{fmtDate(r.date)} · {fmtDate(r.due)}</dd></div>
                 </dl>
               </Link>

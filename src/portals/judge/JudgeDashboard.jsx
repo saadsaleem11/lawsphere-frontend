@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Briefcase, CalendarDays, Gavel, HelpCircle, ChevronRight, CheckCircle2 } from 'lucide-react'
+import { Briefcase, CalendarDays, Gavel, HelpCircle, ChevronRight, CheckCircle2, FlaskConical } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useCaseFile } from '../../context/CaseFileContext'
 import { daysUntil } from '../../utils/dates'
@@ -14,7 +14,11 @@ export default function JudgeDashboard() {
   const week = active.filter((c) => c.nextHearing && daysUntil(c.nextHearing) >= 0 && daysUntil(c.nextHearing) <= 7)
   const pendingReview = cf.submissions.filter((s) => cases.some((c) => c.id === s.caseId) && ['Submitted', 'Resubmitted'].includes(s.status))
 
+  const referrals = cf.requests.filter((r) => r.source === 'police' && cases.some((c) => c.id === r.caseId) && daysUntil(r.date.slice(0, 10)) >= -7)
+
   const todo = [
+    ...cf.asksAwaitingJudge().map((a) => ({ icon: FlaskConical, title: `Forensic request to approve: ${cf.caseById(a.caseId)?.title}`, sub: `${a.exam} · asked by ${a.from.name}`, to: `/judge/assigned/${a.caseId}` })),
+    ...referrals.map((r) => ({ icon: FlaskConical, title: `Forensic referral notice: ${cf.caseById(r.caseId)?.title}`, sub: `Police sent ${r.evidence.map((e) => e.code).join(', ')} for ${r.exam.toLowerCase()}`, to: `/judge/assigned/${r.caseId}` })),
     ...cases.filter((c) => c.stage === 'Registered' && !c.nextHearing).map((c) => ({ icon: CalendarDays, title: `Fix the first hearing: ${c.title}`, sub: 'Newly allocated to you', to: `/judge/assigned/${c.id}` })),
     ...week.map((c) => ({ icon: CalendarDays, title: `${daysUntil(c.nextHearing) === 0 ? 'Today' : daysUntil(c.nextHearing) === 1 ? 'Tomorrow' : `In ${daysUntil(c.nextHearing)} days`}: ${c.title}`, sub: c.court, to: `/judge/assigned/${c.id}` })),
     ...pendingReview.map((s) => ({ icon: HelpCircle, title: `New ${s.kind.toLowerCase()} to review`, sub: `${s.title} · ${cf.caseById(s.caseId)?.title}`, to: `/judge/assigned/${s.caseId}` })),
@@ -30,7 +34,7 @@ export default function JudgeDashboard() {
   return (
     <div>
       <section className="mb-5 rounded-2xl bg-[#13203A] p-5 text-[#F5EFE3] md:p-6">
-        <h1 className="font-serif text-2xl text-[#F5EFE3]">Welcome, {user.name}</h1>
+        <h1 className="font-serif text-2xl text-[#F5EFE3]">{new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 17 ? 'Good afternoon' : 'Good evening'}, {user.name}</h1>
         <p className="mt-1 text-sm text-[#B8C2D3]">{today.length ? `${today.length} hearing${today.length > 1 ? 's' : ''} on today’s cause list.` : 'No hearings listed for today.'}</p>
       </section>
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
