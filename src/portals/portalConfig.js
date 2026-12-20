@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Sparkles, Briefcase, Users, Library, CalendarDays, MessageSquare, FileText,
   Bell, Settings, FolderOpen, Inbox, Search, Gavel, ScrollText, History as HistoryIcon,
   ClipboardList, Microscope, ArrowLeftRight, BadgeCheck, KeyRound, Cpu, BarChart3, Megaphone, FileCheck,
-  Bookmark, FileUp,
+  Bookmark,
 } from 'lucide-react'
 
 // Each page appears in exactly one place.
@@ -20,8 +20,6 @@ export const portals = {
     { path: 'research', label: 'AI Legal Research', short: 'Research', icon: Sparkles, group: 'Research', mobile: true },
     { path: 'library', label: 'Case Law Library', icon: Library, group: 'Research' },
     { path: 'saved', label: 'Saved Judgments', icon: Bookmark, group: 'Research' },
-    { path: 'upload', label: 'Research Uploads', icon: FileUp, group: 'Research' },
-    { path: 'reports', label: 'Reports', icon: FileText, group: 'Research' },
     { path: 'notifications', label: 'Notifications', icon: Bell, hidden: true },
     { path: 'help', label: 'Help & guide', icon: Settings, hidden: true },
     { path: 'settings', label: 'Profile & Settings', icon: Settings, hidden: true },
@@ -44,8 +42,6 @@ export const portals = {
     { path: 'orders', label: 'Orders & Judgments', short: 'Orders', icon: Gavel, group: 'Court', mobile: true },
     { path: 'case-documents', label: 'Case Documents', icon: FolderOpen, group: 'Court' },
     { path: 'history', label: 'Case History', icon: HistoryIcon, group: 'Court' },
-    { path: 'legal-research', label: 'Legal Research', icon: Search, group: 'Research' },
-    { path: 'ai-assistant', label: 'AI Research Assistant', icon: Sparkles, group: 'Research' },
     { path: 'notifications', label: 'Notifications', icon: Bell, hidden: true },
     { path: 'help', label: 'Help & guide', icon: Settings, hidden: true },
     { path: 'settings', label: 'Profile & Settings', icon: Settings, hidden: true },

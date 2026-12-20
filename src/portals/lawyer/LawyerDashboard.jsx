@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Briefcase, CalendarDays, Inbox, FilePen, Upload, Send, Hourglass, ChevronRight, CheckCircle2 } from 'lucide-react'
+import { Briefcase, CalendarDays, Inbox, FilePen, Upload, Send, Hourglass, ChevronRight, CheckCircle2, Gavel, ScrollText, FlaskConical, ClipboardList } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useCaseFile } from '../../context/CaseFileContext'
 import { useHire } from '../../context/HireContext'
@@ -28,6 +28,13 @@ export default function LawyerDashboard() {
     if (c.stage === 'Draft' && c.docs.length === 0) todo.push({ icon: Upload, title: `Upload documents for ${c.title}`, sub: 'No documents yet', to: `/lawyer/cases/${c.id}?tab=documents`, act: 'Upload' })
     else if (c.stage === 'Draft') todo.push({ icon: Send, title: `Ready to submit: ${c.title}`, sub: `${c.docs.length} document${c.docs.length > 1 ? 's' : ''} attached`, to: `/lawyer/cases/${c.id}`, act: 'Review' })
     if (c.stage === 'Submitted') todo.push({ icon: Hourglass, title: `Waiting for the court registry: ${c.title}`, sub: 'The admin is checking it', to: `/lawyer/cases/${c.id}?tab=timeline`, act: 'View' })
+    if (c.client?.email && (!c.vakalat || c.vakalat.status === 'Declined')) todo.push({ icon: ScrollText, title: `${c.vakalat ? 'Vakalatnama declined' : 'Send the vakalatnama'}: ${c.title}`, sub: c.client.name, to: `/lawyer/cases/${c.id}?tab=details`, act: 'Open' })
+    cf.applicationsFor(c.id).filter((a) => a.status !== 'Pending' && a.decidedAt && daysUntil(a.decidedAt.slice(0, 10)) >= -3).forEach((a) =>
+      todo.push({ icon: Gavel, title: `Application for ${a.kind.toLowerCase()} ${a.status === 'Allowed' ? 'allowed' : 'rejected'}: ${c.title}`, sub: a.note || a.id, to: `/lawyer/cases/${c.id}?tab=applications`, act: 'Read' }))
+    cf.asksFor(c.id).filter((a) => a.status === 'Changes asked' && a.from.email === user.email).forEach((a) =>
+      todo.push({ icon: FlaskConical, title: `The judge asks for changes: ${a.id}`, sub: a.note || c.title, to: `/lawyer/cases/${c.id}?tab=forensic`, act: 'Fix' }))
+    const h = (c.hearingLog || [])[0]
+    if (h && daysUntil(h.at.slice(0, 10)) >= -3) todo.push({ icon: ClipboardList, title: `Hearing record added: ${c.title}`, sub: h.text, to: `/lawyer/cases/${c.id}?tab=hearings`, act: 'Read' })
     if (c.nextHearing && daysUntil(c.nextHearing) >= 0 && daysUntil(c.nextHearing) <= 3) {
       const d = daysUntil(c.nextHearing)
       todo.push({ icon: CalendarDays, title: `Hearing ${d === 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`}: ${c.title}`, sub: c.court, to: `/lawyer/cases/${c.id}?tab=hearings`, act: 'Open' })

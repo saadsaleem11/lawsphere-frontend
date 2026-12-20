@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import PasswordChange from '../../components/PasswordChange'
 import { useLang } from '../../context/LanguageContext'
 
 const KEY = 'ls_client_profile'
@@ -74,6 +75,7 @@ export default function ClientSettings() {
       </form>
 
 
+      <PasswordChange />
     </div>
   )
 }

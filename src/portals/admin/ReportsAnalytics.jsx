@@ -1,8 +1,6 @@
 import { Download } from 'lucide-react'
 import { useAdminData, ROLES } from '../../context/AdminDataContext'
-import { usePoliceData } from '../../context/PoliceDataContext'
-import { useForensicData } from '../../context/ForensicDataContext'
-import { useJudgeData } from '../../context/JudgeDataContext'
+import { useCaseFile } from '../../context/CaseFileContext'
 import { allUsers } from '../../data/accounts'
 import { todayStr } from '../../utils/dates'
 
@@ -51,19 +49,23 @@ function Section({ title, hint, children }) {
 
 export default function ReportsAnalytics() {
   const { verifications, dataset, audit } = useAdminData()
-  const police = usePoliceData()
-  const lab = useForensicData()
-  const court = useJudgeData()
+  const cf = useCaseFile()
   const users = allUsers()
 
   // Live figures from the other portals' data in this browser.
+  // Counted from the shared case file, so every action in any portal shows up here.
+  const inCourt = cf.cases.filter((c) => ['Registered', 'Hearing'].includes(c.stage))
   const work = [
-    { label: 'FIRs registered', value: police.firs.length },
-    { label: 'Open investigations', value: police.investigations.filter((i) => i.status !== 'Completed').length },
-    { label: 'Forensic requests', value: lab.cases.length },
-    { label: 'Forensic reports released', value: lab.cases.filter((c) => c.stage === 'Released').length },
-    { label: 'Cases in court', value: court.cases.length },
-    { label: 'Orders and judgments', value: court.orders.length },
+    { label: 'Cases waiting in the filing queue', value: cf.cases.filter((c) => c.stage === 'Submitted').length },
+    { label: 'Cases in court', value: inCourt.length },
+    { label: 'Cases decided', value: cf.cases.filter((c) => ['Judgment', 'Closed'].includes(c.stage)).length },
+    { label: 'FIRs linked to cases', value: cf.cases.reduce((n, c) => n + c.links.filter((l) => l.kind === 'FIR').length, 0) },
+    { label: 'Orders and judgments', value: cf.cases.reduce((n, c) => n + (c.orders || []).length, 0) },
+    { label: 'Hearings recorded', value: cf.cases.reduce((n, c) => n + (c.hearingLog || []).length, 0) },
+    { label: 'Applications waiting for a judge', value: (cf.applications || []).filter((a) => a.status === 'Pending').length },
+    { label: 'Court-ordered police investigations open', value: (cf.investigations || []).filter((x) => x.status !== 'Completed').length },
+    { label: 'Forensic examinations open', value: cf.requests.filter((r) => r.status !== 'Completed').length },
+    { label: 'Forensic reports submitted', value: cf.submissions.filter((x) => x.source === 'forensic' && x.status !== 'Draft').length },
   ]
 
   const byRole = ROLES.map((r) => ({ role: r, n: users.filter((u) => u.role === r).length }))
@@ -116,7 +118,7 @@ export default function ReportsAnalytics() {
         </button>
       </div>
 
-      <Section title="Case work across the portals" hint="Live figures from the demo data in this browser.">
+      <Section title="Case work across the portals" hint="Live figures from the shared case file in this browser.">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {work.map((w) => (
             <div key={w.label} className="rounded-lg bg-slate-50 p-3">

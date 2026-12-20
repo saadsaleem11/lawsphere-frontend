@@ -21,6 +21,14 @@ const tone = {
   Open: 'bg-amber-50 text-amber-800',
   Answered: 'bg-emerald-50 text-emerald-800',
   'Awaiting police': 'bg-amber-50 text-amber-800',
+  Ordered: 'bg-amber-50 text-amber-800',
+  'More asked': 'bg-amber-50 text-amber-800',
+  Pending: 'bg-amber-50 text-amber-800',
+  Allowed: 'bg-emerald-50 text-emerald-800',
+  Rejected: 'bg-red-50 text-red-700',
+  Sent: 'bg-amber-50 text-amber-800',
+  Confirmed: 'bg-emerald-50 text-emerald-800',
+  Declined: 'bg-red-50 text-red-700',
 }
 
 export function Badge({ status }) {

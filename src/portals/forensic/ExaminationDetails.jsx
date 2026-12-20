@@ -1,12 +1,15 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { useCaseFile, REQ_STATUSES } from '../../context/CaseFileContext'
 import { Badge, Card, Empty, fmt, fmtDate, input } from '../casefile/ui'
+import MoreTime from '../../components/MoreTime'
+import DocViewer from '../../components/DocViewer'
 
 export default function ExaminationDetails() {
   const { id } = useParams()
-  const { myRequests, caseById, ref, setRequestStatus, subsFor, logView } = useCaseFile()
+  const { myRequests, caseById, ref, setRequestStatus, subsFor, logView, sentToLab, latest } = useCaseFile()
+  const [viewing, setViewing] = useState(null)
   const r = myRequests().find((x) => x.id === id)
   const c = r && caseById(r.caseId)
 
@@ -40,7 +43,7 @@ export default function ExaminationDetails() {
           <div><dt className="text-slate-500">Came from</dt><dd>{r.source === 'police' ? `Police referral by ${r.requestedBy.name}` : r.requestedBy.role === 'judge' ? 'Court order' : `Court-approved, asked by ${r.requestedBy.name}`}</dd></div>
           {r.reason && <div className="sm:col-span-2"><dt className="text-slate-500">What to find out</dt><dd>{r.reason}</dd></div>}
           <div><dt className="text-slate-500">Date</dt><dd>{fmt(r.date)}</dd></div>
-          <div><dt className="text-slate-500">Due</dt><dd>{fmtDate(r.due)}</dd></div>
+          <div><dt className="text-slate-500">Due</dt><dd>{fmtDate(r.due)}{!['Report submitted', 'Completed'].includes(r.status) && <MoreTime kind="forensic" target={r} caseId={r.caseId} />}</dd></div>
           <div><dt className="text-slate-500">FIR</dt><dd>{ref(c, 'FIR')}</dd></div>
           <div><dt className="text-slate-500">Court case</dt><dd>{ref(c, 'Court')}</dd></div>
         </dl>
@@ -65,12 +68,28 @@ export default function ExaminationDetails() {
         </ul>
       </Card>
 
+      {sentToLab(r.id).length > 0 && (
+        <Card title="Sent to you by the police">
+          <ul className="divide-y divide-slate-100">
+            {sentToLab(r.id).map((x) => {
+              const v = latest(x)
+              return (
+                <li key={x.id} className="flex items-center gap-3 py-2.5 text-sm">
+                  <button onClick={() => setViewing({ name: x.title, kind: x.kind, by: x.by.name, at: x.updatedAt, v: x.versions.length, body: v.body, attachment: v.fileName })} className="min-w-0 flex-1 break-all text-start font-medium underline-offset-2 hover:underline">{x.title}</button>
+                  <span className="text-xs text-slate-500">{x.kind} · {x.by.name}</span>
+                </li>
+              )
+            })}
+          </ul>
+        </Card>
+      )}
+
       {(c?.docs || []).some((d) => d.forensic) && (
         <Card title="Documents shared with you by counsel">
           <ul className="divide-y divide-slate-100">
             {c.docs.filter((d) => d.forensic).map((d) => (
               <li key={d.id} className="flex items-center gap-3 py-2.5 text-sm">
-                <span className="min-w-0 flex-1 break-all font-medium">{d.name} <span className="font-normal text-slate-500">v{d.v}</span></span>
+                <button onClick={() => setViewing({ ...d, caseId: c.id, docId: d.id, kind: 'Shared by counsel' })} className="min-w-0 flex-1 break-all text-start font-medium underline-offset-2 hover:underline">{d.name} <span className="font-normal text-slate-500">v{d.v}</span></button>
                 <span className="text-xs text-slate-500">{d.by} · {fmtDate(d.at)}</span>
               </li>
             ))}
@@ -89,6 +108,7 @@ export default function ExaminationDetails() {
           <ul className="divide-y divide-slate-100">{reports.map((s) => <li key={s.id} className="flex justify-between gap-3 py-2 text-sm"><span>{s.title} · v{s.versions.length}</span><Badge status={s.status} /></li>)}</ul>
         )}
       </Card>
+      {viewing && <DocViewer doc={viewing} onClose={() => setViewing(null)} />}
     </div>
   )
 }

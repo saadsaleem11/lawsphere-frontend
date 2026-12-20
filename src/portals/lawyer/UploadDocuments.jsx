@@ -28,7 +28,7 @@ function save(list) {
 const field = 'h-10 max-w-full rounded-md border border-slate-300 bg-white px-3 text-sm'
 const btn = 'inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-md border border-teal-800 px-4 py-2 text-center text-sm font-semibold text-teal-800 hover:bg-teal-50 sm:w-auto'
 
-export default function UploadDocuments() {
+export default function UploadDocuments({ embedded = false }) {
   const { lawyerCases } = useCaseFile()
   const cases = lawyerCases()
   const [docs, setDocs] = useState(load)
@@ -100,7 +100,7 @@ export default function UploadDocuments() {
 
   return (
     <div className="max-w-5xl">
-      <h1 className="text-2xl font-bold">Research Uploads</h1>
+      {!embedded && <h1 className="text-2xl font-bold">Research Uploads</h1>}
       <p className="mb-5 text-slate-600">Upload English and Urdu legal files for AI research: PDF, Word (DOCX), or scanned images (JPG, PNG). Files for the court go in the Documents tab of each case.</p>
 
       <div

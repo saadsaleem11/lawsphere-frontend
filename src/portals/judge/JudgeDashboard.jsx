@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Briefcase, CalendarDays, Gavel, HelpCircle, ChevronRight, CheckCircle2, FlaskConical } from 'lucide-react'
+import { Briefcase, CalendarDays, Gavel, HelpCircle, ChevronRight, CheckCircle2, FlaskConical, Inbox, Clock, ShieldAlert } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useCaseFile } from '../../context/CaseFileContext'
 import { daysUntil } from '../../utils/dates'
@@ -16,7 +16,14 @@ export default function JudgeDashboard() {
 
   const referrals = cf.requests.filter((r) => r.source === 'police' && cases.some((c) => c.id === r.caseId) && daysUntil(r.date.slice(0, 10)) >= -7)
 
+  const mineCase = (x) => cases.some((c) => c.id === x.caseId)
+  const apps = (cf.applications || []).filter((a) => a.status === 'Pending' && mineCase(a))
+  const exts = (cf.extensions || []).filter((x) => x.status === 'Pending' && mineCase(x))
+  const invReports = (cf.investigations || []).filter((x) => x.status === 'Report submitted' && mineCase(x))
   const todo = [
+    ...apps.map((a) => ({ icon: Inbox, title: `Application for ${a.kind.toLowerCase()}: ${cf.caseById(a.caseId)?.title}`, sub: `${a.from.name} (counsel)`, to: `/judge/assigned/${a.caseId}` })),
+    ...exts.map((x) => ({ icon: Clock, title: `More time asked for ${x.targetId}: ${cf.caseById(x.caseId)?.title}`, sub: `${x.from.name} · ${x.reason}`, to: `/judge/assigned/${x.caseId}` })),
+    ...invReports.map((x) => ({ icon: ShieldAlert, title: `Investigation report to review: ${cf.caseById(x.caseId)?.title}`, sub: x.instruction, to: `/judge/assigned/${x.caseId}` })),
     ...cf.asksAwaitingJudge().map((a) => ({ icon: FlaskConical, title: `Forensic request to approve: ${cf.caseById(a.caseId)?.title}`, sub: `${a.exam} · asked by ${a.from.name}`, to: `/judge/assigned/${a.caseId}` })),
     ...referrals.map((r) => ({ icon: FlaskConical, title: `Forensic referral notice: ${cf.caseById(r.caseId)?.title}`, sub: `Police sent ${r.evidence.map((e) => e.code).join(', ')} for ${r.exam.toLowerCase()}`, to: `/judge/assigned/${r.caseId}` })),
     ...cases.filter((c) => c.stage === 'Registered' && !c.nextHearing).map((c) => ({ icon: CalendarDays, title: `Fix the first hearing: ${c.title}`, sub: 'Newly allocated to you', to: `/judge/assigned/${c.id}` })),

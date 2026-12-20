@@ -23,19 +23,15 @@ import Clarifications from './portals/casefile/Clarifications'
 import CaseLinking from './portals/admin/CaseLinking'
 import MyCases from './portals/lawyer/MyCases'
 import LawyerCaseFile from './portals/lawyer/LawyerCaseFile'
-import Research from './portals/shared/Research'
 import CaseLawLibrary from './portals/lawyer/CaseLawLibrary'
 import SavedJudgments from './portals/lawyer/SavedJudgments'
-import UploadDocuments from './portals/lawyer/UploadDocuments'
-import Reports from './portals/lawyer/Reports'
+import ResearchWorkspace from './portals/lawyer/ResearchWorkspace'
 import Messages from './portals/lawyer/Messages'
 import ClientMessages from './portals/client/ClientMessages'
 import ClientHearings from './portals/client/ClientHearings'
 import ClientDocuments from './portals/client/ClientDocuments'
 import CaseDocuments from './portals/judge/CaseDocuments'
 import CaseHistory from './portals/judge/CaseHistory'
-import LegalResearch from './portals/judge/LegalResearch'
-import AIAssistant from './portals/judge/AIAssistant'
 import Notifications from './portals/shared/Notifications'
 import FilingQueue from './portals/admin/FilingQueue'
 import Clients from './portals/lawyer/Clients'
@@ -110,11 +106,9 @@ const realPages = {
   'police/help': Help,
   'forensic/help': Help,
   'admin/help': Help,
-  'lawyer/research': Research,
+  'lawyer/research': ResearchWorkspace,
   'lawyer/library': CaseLawLibrary,
   'lawyer/saved': SavedJudgments,
-  'lawyer/upload': UploadDocuments,
-  'lawyer/reports': Reports,
   'lawyer/messages': Messages,
   'lawyer/cases': MyCases,
   'lawyer/clients': Clients,
@@ -136,8 +130,6 @@ const realPages = {
   'judge/orders': JudgmentsOrders,
   'judge/case-documents': CaseDocuments,
   'judge/history': CaseHistory,
-  'judge/legal-research': LegalResearch,
-  'judge/ai-assistant': AIAssistant,
   'judge/notifications': Notifications,
   'judge/settings': JudgeSettings,
   'admin/dashboard': AdminDashboard,
@@ -182,7 +174,7 @@ export default function App() {
               />
             )
           })}
-          {(role === 'lawyer' || role === 'judge') && <Route path="research/:id" element={<CaseDetail />} />}
+          {role === 'lawyer' && <Route path="research/:id" element={<CaseDetail />} />}
           {role === 'lawyer' && <Route path="cases/:id" element={<LawyerCaseFile />} />}
           {role === 'judge' && <Route path="assigned/:id" element={<JudgeCaseDetail />} />}
           {role === 'police' && <Route path="cases/:id" element={<PoliceCaseDetails />} />}

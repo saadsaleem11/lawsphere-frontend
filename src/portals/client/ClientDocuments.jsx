@@ -35,7 +35,7 @@ export default function ClientDocuments() {
     if (!file) return setError('Choose a file.')
     if (!OK.test(file.name)) return setError('Only PDF, Word, JPG or PNG files.')
     if (file.size > MAX_MB * 1048576) return setError(`The file is larger than ${MAX_MB} MB.`)
-    uploadDoc(caseId, { name: file.name, size: sizeLabel(file.size) })
+    uploadDoc(caseId, { name: file.name, size: sizeLabel(file.size), file })
     setOpen(false)
     setDone(`${file.name} was sent to your lawyer.`)
   }

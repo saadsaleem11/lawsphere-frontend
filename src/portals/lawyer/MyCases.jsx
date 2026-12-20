@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Plus, Briefcase, Search, FileText } from 'lucide-react'
-import { useCaseFile } from '../../context/CaseFileContext'
+import { useCaseFile, CASE_TYPES, COURT_FOR_TYPE } from '../../context/CaseFileContext'
+import CourtSelect from '../../components/CourtSelect'
 import { useLawyerData } from '../../context/LawyerDataContext'
 import CaseTracker, { StageBadge } from '../../components/CaseTracker'
 import Modal from '../../components/Modal'
@@ -17,19 +18,21 @@ export default function MyCases() {
   const [filter, setFilter] = useState('All')
   const [q, setQ] = useState('')
   const [adding, setAdding] = useState(false)
-  const [f, setF] = useState({ title: '', client: '', type: 'Civil', court: '' })
+  const [f, setF] = useState({ title: '', client: '', type: 'Civil', court: COURT_FOR_TYPE.Civil })
+  const [type, setType] = useState('')
   const [err, setErr] = useState('')
 
   const cases = cf.lawyerCases()
-  const shown = cases.filter(FILTERS[filter]).filter((c) => `${c.title} ${c.client?.name || ''} ${c.id}`.toLowerCase().includes(q.toLowerCase()))
+  const shown = cases.filter(FILTERS[filter]).filter((c) => !type || c.type === type).filter((c) => `${c.title} ${c.client?.name || ''} ${c.id}`.toLowerCase().includes(q.toLowerCase()))
   const names = [...new Set([...cases.map((c) => c.client?.name).filter(Boolean), ...clients.filter((c) => c.manual).map((c) => c.name)])]
 
   function save(e) {
     e.preventDefault()
     if (f.title.trim().length < 3) return setErr('Give the case a title, e.g. Ahmed v. Rashid.')
     if (f.client.trim().length < 3) return setErr('Enter the client’s name.')
+    if (!f.court) return setErr('Choose the court.')
     const known = clients.find((c) => c.name.toLowerCase() === f.client.trim().toLowerCase())
-    const id = cf.openCase({ title: f.title.trim(), type: f.type, court: f.court.trim(), client: { name: f.client.trim(), email: known?.email || '' }, from: 'Added by lawyer' })
+    const id = cf.openCase({ title: f.title.trim(), type: f.type, court: f.court, client: { name: f.client.trim(), email: known?.email || '' }, from: 'Added by lawyer' })
     setAdding(false)
     navigate(`/lawyer/cases/${id}?tab=documents`)
   }
@@ -50,7 +53,11 @@ export default function MyCases() {
             {k} ({cases.filter(FILTERS[k]).length})
           </button>
         ))}
-        <div className="relative ms-auto w-full sm:w-64">
+        <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Case type" className="ms-auto h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm">
+          <option value="">All case types</option>
+          {[...new Set(cases.map((c) => c.type))].sort().map((t) => <option key={t}>{t}</option>)}
+        </select>
+        <div className="relative w-full sm:w-64">
           <Search size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by title, client or ID" aria-label="Filter cases" className="h-10 w-full rounded-lg border border-slate-300 bg-white ps-9 pe-3 text-sm" />
         </div>
@@ -93,11 +100,11 @@ export default function MyCases() {
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm">Case type
-                <select className={`${field} mt-1`} value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}>
-                  {['Civil', 'Criminal', 'Family', 'Tax'].map((x) => <option key={x}>{x}</option>)}
+                <select className={`${field} mt-1`} value={f.type} onChange={(e) => setF({ ...f, type: e.target.value, court: COURT_FOR_TYPE[e.target.value] || f.court })}>
+                  {CASE_TYPES.map((x) => <option key={x}>{x}</option>)}
                 </select>
               </label>
-              <label className="block text-sm">Court<input className={`${field} mt-1`} value={f.court} onChange={(e) => setF({ ...f, court: e.target.value })} placeholder="e.g. Civil Court, Islamabad" /></label>
+              <label className="block text-sm">Court<CourtSelect className={`${field} mt-1`} value={f.court} onChange={(v) => { setF({ ...f, court: v }); setErr('') }} /></label>
             </div>
             {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
             <div className="flex justify-end gap-2 pt-1">

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CalendarDays, Gavel, Hourglass, Briefcase, MessageSquare, ChevronRight, CheckCircle2 } from 'lucide-react'
+import { CalendarDays, Gavel, Hourglass, Briefcase, MessageSquare, ChevronRight, CheckCircle2, ScrollText, ClipboardList } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useCaseFile, STAGE_HINT } from '../../context/CaseFileContext'
 import { useHire } from '../../context/HireContext'
@@ -20,6 +20,9 @@ export default function ClientDashboard() {
 
   const todo = []
   cases.forEach((c) => {
+    if (c.vakalat?.status === 'Sent') todo.push({ key: `v-${c.id}`, icon: ScrollText, title: `Confirm your lawyer: ${c.lawyer?.name}`, sub: c.title, to: '/client/cases', act: 'Confirm' })
+    const h = (c.hearingLog || [])[0]
+    if (h && recent(h.at, 7)) todo.push({ key: h.id, icon: ClipboardList, title: `What happened at the hearing on ${niceDate(h.date)}`, sub: h.text, to: '/client/cases', act: 'Read' })
     if (c.nextHearing && daysUntil(c.nextHearing) >= 0 && daysUntil(c.nextHearing) <= 7) {
       const d = daysUntil(c.nextHearing)
       todo.push({ key: `h-${c.id}`, icon: CalendarDays, title: `Hearing ${d === 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`}: ${c.title}`, sub: c.court, to: '/client/hearings', act: 'See' })

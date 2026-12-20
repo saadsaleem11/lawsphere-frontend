@@ -1,14 +1,17 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, FileText } from 'lucide-react'
 import { useCaseFile } from '../../context/CaseFileContext'
 import { Badge, Card, Empty, fmt, fmtDate } from '../casefile/ui'
 import ForensicPanel from '../../components/ForensicPanel'
+import InvestigationPanel from '../../components/InvestigationPanel'
+import DocViewer from '../../components/DocViewer'
 
 export default function PoliceCaseDetails() {
   const { id } = useParams()
   const { myCases, subsFor, clarifications, user, logView } = useCaseFile()
   const c = myCases().find((x) => x.id === decodeURIComponent(id))
+  const [viewing, setViewing] = useState(null)
 
   useEffect(() => {
     if (c) logView(c.id)
@@ -39,6 +42,8 @@ export default function PoliceCaseDetails() {
         <p className="mt-2 text-xs text-slate-600">Write statements and reports for this case from Witness Statements and Investigation Reports in the menu.</p>
       </Card>
 
+      <InvestigationPanel caseId={c.id} />
+
       <Card title="Case references">
         <p className="mb-2 text-sm text-slate-700">{c.summary}</p>
         <ul className="divide-y divide-slate-100 text-sm">
@@ -57,7 +62,7 @@ export default function PoliceCaseDetails() {
             {c.docs.filter((d) => d.police).map((d) => (
               <li key={d.id} className="flex items-center gap-3 py-2.5 text-sm">
                 <FileText size={16} className="shrink-0 text-[#B8913F]" />
-                <span className="min-w-0 flex-1 break-all">{d.name} <span className="text-slate-500">v{d.v}</span></span>
+                <button onClick={() => setViewing({ ...d, caseId: c.id, docId: d.id, kind: 'Shared by counsel' })} className="min-w-0 flex-1 break-all text-start underline-offset-2 hover:underline">{d.name} <span className="text-slate-500">v{d.v}</span></button>
                 <span className="text-xs text-slate-500">{d.by} · {fmtDate(d.at)}</span>
               </li>
             ))}
@@ -90,6 +95,7 @@ export default function PoliceCaseDetails() {
           </ul>
         </Card>
       )}
+      {viewing && <DocViewer doc={viewing} onClose={() => setViewing(null)} />}
     </div>
   )
 }

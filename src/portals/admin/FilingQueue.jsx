@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { FileCheck, CornerUpLeft, CheckCircle2, FileText } from 'lucide-react'
 import { useCaseFile, JUDGES } from '../../context/CaseFileContext'
+import CourtSelect from '../../components/CourtSelect'
 import CaseTracker, { StageBadge } from '../../components/CaseTracker'
 import Modal from '../../components/Modal'
 import { fmt, fmtDate } from '../casefile/ui'
 import { addDays } from '../../utils/dates'
 
 const field = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm'
-const prefix = { Criminal: 'CR', Civil: 'CV', Family: 'FM', Tax: 'TX' }
+const prefix = { Criminal: 'CR', Civil: 'CV', Family: 'FM', Tax: 'TX', Property: 'CV', Rent: 'RT', Banking: 'BK', Labour: 'LB', Corporate: 'CO', 'Constitutional (writ)': 'WP' }
 
 // Court registry: cases submitted by lawyers (or police challans) wait here.
 // Registering gives the court number, allocates the judge and may fix the first hearing.
@@ -31,7 +32,7 @@ export default function FilingQueue() {
     e.preventDefault()
     if (!/^[A-Z]{2,4}-\d{4}-\d{2,4}$/.test(f.courtNo.trim())) return setErr('Use a court number like CV-2026-031.')
     if (cf.cases.some((k) => k.links.some((l) => l.number === f.courtNo.trim()))) return setErr('This court number is already used.')
-    if (f.court.trim().length < 4) return setErr('Enter the court.')
+    if (f.court.trim().length < 4) return setErr('Choose the court.')
     cf.registerCase(reg.id, { courtNo: f.courtNo.trim(), court: f.court.trim(), judgeEmail: f.judgeEmail, hearing: f.hearing })
     setDone(`${reg.title} registered as ${f.courtNo.trim()}. The lawyer, client and judge have been told.`)
     setReg(null)
@@ -104,7 +105,7 @@ export default function FilingQueue() {
         <Modal title={`Register ${reg.title}`} onClose={() => setReg(null)}>
           <form onSubmit={register} className="space-y-3" noValidate>
             <label className="block text-sm">Court number<input className={`${field} mt-1`} value={f.courtNo} onChange={(e) => { setF({ ...f, courtNo: e.target.value.toUpperCase() }); setErr('') }} dir="ltr" /></label>
-            <label className="block text-sm">Court<input className={`${field} mt-1`} value={f.court} onChange={(e) => { setF({ ...f, court: e.target.value }); setErr('') }} placeholder="e.g. Civil Court, Islamabad" /></label>
+            <label className="block text-sm">Court<CourtSelect className={`${field} mt-1`} value={f.court} onChange={(v) => { setF({ ...f, court: v }); setErr('') }} /></label>
             <label className="block text-sm">Allocate to judge
               <select className={`${field} mt-1`} value={f.judgeEmail} onChange={(e) => setF({ ...f, judgeEmail: e.target.value })}>{JUDGES.map((j) => <option key={j.email} value={j.email}>{j.name}</option>)}</select>
             </label>

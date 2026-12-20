@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import PasswordChange from '../../components/PasswordChange'
 import { useLang } from '../../context/LanguageContext'
 
 const KEY = 'ls_profile'
@@ -39,11 +40,6 @@ export default function ProfileSettings() {
   const [pErr, setPErr] = useState('')
   const [pOk, setPOk] = useState(false)
 
-  const [cur, setCur] = useState('')
-  const [next, setNext] = useState('')
-  const [again, setAgain] = useState('')
-  const [wErr, setWErr] = useState('')
-  const [wMsg, setWMsg] = useState('')
 
   const initials = user.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
   const set = (k) => (e) => { setP({ ...p, [k]: e.target.value }); setPOk(false) }
@@ -69,17 +65,7 @@ export default function ProfileSettings() {
     setPOk(true)
   }
 
-  function changePassword(e) {
-    e.preventDefault()
-    setWMsg('')
-    if (!cur) return setWErr('Enter your current password.')
-    if (next.length < 8) return setWErr('The new password must be at least 8 characters.')
-    if (next === cur) return setWErr('The new password must be different from the current one.')
-    if (next !== again) return setWErr('The new passwords do not match.')
-    setWErr('')
-    setCur(''); setNext(''); setAgain('')
-    setWMsg('Demo only: your password was not changed. Password changes will work once the backend is connected.')
-  }
+
 
   return (
     <div className="max-w-3xl space-y-5">
@@ -129,26 +115,7 @@ export default function ProfileSettings() {
       </form>
 
 
-      <form onSubmit={changePassword}>
-        <Section title="Account security" hint="Choose a strong password you do not use elsewhere.">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <label className={label}>Current password
-              <input className={input} type="password" value={cur} onChange={(e) => setCur(e.target.value)} autoComplete="current-password" />
-            </label>
-            <label className={label}>New password
-              <input className={input} type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
-            </label>
-            <label className={label}>Confirm new password
-              <input className={input} type="password" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" />
-            </label>
-          </div>
-          {wErr && <div role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{wErr}</div>}
-          {wMsg && <div role="status" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{wMsg}</div>}
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button className="min-h-[44px] rounded-lg bg-teal-700 px-6 text-sm font-semibold text-white">Change password</button>
-          </div>
-        </Section>
-      </form>
+      <PasswordChange />
     </div>
   )
 }

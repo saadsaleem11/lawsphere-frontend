@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { FlaskConical, HelpCircle, CheckCircle2, Eye, Share2 } from 'lucide-react'
 import { useCaseFile } from '../../context/CaseFileContext'
 import ForensicApprovals from '../judge/ForensicApprovals'
+import InvestigationOrders from '../judge/InvestigationOrders'
 import { Badge, SourceTag, area, fmt, primary, secondary } from './ui'
 
 const GROUPS = [
@@ -102,6 +103,7 @@ export default function UnifiedCaseFile({ courtNo }) {
         )
       })}
 
+      <InvestigationOrders caseId={c.id} />
       <ForensicApprovals caseId={c.id} />
 
       <div className="mb-5">

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Gavel, FileText, Image as ImageIcon, Lock, CheckCircle2, FlaskConical } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Gavel, FileText, Image as ImageIcon, Lock, CheckCircle2, FlaskConical, ClipboardList } from 'lucide-react'
 import { useCaseFile, STAGE_HINT } from '../../context/CaseFileContext'
 import CaseTracker, { StageBadge } from '../../components/CaseTracker'
 import UnifiedCaseFile from '../casefile/UnifiedCaseFile'
+import CourtRequests from './CourtRequests'
+import DocViewer from '../../components/DocViewer'
 import Modal from '../../components/Modal'
 import { fmt, fmtDate } from '../casefile/ui'
 import { addDays } from '../../utils/dates'
@@ -17,7 +19,9 @@ export default function JudgeCaseDetail() {
   const cf = useCaseFile()
   const c = cf.caseById(id)
   const [date, setDate] = useState('')
-  const [dialog, setDialog] = useState(null) // 'Order' | 'Judgment' | 'close'
+  const [dialog, setDialog] = useState(null) // 'Order' | 'Judgment' | 'close' | 'hearing'
+  const [h, setH] = useState({ text: '', next: '' })
+  const [viewing, setViewing] = useState(null)
   const [o, setO] = useState({ title: '', text: '' })
   const [err, setErr] = useState('')
   const [notice, setNotice] = useState('')
@@ -52,6 +56,15 @@ export default function JudgeCaseDetail() {
     setDialog(null); setO({ title: '', text: '' }); setErr('')
   }
 
+  function saveHearing(e) {
+    e.preventDefault()
+    if (h.text.trim().length < 10) return setErr('Write what happened at the hearing.')
+    cf.recordHearing(c.id, { text: h.text, nextDate: h.next })
+    flash(`Hearing recorded${h.next ? ` and the next date fixed for ${fmtDate(h.next)}` : ''}. The lawyer and client can see it.`)
+    setDialog(null); setH({ text: '', next: '' }); setErr('')
+  }
+  const vak = c.vakalat?.status
+
   return (
     <div>
       <Link to="/judge/assigned" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#9C7A33] hover:underline"><ArrowLeft size={16} className="rtl:rotate-180" />My Cases</Link>
@@ -62,6 +75,7 @@ export default function JudgeCaseDetail() {
       </div>
 
       <section className="mb-4 rounded-xl border border-slate-200 bg-white px-3 py-4"><CaseTracker c={c} /></section>
+      <CourtRequests caseId={c.id} />
       {cf.asksFor(c.id).some((x) => x.status === 'Awaiting approval') && (
         <a href="#forensic-approvals" onClick={(e) => { e.preventDefault(); document.getElementById('forensic-approvals')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
           className="mb-4 flex min-h-[48px] items-center gap-3 rounded-xl border-2 border-[#C9A45C] bg-[#FBF6EA] px-4 py-3 text-sm font-semibold">
@@ -77,7 +91,7 @@ export default function JudgeCaseDetail() {
           <section className="rounded-xl border border-slate-200 bg-white p-5">
             <h2 className="mb-3 font-semibold">Parties and counsel</h2>
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
-              {[['Client / party', c.client?.name || '—'], ['Counsel', c.lawyer?.name || 'State (prosecution)'], ['Court number', courtNo || '—'], ['FIR', c.links.filter((l) => l.kind === 'FIR').map((l) => l.number).join(', ') || '—']].map(([k, v]) => (
+              {[['Client / party', c.client?.name || '—'], ['Counsel', c.lawyer?.name || 'State (prosecution)'], ['Court number', courtNo || '—'], ['FIR', c.links.filter((l) => l.kind === 'FIR').map((l) => l.number).join(', ') || '—'], ...(c.lawyer && c.client ? [['Vakalatnama', vak === 'Confirmed' ? 'Confirmed by the client' : vak === 'Sent' ? 'Sent, waiting for the client' : vak === 'Declined' ? 'Declined by the client' : 'Not filed']] : [])].map(([k, v]) => (
                 <div key={k}><dt className="text-slate-500">{k}</dt><dd className="font-medium">{v}</dd></div>
               ))}
             </dl>
@@ -91,12 +105,12 @@ export default function JudgeCaseDetail() {
                 {c.docs.map((d) => (
                   <li key={d.id} className="flex items-center gap-3 py-2.5">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F4E9CF] text-[#9C7A33]">{/\.(jpe?g|png)$/i.test(d.name) ? <ImageIcon size={16} /> : <FileText size={16} />}</span>
-                    <span className="min-w-0 flex-1"><span className="block break-all text-sm font-medium">{d.name} <span className="font-normal text-slate-500">v{d.v}</span></span><span className="block text-xs text-slate-500">{d.size} · {fmtDate(d.at)} · {d.by}</span></span>
+                    <span className="min-w-0 flex-1"><button onClick={() => setViewing({ ...d, caseId: c.id, docId: d.id, kind: d.fromClient ? 'From client' : 'Filed by counsel' })} className="block break-all text-start text-sm font-medium underline-offset-2 hover:underline">{d.name} <span className="font-normal text-slate-500">v{d.v}</span></button><span className="block text-xs text-slate-500">{d.size} · {fmtDate(d.at)} · {d.by}</span></span>
                   </li>
                 ))}
               </ul>
             )}
-            <p className="mt-2 text-xs text-slate-500">File previews need the backend.</p>
+            <p className="mt-2 text-xs text-slate-500">Tap a document to open it.</p>
           </section>
 
           {courtNo && <UnifiedCaseFile courtNo={courtNo} />}
@@ -125,6 +139,25 @@ export default function JudgeCaseDetail() {
                 <button className="min-h-[44px] w-full rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white">Save date</button>
               </form>
             )}
+          </section>
+
+          <section className="rounded-xl border border-slate-200 bg-white p-5">
+            <h2 className="mb-2 flex items-center gap-2 font-semibold"><ClipboardList size={18} className="text-[#B8913F]" />Hearing record</h2>
+            {(c.hearingLog || []).length === 0 ? <p className="text-sm text-slate-600">Nothing recorded yet.</p> : (
+              <ul className="mb-3 space-y-2">
+                {c.hearingLog.map((x) => (
+                  <li key={x.id} className="rounded-lg bg-slate-50 p-3 text-sm">
+                    <div className="font-semibold">{fmtDate(x.date)}</div>
+                    <p className="mt-1 text-slate-700">{x.text}</p>
+                    {x.nextDate && <div className="mt-1 text-xs text-slate-500">{`Next date: ${fmtDate(x.nextDate)}`}</div>}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!decided && cf.stageOf(c) >= 2 && (
+              <button onClick={() => { setDialog('hearing'); setErr(''); setH({ text: '', next: addDays(14) }) }} className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800">Record what happened at a hearing</button>
+            )}
+            <p className="mt-3 text-xs text-slate-500">The lawyer and the client can read this.</p>
           </section>
 
           <section className="rounded-xl border border-slate-200 bg-white p-5">
@@ -168,6 +201,21 @@ export default function JudgeCaseDetail() {
           </form>
         </Modal>
       )}
+      {dialog === 'hearing' && (
+        <Modal title="Record what happened at the hearing" onClose={() => setDialog(null)} wide>
+          <form onSubmit={saveHearing} className="space-y-3" noValidate>
+            <label className="block text-sm">What happened<textarea rows={4} className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm" value={h.text} onChange={(e) => { setH({ ...h, text: e.target.value }); setErr('') }} placeholder="e.g. Both sides were present. The complainant’s statement was recorded." /></label>
+            <label className="block text-sm">Next hearing date (leave empty if none)<input type="date" className={`${field} mt-1`} value={h.next} min={addDays(1)} onChange={(e) => setH({ ...h, next: e.target.value })} /></label>
+            <p className="text-xs text-slate-500">Written in plain words for the client too. Formal decisions go in “Record an order”.</p>
+            {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setDialog(null)} className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold">Cancel</button>
+              <button className="min-h-[44px] rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white">Save</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+      {viewing && <DocViewer doc={viewing} onClose={() => setViewing(null)} />}
       {dialog === 'close' && (
         <Modal title="Close this case?" onClose={() => setDialog(null)}>
           <p className="text-sm text-slate-700">The case moves to Closed. The lawyer and client are told.</p>

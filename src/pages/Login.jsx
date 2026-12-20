@@ -32,7 +32,8 @@ export default function Login() {
 
   function useDemo(acc) {
     setEmail(acc.email)
-    setPassword('1234')
+    // The demo picker fills the account's current password, so it still works after a password change.
+    setPassword(allUsers().find((u) => u.email === acc.email)?.password || '1234')
     setError('')
     setDemoOpen(false)
   }

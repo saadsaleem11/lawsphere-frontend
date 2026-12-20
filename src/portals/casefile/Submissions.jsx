@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, FileText, History, Send, Save, X } from 'lucide-react'
+import { Plus, FileText, History, Send, Save, X, FlaskConical, Check } from 'lucide-react'
 import { useCaseFile } from '../../context/CaseFileContext'
 import { Badge, Empty, PageHeader, area, fmt, input, primary, secondary } from './ui'
 
@@ -100,6 +100,32 @@ function VersionList({ s }) {
   )
 }
 
+// Police only: send a submitted record to the forensic lab for an open examination on the same case.
+function SendToLab({ s }) {
+  const { requests, shareWithLab, user } = useCaseFile()
+  const [msg, setMsg] = useState('')
+  if (user?.role !== 'police' || s.status === 'Draft') return null
+  const open = requests.filter((r) => r.caseId === s.caseId && r.status !== 'Completed')
+  const sent = (s.labShares || []).map((x) => x.requestId)
+  const left = open.filter((r) => !sent.includes(r.id))
+  if (!open.length && !sent.length) return null
+  return (
+    <>
+      {sent.map((id) => <span key={id} className="inline-flex min-h-[44px] items-center gap-1 text-sm text-emerald-800"><Check size={16} />{`Sent to forensic (${id})`}</span>)}
+      {left.length === 1 && (
+        <button onClick={() => { shareWithLab(s.id, left[0].id); setMsg(`Sent to the lab for ${left[0].id}.`) }} className={secondary}><FlaskConical size={16} />{`Send to forensic (${left[0].id})`}</button>
+      )}
+      {left.length > 1 && (
+        <select aria-label="Send to forensic" value="" onChange={(e) => { if (e.target.value) { shareWithLab(s.id, e.target.value); setMsg(`Sent to the lab for ${e.target.value}.`) } }} className={`${input} w-auto`}>
+          <option value="">Send to forensic…</option>
+          {left.map((r) => <option key={r.id} value={r.id}>{`${r.id} · ${r.exam}`}</option>)}
+        </select>
+      )}
+      {msg && <span role="status" className="sr-only">{msg}</span>}
+    </>
+  )
+}
+
 export function SubmissionCard({ s, onEdit, caseTitle }) {
   const { latest } = useCaseFile()
   const [open, setOpen] = useState(false)
@@ -125,6 +151,7 @@ export function SubmissionCard({ s, onEdit, caseTitle }) {
         <button onClick={() => setOpen((o) => !o)} className={secondary} aria-expanded={open}>
           <History size={16} />{open ? 'Hide history' : `History (${s.versions.length})`}
         </button>
+        <SendToLab s={s} />
       </div>
       {open && <VersionList s={s} />}
     </li>

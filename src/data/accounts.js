@@ -25,7 +25,35 @@ const norm = (s = '') => s.trim().toLowerCase()
 
 export const getRegistered = read
 
-export const allUsers = () => [...seed, ...read()]
+// Changed passwords, kept apart so the built-in demo accounts can change theirs too.
+const PKEY = 'ls_passwords'
+function passwords() {
+  try {
+    return JSON.parse(localStorage.getItem(PKEY) || '{}')
+  } catch {
+    return {}
+  }
+}
+
+export const allUsers = () => {
+  const changed = passwords()
+  return [...seed, ...read()].map((u) => (changed[norm(u.email)] ? { ...u, password: changed[norm(u.email)] } : u))
+}
+
+// Demo only: the backend must check and hash passwords on the server.
+// Returns an error message, or '' when the password was changed.
+export function changePassword(email, current, next) {
+  const u = findUser(email)
+  if (!u) return 'Your account was not found.'
+  if (u.password !== current) return 'The current password is not correct.'
+  if (next.length < 8 || !/[A-Za-z]/.test(next) || !/\d/.test(next)) return 'Use at least 8 characters, with a letter and a number.'
+  try {
+    localStorage.setItem(PKEY, JSON.stringify({ ...passwords(), [norm(email)]: next }))
+  } catch {
+    return 'Could not save the new password in this browser.'
+  }
+  return ''
+}
 
 export const findUser = (email) => allUsers().find((u) => norm(u.email) === norm(email))
 

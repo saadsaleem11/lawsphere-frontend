@@ -1,13 +1,17 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Send, Upload, FileText, Image as ImageIcon, Check, X, Plus, Info, Gavel, CalendarDays } from 'lucide-react'
-import { useCaseFile, STAGE_HINT } from '../../context/CaseFileContext'
+import { ArrowLeft, Send, Upload, FileText, Image as ImageIcon, Check, X, Plus, Info, Gavel, CalendarDays, ClipboardList, ScrollText } from 'lucide-react'
+import { useCaseFile, STAGE_HINT, CASE_TYPES } from '../../context/CaseFileContext'
+import CourtSelect from '../../components/CourtSelect'
 import CaseTracker, { StageBadge } from '../../components/CaseTracker'
 import Modal from '../../components/Modal'
 import ForensicPanel from '../../components/ForensicPanel'
+import ApplicationsPanel from '../../components/ApplicationsPanel'
+import DocViewer from '../../components/DocViewer'
+import PrintOrder from '../../components/PrintOrder'
 import { fmt, fmtDate } from '../casefile/ui'
 
-const TABS = [['details', 'Details'], ['documents', 'Documents'], ['hearings', 'Hearings & orders'], ['forensic', 'Forensic'], ['timeline', 'Timeline']]
+const TABS = [['details', 'Details'], ['documents', 'Documents'], ['hearings', 'Hearings & orders'], ['applications', 'Applications'], ['forensic', 'Forensic'], ['timeline', 'Timeline']]
 const sizeOf = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`)
 
 function See({ ok, children }) {
@@ -16,6 +20,12 @@ function See({ ok, children }) {
       {ok ? <Check size={12} /> : <X size={12} />} {children}
     </span>
   )
+}
+
+// The court dropdown inside a plain form: keeps its own value and posts it under `name`.
+function CourtPicker({ name, initial }) {
+  const [v, setV] = useState(initial)
+  return <><CourtSelect className="mt-1 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm" value={v} onChange={setV} /><input type="hidden" name={name} value={v} /></>
 }
 
 // One case file: its progress, documents (uploaded only here), hearings and history.
@@ -30,6 +40,7 @@ export default function LawyerCaseFile() {
   const [share, setShare] = useState({ police: false, forensic: false })
   const [err, setErr] = useState('')
   const [notice, setNotice] = useState('')
+  const [viewing, setViewing] = useState(null)
 
   if (!c || c.lawyer?.email !== cf.user?.email) {
     return (
@@ -50,7 +61,7 @@ export default function LawyerCaseFile() {
     e.preventDefault()
     if (!file) return setErr('Choose a file first.')
     if (file.size > 20 * 1048576) return setErr('The file is larger than 20 MB.')
-    const v = cf.uploadDoc(c.id, { name: file.name, size: sizeOf(file.size), ...share })
+    const v = cf.uploadDoc(c.id, { name: file.name, size: sizeOf(file.size), ...share, file })
     setUpload(false); setFile(null); setShare({ police: false, forensic: false }); setErr('')
     flash(v > 1 ? `Saved as version ${v} of ${file.name}` : `${file.name} uploaded to this case`)
   }
@@ -108,6 +119,18 @@ export default function LawyerCaseFile() {
               ].map(([k, v]) => <div key={k}><dt className="text-slate-500">{k}</dt><dd className="font-medium">{v}</dd></div>)}
             </dl>
             {c.summary && <p className="mt-4 border-t border-slate-100 pt-3 text-sm text-slate-700">{c.summary}</p>}
+            {c.stage === 'Draft' && (
+              <form onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); const court = fd.get('court'); if (!court) return flash('Choose the court first.'); cf.updateCaseInfo(c.id, { type: fd.get('type'), court }); flash('Case type and court saved.') }}
+                key={`${c.type}-${c.court}`} className="mt-4 grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end">
+                <label className="block text-sm">Case type
+                  <select name="type" defaultValue={c.type} className="mt-1 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm">{[...new Set([c.type, ...CASE_TYPES])].map((x) => <option key={x}>{x}</option>)}</select>
+                </label>
+                <label className="block text-sm">Court
+                  <CourtPicker name="court" initial={c.court === 'To be decided' ? '' : c.court} />
+                </label>
+                <button className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold">Save</button>
+              </form>
+            )}
           </section>
           <section className="rounded-xl border border-slate-200 bg-white p-5">
             <h2 className="mb-3 font-semibold">Who sees what</h2>
@@ -118,6 +141,25 @@ export default function LawyerCaseFile() {
               <li className="flex flex-wrap items-center justify-between gap-2"><See ok={c.docs.some((d) => d.forensic)}>Forensic</See><span className="text-slate-600">Only documents you share with forensic</span></li>
               <li className="flex flex-wrap items-center justify-between gap-2"><See ok={false}>Client</See><span className="text-slate-600">Progress, hearings and timeline, never documents</span></li>
             </ul>
+          </section>
+          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
+            <h2 className="mb-2 flex items-center gap-2 font-semibold"><ScrollText size={18} className="text-[#B8913F]" />Vakalatnama</h2>
+            {!c.client?.email ? (
+              <p className="text-sm text-slate-600">This client has no LawSphere account, so the vakalatnama is signed on paper.</p>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-slate-700">
+                  {c.vakalat?.status === 'Confirmed' ? `${c.client.name} confirmed that you represent them on ${fmtDate(c.vakalat.answeredAt)}.`
+                    : c.vakalat?.status === 'Sent' ? `Sent to ${c.client.name} on ${fmtDate(c.vakalat.at)}. Waiting for them to confirm.`
+                    : c.vakalat?.status === 'Declined' ? `${c.client.name} declined the vakalatnama. Talk to them, then send it again.`
+                    : `Send it to ${c.client.name}. They confirm in their portal that you represent them, and the judge sees it.`}
+                </p>
+                {(!c.vakalat || c.vakalat.status === 'Declined') && (
+                  <button onClick={() => { cf.sendVakalat(c.id); flash(`Vakalatnama sent to ${c.client.name}.`) }} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white"><Send size={16} />Send to client</button>
+                )}
+                {c.vakalat?.status === 'Confirmed' && <See ok>Confirmed</See>}
+              </div>
+            )}
           </section>
         </div>
       )}
@@ -136,7 +178,7 @@ export default function LawyerCaseFile() {
                 <li key={d.id} className="flex flex-wrap items-center gap-3 py-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F4E9CF] text-[#9C7A33]">{/\.(jpe?g|png)$/i.test(d.name) ? <ImageIcon size={17} /> : <FileText size={17} />}</span>
                   <span className="min-w-[10rem] flex-1">
-                    <span className="block break-all text-sm font-medium">{d.name} <span className="font-normal text-slate-500">v{d.v}</span></span>
+                    <button onClick={() => setViewing({ ...d, caseId: c.id, docId: d.id, kind: d.fromClient ? 'From client' : 'Case document' })} className="block break-all text-start text-sm font-medium underline-offset-2 hover:underline">{d.name} <span className="font-normal text-slate-500">v{d.v}</span></button>
                     <span className="block text-xs text-slate-500">{d.size} · {fmtDate(d.at)} · {d.by}</span>
                   </span>
                   <span className="flex flex-wrap items-center gap-1.5">
@@ -179,7 +221,21 @@ export default function LawyerCaseFile() {
                   <li key={o.id} className="rounded-lg bg-slate-50 p-3 text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{o.title}</span><span className={`rounded-full px-2 py-0.5 text-xs ${o.kind === 'Judgment' ? 'bg-teal-50 text-teal-800' : 'bg-slate-100 text-slate-700'}`}>{o.kind}</span></div>
                     <p className="mt-1 text-slate-700">{o.text}</p>
-                    <div className="mt-1 text-xs text-slate-500">{o.by} · {fmtDate(o.at)}</div>
+                    <div className="mt-1 flex items-center justify-between gap-2"><span className="text-xs text-slate-500">{o.by} · {fmtDate(o.at)}</span><PrintOrder order={o} c={c} /></div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
+            <h2 className="mb-2 flex items-center gap-2 font-semibold"><ClipboardList size={18} className="text-[#B8913F]" />What happened at each hearing</h2>
+            {(c.hearingLog || []).length === 0 ? <p className="text-sm text-slate-600">The judge has not recorded a hearing yet.</p> : (
+              <ul className="space-y-2">
+                {c.hearingLog.map((x) => (
+                  <li key={x.id} className="rounded-lg bg-slate-50 p-3 text-sm">
+                    <div className="font-semibold">{fmtDate(x.date)}</div>
+                    <p className="mt-1 text-slate-700">{x.text}</p>
+                    {x.nextDate && <div className="mt-1 text-xs text-slate-500">{`Next date: ${fmtDate(x.nextDate)}`}</div>}
                   </li>
                 ))}
               </ul>
@@ -187,6 +243,8 @@ export default function LawyerCaseFile() {
           </section>
         </div>
       )}
+
+      {tab === 'applications' && <ApplicationsPanel caseId={c.id} />}
 
       {tab === 'forensic' && <ForensicPanel caseId={c.id} role="lawyer" />}
 
@@ -204,6 +262,7 @@ export default function LawyerCaseFile() {
         </section>
       )}
 
+      {viewing && <DocViewer doc={viewing} onClose={() => setViewing(null)} />}
       {upload && (
         <Modal title="Upload document" onClose={() => setUpload(false)}>
           <p className="mb-3 text-sm text-slate-600">To: {c.title}</p>

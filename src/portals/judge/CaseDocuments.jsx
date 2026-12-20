@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FileText, FolderOpen, Search, CheckCircle2, Circle } from 'lucide-react'
 import { useJudgeCases } from './useJudgeCases'
+import DocViewer from '../../components/DocViewer'
 
 const KEY = 'ls_judge_reviewed'
 const field = 'h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm'
@@ -22,6 +23,7 @@ export default function CaseDocuments() {
   const [caseId, setCaseId] = useState('')
   const [kind, setKind] = useState('')
   const [show, setShow] = useState('all')
+  const [viewing, setViewing] = useState(null)
 
   useEffect(() => {
     try {
@@ -99,8 +101,8 @@ export default function CaseDocuments() {
                 <li key={d.id} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
                   <FileText size={20} className="mt-0.5 shrink-0 text-slate-500" />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate font-semibold">{d.name}</div>
-                    <div className="text-sm text-slate-600">{d.kind} · {d.filedBy} · {d.date} · {d.sizeKb} KB</div>
+                    <button onClick={() => { setViewing({ ...d, by: d.filedBy }); if (!done) toggle(d.id) }} className="block max-w-full truncate text-start font-semibold text-[#0E1A2B] underline-offset-2 hover:underline">{d.name}</button>
+                    <div className="text-sm text-slate-600">{d.kind} · {d.filedBy} · {d.date}{d.sizeKb ? ` · ${d.sizeKb} KB` : ''}</div>
                     <Link to={`/judge/assigned/${d.caseId}`} className="text-sm font-semibold text-teal-700 hover:underline">
                       {d.caseNumber} · {d.caseTitle}
                     </Link>
@@ -121,7 +123,8 @@ export default function CaseDocuments() {
           </ul>
         </>
       )}
-      <p className="mt-4 text-xs text-slate-600">Demo: file previews need the backend. Sample records for demonstration.</p>
+      {viewing && <DocViewer doc={viewing} onClose={() => setViewing(null)} />}
+      <p className="mt-4 text-xs text-slate-600">Tap a document to open it. Opening marks it as reviewed.</p>
     </div>
   )
 }

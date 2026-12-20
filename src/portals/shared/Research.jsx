@@ -3,7 +3,7 @@ import { searchCases } from '../../services/api'
 import CaseCard from '../../components/CaseCard'
 import Disclaimer from '../../components/Disclaimer'
 
-export default function Research() {
+export default function Research({ embedded = false, onReport }) {
   const [query, setQuery] = useState('')
   const [court, setCourt] = useState('')
   const [language, setLanguage] = useState('')
@@ -28,7 +28,7 @@ export default function Research() {
   const field = 'h-10 rounded-md border border-slate-300 bg-white px-3 text-sm'
   return (
     <div className="max-w-4xl">
-      <h1 className="text-2xl font-bold">AI Legal Research</h1>
+      {!embedded && <h1 className="text-2xl font-bold">AI Legal Research</h1>}
       <p className="mb-5 text-slate-600">Find similar cases, judgments and legal citations. English or Urdu.</p>
 
       <form onSubmit={submit} className="mb-5 flex flex-col gap-3">
@@ -69,7 +69,12 @@ export default function Research() {
       )}
       {!loading && results && results.length > 0 && (
         <>
-          <p className="mb-3 text-sm text-slate-600">{results.length} ranked results</p>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-slate-600">{results.length} ranked results</p>
+            {onReport && (
+              <button type="button" onClick={() => onReport(results.slice(0, 10), query)} className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:border-[#C9A45C]">Make a report from these results</button>
+            )}
+          </div>
           <div className="space-y-3">{results.map((c) => <CaseCard key={c.id} c={c} />)}</div>
         </>
       )}

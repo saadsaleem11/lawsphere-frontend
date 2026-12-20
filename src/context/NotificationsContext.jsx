@@ -63,7 +63,7 @@ export function NotificationsProvider({ children }) {
       title: 'Document processed',
       text: d.name,
       date: d.date,
-      link: '/lawyer/upload',
+      link: '/lawyer/research?tab=uploads',
     }))
 
   const items = [...hearings, ...overdue, ...docs].map((n) => ({ ...n, read: readIds.includes(n.id) }))

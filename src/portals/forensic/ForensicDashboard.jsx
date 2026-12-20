@@ -7,10 +7,10 @@ import { daysUntil } from '../../utils/dates'
 
 // The examiner's start page: only authorised requests assigned to this examiner.
 export default function ForensicDashboard() {
-  const { user, myRequests, caseById, clarifications } = useCaseFile()
+  const { user, myRequests, caseById, clarifications, sentToLab } = useCaseFile()
   const reqs = myRequests()
   const active = reqs.filter((r) => r.status !== 'Completed')
-  const pendingEv = reqs.flatMap((r) => r.evidence.filter((e) => !e.received).map((e) => ({ ...e, req: r })))
+  const pendingEv = reqs.filter((r) => r.status !== 'Awaiting police' && r.status !== 'Completed').flatMap((r) => r.evidence.filter((e) => !e.received).map((e) => ({ ...e, req: r })))
   const openQ = clarifications.filter((c) => c.targetRole === 'forensic' && reqs.some((r) => r.caseId === c.caseId) && c.status === 'Open')
   const sharedDocs = reqs.flatMap((r) => (caseById(r.caseId)?.docs || []).filter((d) => d.forensic && daysUntil(d.at.slice(0, 10)) >= -2).map((d) => ({ d, r })))
 
@@ -21,6 +21,7 @@ export default function ForensicDashboard() {
       const d = daysUntil(r.due)
       return { key: `due-${r.id}`, icon: AlarmClock, title: `${d < 0 ? 'Overdue' : d === 0 ? 'Due today' : `Due in ${d} day${d === 1 ? '' : 's'}`}: ${r.id} · ${r.exam}`, sub: caseById(r.caseId)?.title, to: `/forensic/requests/${r.id}`, act: 'Open' }
     }),
+    ...active.flatMap((r) => sentToLab(r.id).filter((x) => x.labShares.some((l) => l.requestId === r.id && daysUntil(l.at.slice(0, 10)) >= -2)).map((x) => ({ key: `${r.id}-${x.id}`, icon: FolderOpen, title: `From the police: ${x.title}`, sub: `${r.id} · ${x.kind}`, to: `/forensic/requests/${r.id}`, act: 'Read' }))),
     ...sharedDocs.map(({ d, r }) => ({ key: d.id, icon: FolderOpen, title: `New document from counsel: ${d.name}`, sub: `${r.id} · ${caseById(r.caseId)?.title}`, to: `/forensic/requests/${r.id}`, act: 'View' })),
   ]
 

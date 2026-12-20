@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Briefcase, CalendarDays, Gavel, Hourglass, User, Search } from 'lucide-react'
+import { useState } from 'react'
+import { Briefcase, CalendarDays, Gavel, Hourglass, User, Search, ScrollText, Check, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useCaseFile, STAGE_HINT } from '../../context/CaseFileContext'
 import { useHire } from '../../context/HireContext'
@@ -16,6 +17,7 @@ export default function ClientCases() {
   const { requests } = useHire()
   const cases = cf.clientCases()
   const waiting = requests.filter((r) => r.client.email.toLowerCase() === user.email.toLowerCase() && r.status === 'Pending')
+  const [said, setSaid] = useState('')
 
   return (
     <div className="max-w-4xl">
@@ -50,6 +52,17 @@ export default function ClientCases() {
                   <StageBadge stage={c.stage} />
                 </div>
                 <p className="mb-4 text-sm text-slate-600">{STAGE_HINT[c.stage]}</p>
+                {c.vakalat?.status === 'Sent' && (
+                  <div id={`vakalat-${c.id}`} className="mb-4 rounded-xl border-2 border-[#C9A45C] bg-[#FBF6EA] p-4 text-sm">
+                    <div className="mb-1 flex items-center gap-2 font-semibold"><ScrollText size={17} className="text-[#9C7A33]" />Confirm your lawyer (vakalatnama)</div>
+                    <p className="text-slate-700">{`${c.lawyer?.name} asks you to confirm that they represent you in this case. The court can see your answer.`}</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button onClick={() => { cf.answerVakalat(c.id, true); setSaid('Thank you. You confirmed your lawyer.') }} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#0E1A2B] px-4 text-sm font-semibold text-[#E3C98F]"><Check size={16} />Yes, I confirm</button>
+                      <button onClick={() => { cf.answerVakalat(c.id, false); setSaid('You declined. Your lawyer has been told.') }} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold"><X size={16} />No</button>
+                    </div>
+                  </div>
+                )}
+                {said && c.vakalat?.answeredAt && <p role="status" className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{said}</p>}
                 <CaseTracker c={c} />
 
                 <div className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -57,6 +70,21 @@ export default function ClientCases() {
                   <div className="rounded-lg bg-slate-50 p-3 text-sm"><div className="mb-1 flex items-center gap-1.5 text-slate-500"><CalendarDays size={14} />Next hearing</div><div className="font-medium">{c.nextHearing ? fmtDate(c.nextHearing) : 'Not fixed yet'}</div><div className="text-xs text-slate-500">{c.court}</div></div>
                   <div className="rounded-lg bg-slate-50 p-3 text-sm"><div className="mb-1 flex items-center gap-1.5 text-slate-500"><Gavel size={14} />Judge</div><div className="font-medium">{c.judge?.name || 'Allocated after registration'}</div></div>
                 </div>
+
+                {(c.hearingLog || []).length > 0 && (
+                  <div className="mt-4">
+                    <h3 className="mb-2 text-sm font-semibold">What happened at each hearing</h3>
+                    <ul className="space-y-2">
+                      {c.hearingLog.map((x) => (
+                        <li key={x.id} className="rounded-lg border border-slate-200 p-3 text-sm">
+                          <div className="font-medium">{fmtDate(x.date)}</div>
+                          <p className="mt-1 text-slate-700">{x.text}</p>
+                          {x.nextDate && <div className="mt-1 text-xs text-slate-500">{`Next date: ${fmtDate(x.nextDate)}`}</div>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 {(c.orders || []).length > 0 && (
                   <div className="mt-4">

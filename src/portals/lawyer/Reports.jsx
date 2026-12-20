@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Printer, Download, X, FileText } from 'lucide-react'
 import { useCaseFile } from '../../context/CaseFileContext'
@@ -55,7 +55,7 @@ function researchText(title, list, notes) {
   return lines.join('\n')
 }
 
-export default function Reports() {
+export default function Reports({ embedded = false, seed = null }) {
   const { lawyerCases } = useCaseFile()
   const cases = lawyerCases()
   const { ids } = useSaved()
@@ -69,6 +69,19 @@ export default function Reports() {
   const [openId, setOpenId] = useState(null)
 
   const open = reports.find((r) => r.id === openId)
+
+  // A report made from search results on the Search tab arrives here as `seed` and is generated at once.
+  useEffect(() => {
+    if (!seed?.list?.length) return
+    const t = seed.query ? `Research report: ${seed.query.slice(0, 60)}` : `Research report ${today()}`
+    const full = { kind: 'research', title: t, text: researchText(t, seed.list, ''), id: Date.now(), date: today() }
+    setReports((list) => {
+      const next = [full, ...list]
+      try { localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* memory only */ }
+      return next
+    })
+    setOpenId(full.id)
+  }, [seed])
 
   function persist(next) {
     setReports(next)
@@ -90,7 +103,7 @@ export default function Reports() {
       const docs = c.docs || []
       entry = { kind, title: `Case summary: ${c.title}`, text: caseSummaryText(c, clientName, docs, notes) }
     } else {
-      if (ids.length === 0) return setError('Save some judgments in the Case Law Library first.')
+      if (ids.length === 0) return setError('Save some judgments in the Case Law Library first, or make a report from search results on the Search tab.')
       setBusy(true)
       try {
         const list = await getCasesByIds(ids)
@@ -141,7 +154,7 @@ export default function Reports() {
   return (
     <div className="max-w-4xl space-y-5">
       <div>
-        <h1 className="text-2xl font-bold">Reports</h1>
+        {!embedded && <h1 className="text-2xl font-bold">Reports</h1>}
         <p className="text-sm text-slate-600">Generate case summaries and research reports.</p>
       </div>
 

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Gavel, Lock } from 'lucide-react'
 import { useCaseFile } from '../../context/CaseFileContext'
 import { fmtDate } from '../casefile/ui'
+import PrintOrder from '../../components/PrintOrder'
 
 // Every order and judgment this judge has recorded, newest first. New ones are written from the case page.
 export default function JudgmentsOrders() {
@@ -36,7 +37,7 @@ export default function JudgmentsOrders() {
                 <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs ${o.kind === 'Judgment' ? 'bg-teal-50 text-teal-800' : 'bg-slate-100 text-slate-700'}`}><Lock size={11} />{o.kind}</span>
               </div>
               <p className="mt-2 text-sm text-slate-700">{o.text}</p>
-              <div className="mt-1 text-xs text-slate-500">{fmtDate(o.at)}</div>
+              <div className="mt-2 flex items-center justify-between gap-2"><span className="text-xs text-slate-500">{fmtDate(o.at)}</span><PrintOrder order={o} c={o.c} /></div>
             </li>
           ))}
         </ul>

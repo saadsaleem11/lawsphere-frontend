@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Save, LogOut, RotateCcw } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import PasswordChange from '../../components/PasswordChange'
 import { useAdminData } from '../../context/AdminDataContext'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -129,6 +130,7 @@ export default function SystemSettings() {
         </button>
       </Section>
 
+      <PasswordChange />
       <p className="text-xs text-slate-600">Demo: these settings are saved and audited here. The backend will enforce them.</p>
     </div>
   )

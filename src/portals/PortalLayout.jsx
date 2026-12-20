@@ -86,6 +86,9 @@ export default function PortalLayout({ role }) {
     ...visible.filter((i) => i.label.toLowerCase().includes(q.toLowerCase())).map((i) => ({ key: i.path, label: i.label, sub: 'Page', go: i.path, Icon: i.icon })),
     ...(myCases ? myCases() : []).filter((c) => `${c.title} ${c.id} ${c.links.map((l) => l.number).join(' ')}`.toLowerCase().includes(q.toLowerCase()))
       .map((c) => ({ key: c.id, label: c.title, sub: `Case · ${c.id}`, go: caseLink(c), Icon: Briefcase })),
+    // The forensic lab has no cases of its own; it finds its examination requests instead.
+    ...(role === 'forensic' ? cf.myRequests() : []).filter((r) => `${r.id} ${r.exam} ${cf.caseById(r.caseId)?.title || ''}`.toLowerCase().includes(q.toLowerCase()))
+      .map((r) => ({ key: r.id, label: `${r.id} · ${r.exam}`, sub: cf.caseById(r.caseId)?.title || r.caseId, go: `requests/${r.id}`, Icon: Briefcase })),
   ].slice(0, 8)
 
   const signOut = () => { logout(); navigate('/login') }
