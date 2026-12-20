@@ -1,16 +1,9 @@
 import { Link } from 'react-router-dom'
-import { BadgeCheck, KeyRound, ScrollText, Library, ShieldAlert, AlertCircle, Check } from 'lucide-react'
+import { ShieldAlert, AlertCircle, Check } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useAdminData, ROLES } from '../../context/AdminDataContext'
 import { allUsers } from '../../data/accounts'
 import { cases as library } from '../../data/cases'
-
-const actions = [
-  { to: '/admin/verification', label: 'Verify user', icon: BadgeCheck, primary: true },
-  { to: '/admin/roles', label: 'Manage roles', icon: KeyRound },
-  { to: '/admin/audit', label: 'Review logs', icon: ScrollText },
-  { to: '/admin/case-database', label: 'Manage dataset', icon: Library },
-]
 
 const roleName = { lawyer: 'Lawyers', client: 'Clients', judge: 'Judges', police: 'Police', forensic: 'Forensic', admin: 'Admins' }
 
@@ -55,21 +48,6 @@ export default function AdminDashboard() {
         <p className="text-sm text-slate-600">Platform statistics and administrative alerts.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {actions.map(({ to, label, icon: Icon, primary }) => (
-          <Link
-            key={label}
-            to={to}
-            className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-4 text-sm font-semibold ${
-              primary ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-50'
-            }`}
-          >
-            <Icon size={20} />
-            {label}
-          </Link>
-        ))}
-      </div>
-
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4 lg:p-5">
@@ -80,7 +58,7 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title="Registered users by portal" link="Users" to="/admin/users">
+        <Card title="Registered users by portal">
           <ul className="space-y-2">
             {ROLES.map((r) => {
               const n = users.filter((u) => u.role === r).length
@@ -101,7 +79,7 @@ export default function AdminDashboard() {
           {suspended.length > 0 && <p className="mt-3 text-sm text-amber-800">{suspended.length} account{suspended.length === 1 ? '' : 's'} suspended.</p>}
         </Card>
 
-        <Card title="Pending verification requests" link="Review" to="/admin/verification">
+        <Card title="Pending verification requests">
           {pending.length === 0 ? <p className="text-sm text-slate-600">No requests waiting.</p> : (
             <ul className="divide-y divide-slate-100">
               {pending.map((v) => (
@@ -133,7 +111,7 @@ export default function AdminDashboard() {
           )}
         </Card>
 
-        <Card title="Case-law dataset" link="AI & dataset" to="/admin/ai-dataset">
+        <Card title="Case-law dataset">
           <dl className="grid grid-cols-3 gap-3 text-center text-sm">
             <div className="rounded-lg bg-slate-50 p-3"><dt className="text-slate-600">Indexed</dt><dd className="text-xl font-bold text-teal-700">{indexed}</dd></div>
             <div className="rounded-lg bg-slate-50 p-3"><dt className="text-slate-600">Processing</dt><dd className="text-xl font-bold text-amber-700">{processing}</dd></div>
@@ -141,7 +119,7 @@ export default function AdminDashboard() {
           </dl>
         </Card>
 
-        <Card title="Recent administrative activity" link="Audit logs" to="/admin/audit">
+        <Card title="Recent administrative activity">
           <ul className="divide-y divide-slate-100">
             {audit.slice(0, 5).map((a) => (
               <li key={a.id} className="py-2.5 text-sm">

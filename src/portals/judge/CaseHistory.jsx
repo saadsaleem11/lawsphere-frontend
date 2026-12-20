@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { History, Search } from 'lucide-react'
-import { useJudgeData } from '../../context/JudgeDataContext'
+import { useJudgeCases } from './useJudgeCases'
 import { niceDate } from '../../utils/dates'
 
 const field = 'h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm'
@@ -15,7 +15,7 @@ const evStyle = {
 }
 
 export default function CaseHistory() {
-  const { cases } = useJudgeData()
+  const { cases } = useJudgeCases()
   const [q, setQ] = useState('')
   const [caseId, setCaseId] = useState('')
   const [type, setType] = useState('')
@@ -24,11 +24,11 @@ export default function CaseHistory() {
   // One timeline from the history of every assigned case.
   const all = cases
     .flatMap((c) => c.history.map((h) => ({ ...h, key: `${c.id}-${h.id}`, caseId: c.id, caseNumber: c.number, caseTitle: c.title })))
-    .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
+    .sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)))
 
   const text = q.trim().toLowerCase()
   const filtered = all
-    .filter((h) => !caseId || h.caseId === Number(caseId))
+    .filter((h) => !caseId || h.caseId === caseId)
     .filter((h) => !type || h.type === type)
     .filter((h) => !text || `${h.text} ${h.caseNumber} ${h.caseTitle}`.toLowerCase().includes(text))
   const shown = filtered.slice(0, limit)

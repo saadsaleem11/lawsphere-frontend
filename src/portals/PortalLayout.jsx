@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Scale, Search, Bell, LogOut, Menu as MenuIcon, X, ChevronsUpDown, Settings, ChevronRight,
-  Briefcase, CalendarDays, Gavel, FileCheck, HelpCircle, Inbox, FileText, FlaskConical, CheckCircle2,
+  Briefcase, CalendarDays, Gavel, FileCheck, HelpCircle, Inbox, FileText, FlaskConical, CheckCircle2, MessageSquare,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LanguageContext'
@@ -15,7 +15,7 @@ import { portals } from './portalConfig'
 
 const initials = (name = '') => name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
 const ROLE_NAME = { lawyer: 'Advocate', client: 'Client', judge: 'Judge', police: 'Police officer', forensic: 'Forensic expert', admin: 'Court registry' }
-const NOTE_ICON = { hearing: CalendarDays, judgment: Gavel, order: Gavel, filing: FileCheck, registered: CheckCircle2, question: HelpCircle, case: Briefcase, doc: FileText, lab: FlaskConical, request: Inbox }
+const NOTE_ICON = { hearing: CalendarDays, judgment: Gavel, order: Gavel, filing: FileCheck, registered: CheckCircle2, question: HelpCircle, case: Briefcase, doc: FileText, lab: FlaskConical, request: Inbox, message: MessageSquare }
 
 const ago = (iso) => {
   const m = Math.round((Date.now() - new Date(iso)) / 60000)

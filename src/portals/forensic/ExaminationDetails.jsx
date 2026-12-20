@@ -44,6 +44,7 @@ export default function ExaminationDetails() {
           <div><dt className="text-slate-500">Court case</dt><dd>{ref(c, 'Court')}</dd></div>
         </dl>
         <p className="mt-3 text-sm text-slate-700">{c?.summary}</p>
+        <p className="mt-2 text-xs text-slate-600">Receive evidence, record findings and write reports from Evidence &amp; Custody, Findings and Forensic Reports in the menu.</p>
         <label className="mt-4 block max-w-xs text-sm">
           Examination status
           <select className={`${input} mt-1`} value={r.status} onChange={(e) => setRequestStatus(r.id, e.target.value)}>
@@ -52,7 +53,7 @@ export default function ExaminationDetails() {
         </label>
       </Card>
 
-      <Card title={`Evidence (${r.evidence.length})`} action="Receipt & custody" to="/forensic/custody">
+      <Card title={`Evidence (${r.evidence.length})`}>
         <ul className="divide-y divide-slate-100 text-sm">
           {r.evidence.map((e) => (
             <li key={e.code} className="flex flex-wrap items-start justify-between gap-2 py-2">
@@ -63,13 +64,26 @@ export default function ExaminationDetails() {
         </ul>
       </Card>
 
-      <Card title={`Findings (${r.findings.length})`} action="Record finding" to="/forensic/findings">
+      {(c?.docs || []).some((d) => d.forensic) && (
+        <Card title="Documents shared with you by counsel">
+          <ul className="divide-y divide-slate-100">
+            {c.docs.filter((d) => d.forensic).map((d) => (
+              <li key={d.id} className="flex items-center gap-3 py-2.5 text-sm">
+                <span className="min-w-0 flex-1 break-all font-medium">{d.name} <span className="font-normal text-slate-500">v{d.v}</span></span>
+                <span className="text-xs text-slate-500">{d.by} · {fmtDate(d.at)}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      <Card title={`Findings (${r.findings.length})`}>
         {r.findings.length === 0 ? <Empty>No findings recorded yet.</Empty> : (
           <ul className="space-y-2 text-sm">{r.findings.map((f) => <li key={f.id}><span className="text-slate-500">{fmt(f.at)} · {f.by}:</span> {f.text}</li>)}</ul>
         )}
       </Card>
 
-      <Card title={`Reports (${reports.length})`} action="Write report" to="/forensic/reports">
+      <Card title={`Reports (${reports.length})`}>
         {reports.length === 0 ? <Empty>No report submitted yet.</Empty> : (
           <ul className="divide-y divide-slate-100">{reports.map((s) => <li key={s.id} className="flex justify-between gap-3 py-2 text-sm"><span>{s.title} · v{s.versions.length}</span><Badge status={s.status} /></li>)}</ul>
         )}

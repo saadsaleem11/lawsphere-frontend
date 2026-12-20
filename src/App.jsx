@@ -19,12 +19,23 @@ import EvidenceCustody from './portals/forensic/EvidenceCustody'
 import Findings from './portals/forensic/Findings'
 import LabReports from './portals/forensic/LabReports'
 import ForensicSettings from './portals/forensic/ForensicSettings'
-import SubmissionHistory from './portals/casefile/SubmissionHistory'
 import Clarifications from './portals/casefile/Clarifications'
 import CaseLinking from './portals/admin/CaseLinking'
 import MyCases from './portals/lawyer/MyCases'
 import LawyerCaseFile from './portals/lawyer/LawyerCaseFile'
-import ResearchHub from './portals/lawyer/ResearchHub'
+import Research from './portals/shared/Research'
+import CaseLawLibrary from './portals/lawyer/CaseLawLibrary'
+import SavedJudgments from './portals/lawyer/SavedJudgments'
+import UploadDocuments from './portals/lawyer/UploadDocuments'
+import Reports from './portals/lawyer/Reports'
+import Messages from './portals/lawyer/Messages'
+import ClientMessages from './portals/client/ClientMessages'
+import ClientHearings from './portals/client/ClientHearings'
+import ClientDocuments from './portals/client/ClientDocuments'
+import CaseDocuments from './portals/judge/CaseDocuments'
+import CaseHistory from './portals/judge/CaseHistory'
+import LegalResearch from './portals/judge/LegalResearch'
+import AIAssistant from './portals/judge/AIAssistant'
 import Notifications from './portals/shared/Notifications'
 import FilingQueue from './portals/admin/FilingQueue'
 import Clients from './portals/lawyer/Clients'
@@ -75,7 +86,6 @@ const realPages = {
   'police/cases': PoliceAssignedCases,
   'police/statements': WitnessStatements,
   'police/reports': InvestigationReports,
-  'police/history': SubmissionHistory,
   'police/clarifications': PoliceClarifications,
   'police/settings': PoliceSettings,
   'police/notifications': Notifications,
@@ -84,7 +94,6 @@ const realPages = {
   'forensic/custody': EvidenceCustody,
   'forensic/findings': Findings,
   'forensic/reports': LabReports,
-  'forensic/history': SubmissionHistory,
   'forensic/clarifications': ForensicClarifications,
   'forensic/settings': ForensicSettings,
   'forensic/notifications': Notifications,
@@ -92,7 +101,12 @@ const realPages = {
   'admin/filing': FilingQueue,
   'admin/notifications': Notifications,
   'lawyer/dashboard': LawyerDashboard,
-  'lawyer/research': ResearchHub,
+  'lawyer/research': Research,
+  'lawyer/library': CaseLawLibrary,
+  'lawyer/saved': SavedJudgments,
+  'lawyer/upload': UploadDocuments,
+  'lawyer/reports': Reports,
+  'lawyer/messages': Messages,
   'lawyer/cases': MyCases,
   'lawyer/clients': Clients,
   'lawyer/hearings': Hearings,
@@ -102,12 +116,19 @@ const realPages = {
   'client/lawyers': FindLawyer,
   'client/dashboard': ClientDashboard,
   'client/cases': ClientCases,
+  'client/hearings': ClientHearings,
+  'client/documents': ClientDocuments,
+  'client/messages': ClientMessages,
   'client/notifications': Notifications,
   'client/settings': ClientSettings,
   'judge/dashboard': JudgeDashboard,
   'judge/assigned': AssignedCases,
   'judge/calendar': CourtCalendar,
   'judge/orders': JudgmentsOrders,
+  'judge/case-documents': CaseDocuments,
+  'judge/history': CaseHistory,
+  'judge/legal-research': LegalResearch,
+  'judge/ai-assistant': AIAssistant,
   'judge/notifications': Notifications,
   'judge/settings': JudgeSettings,
   'admin/dashboard': AdminDashboard,
@@ -151,7 +172,7 @@ export default function App() {
               />
             )
           })}
-          {role === 'lawyer' && <Route path="research/:id" element={<CaseDetail />} />}
+          {(role === 'lawyer' || role === 'judge') && <Route path="research/:id" element={<CaseDetail />} />}
           {role === 'lawyer' && <Route path="cases/:id" element={<LawyerCaseFile />} />}
           {role === 'judge' && <Route path="assigned/:id" element={<JudgeCaseDetail />} />}
           {role === 'police' && <Route path="cases/:id" element={<PoliceCaseDetails />} />}

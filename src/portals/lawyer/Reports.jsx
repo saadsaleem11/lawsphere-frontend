@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Printer, Download, X, FileText } from 'lucide-react'
-import { useLawyerData } from '../../context/LawyerDataContext'
+import { useCaseFile } from '../../context/CaseFileContext'
 import { useSaved } from '../../context/SavedContext'
 import { getCasesByIds } from '../../services/api'
 
@@ -28,12 +28,12 @@ function caseSummaryText(c, clientName, docs, notes) {
     `Title: ${c.title}`,
     `Type: ${c.type}`,
     `Court: ${c.court || 'Not set'}`,
-    `Status: ${c.status}`,
+    `Stage: ${c.stage}`,
     `Client: ${clientName}`,
     `Next hearing: ${c.nextHearing || 'Not set'}`,
     '',
     `LINKED DOCUMENTS (${docs.length})`,
-    ...(docs.length ? docs.map((d) => `- ${d.name} (${d.docType || 'Other'}, ${d.language === 'UR' ? 'Urdu' : 'English'})`) : ['None']),
+    ...(docs.length ? docs.map((d) => `- ${d.name} (version ${d.v || 1}, ${d.size || ''})`) : ['None']),
   ]
   if (notes.trim()) lines.push('', 'NOTES', notes.trim())
   lines.push('', `Generated on ${today()}`, DISCLAIMER)
@@ -56,7 +56,8 @@ function researchText(title, list, notes) {
 }
 
 export default function Reports() {
-  const { cases, clients } = useLawyerData()
+  const { lawyerCases } = useCaseFile()
+  const cases = lawyerCases()
   const { ids } = useSaved()
   const [kind, setKind] = useState('case')
   const [caseId, setCaseId] = useState('')
@@ -83,10 +84,10 @@ export default function Reports() {
     setError('')
     let entry
     if (kind === 'case') {
-      const c = cases.find((x) => x.id === Number(caseId))
+      const c = cases.find((x) => x.id === caseId)
       if (!c) return setError('Choose a case first.')
-      const clientName = clients.find((x) => x.id === c.clientId)?.name || 'Unassigned'
-      const docs = loadJson('ls_documents').filter((d) => d.caseId === c.id)
+      const clientName = c.client?.name || 'No client'
+      const docs = c.docs || []
       entry = { kind, title: `Case summary: ${c.title}`, text: caseSummaryText(c, clientName, docs, notes) }
     } else {
       if (ids.length === 0) return setError('Save some judgments in the Case Law Library first.')

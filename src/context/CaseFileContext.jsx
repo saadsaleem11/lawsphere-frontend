@@ -11,7 +11,7 @@ import { addDays } from '../utils/dates'
 // hearings and decides it. The client follows the progress but never sees documents.
 
 const Ctx = createContext(null)
-const KEY = 'ls_casefile_v2'
+const KEY = 'ls_casefile_v3'
 
 export const STAGES = ['Draft', 'Submitted', 'Registered', 'Hearing', 'Judgment', 'Closed']
 export const STAGE_HINT = {
@@ -131,6 +131,10 @@ function seed() {
           ev(21, 'Ayesha Khan', 'lawyer', 'Opened the case after accepting Sana Riaz’s request', 14),
         ],
         orders: [],
+        messages: [
+          { id: 'M-1', at: at(3, 9), from: 'client', who: 'Sana Riaz', text: 'Assalam o Alaikum. Do I need to come to court on the 28th?' },
+          { id: 'M-2', at: at(3, 11), from: 'lawyer', who: 'Ayesha Khan', text: 'Wa Alaikum Assalam. Yes, please come by 9:30. Bring the original payment receipts.' },
+        ],
       },
       {
         id: 'LS-2026-0031', title: 'Riaz v. Siddiqui', type: 'Civil',
@@ -438,9 +442,14 @@ export function CaseFileProvider({ children }) {
       return old.v + 1
     }
     const shared = [police && 'police', forensic && 'forensic'].filter(Boolean)
-    step(caseId, (k) => ({ ...k, docs: [{ id: uid('D'), name, size, at: now(), v: 1, police: !!police, forensic: !!forensic, by: actor.name }, ...k.docs] }),
-      `Uploaded ${name}${shared.length ? `, shared with ${shared.join(' and ')}` : ''}`,
-      [police && c.officer && note([c.officer], `A document was shared with you: ${name}`, `cases/${caseId}`, 'doc'), forensic && note(['role:forensic'], `A document was shared with forensic: ${name}`, 'requests', 'doc')].filter(Boolean))
+    const fromClient = actor.role === 'client'
+    step(caseId, (k) => ({ ...k, docs: [{ id: uid('D'), name, size, at: now(), v: 1, police: !!police, forensic: !!forensic, by: actor.name, fromClient }, ...k.docs] }),
+      fromClient ? `Client sent ${name} to the lawyer` : `Uploaded ${name}${shared.length ? `, shared with ${shared.join(' and ')}` : ''}`,
+      [
+        fromClient && note([c.lawyer?.email], `Your client sent a document: ${name}`, `cases/${caseId}?tab=documents`, 'doc'),
+        police && c.officer && note([c.officer], `A document was shared with you: ${name}`, `cases/${caseId}`, 'doc'),
+        forensic && note(['role:forensic'], `A document was shared with forensic: ${name}`, 'requests', 'doc'),
+      ].filter(Boolean))
     return 1
   }
   const toggleShare = (caseId, docId, who) => {
@@ -502,6 +511,24 @@ export function CaseFileProvider({ children }) {
     step(caseId, (k) => withStage({ ...k, nextHearing: '' }, 'Closed'), 'Closed the case', [note([c.lawyer?.email, clientMail(c)], `Case closed: ${c.title}`, `cases/${caseId}`, 'case')])
   }
 
+  // The judge notes something on a case, such as a precedent found in research.
+  const addNote = (caseId, text) => step(caseId, (k) => k, text)
+
+  // Lawyer and client talk about one case. Messages stay out of the timeline.
+  function sendMessage(caseId, text) {
+    const c = caseById(caseId)
+    const body = String(text || '').trim().slice(0, 1000)
+    if (!c || !body) return
+    const from = actor.role === 'client' ? 'client' : 'lawyer'
+    const to = from === 'client' ? c.lawyer?.email : clientMail(c)
+    const msg = { id: uid('M'), at: now(), from, who: actor.name, text: body }
+    change((d) => ({
+      ...d,
+      cases: d.cases.map((k) => (k.id === caseId ? { ...k, messages: [...(k.messages || []), msg] } : k)),
+      notifs: to ? [note([to], `New message from ${actor.name}: ${c.title}`, 'messages', 'message'), ...(d.notifs || [])] : d.notifs,
+    }), 'Sent a message', caseId)
+  }
+
   return (
     <Ctx.Provider
       value={{
@@ -513,6 +540,7 @@ export function CaseFileProvider({ children }) {
         myNotifs, markNotifRead, markAllNotifsRead,
         stageOf, lawyerCases, clientCases, judgeCases, filingQueue,
         openCase, uploadDoc, toggleShare, submitToCourt, registerCase, returnToLawyer, fixHearing, recordOrder, closeCase,
+        addNote, sendMessage,
       }}
     >
       {children}

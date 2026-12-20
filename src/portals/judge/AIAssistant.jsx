@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Sparkles, Send } from 'lucide-react'
 import { searchCases } from '../../services/api'
-import { useJudgeData } from '../../context/JudgeDataContext'
+import { useJudgeCases } from './useJudgeCases'
 import CaseCard from '../../components/CaseCard'
 import Disclaimer from '../../components/Disclaimer'
 
@@ -15,7 +15,7 @@ const suggestions = [
 ]
 
 export default function AIAssistant() {
-  const { cases, addNote } = useJudgeData()
+  const { cases, addNote } = useJudgeCases()
   const open = cases.filter((c) => c.status !== 'Decided')
 
   const [caseId, setCaseId] = useState('')
@@ -27,7 +27,7 @@ export default function AIAssistant() {
   const [error, setError] = useState('')
   const [msg, setMsg] = useState('')
 
-  const linked = cases.find((c) => c.id === Number(caseId))
+  const linked = cases.find((c) => c.id === caseId)
 
   async function ask(text) {
     const q = (text ?? question).trim()

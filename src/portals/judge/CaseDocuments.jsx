@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FileText, FolderOpen, Search, CheckCircle2, Circle } from 'lucide-react'
-import { useJudgeData } from '../../context/JudgeDataContext'
+import { useJudgeCases } from './useJudgeCases'
 
 const KEY = 'ls_judge_reviewed'
 const field = 'h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm'
@@ -16,7 +16,7 @@ function loadReviewed() {
 }
 
 export default function CaseDocuments() {
-  const { cases } = useJudgeData()
+  const { cases } = useJudgeCases()
   const [reviewed, setReviewed] = useState(loadReviewed)
   const [q, setQ] = useState('')
   const [caseId, setCaseId] = useState('')
@@ -43,7 +43,7 @@ export default function CaseDocuments() {
 
   const text = q.trim().toLowerCase()
   const shown = all
-    .filter((d) => !caseId || d.caseId === Number(caseId))
+    .filter((d) => !caseId || d.caseId === caseId)
     .filter((d) => !kind || d.kind === kind)
     .filter((d) => show === 'all' || (show === 'pending' ? !reviewed.includes(d.id) : reviewed.includes(d.id)))
     .filter((d) => !text || `${d.name} ${d.filedBy} ${d.caseNumber} ${d.caseTitle}`.toLowerCase().includes(text))

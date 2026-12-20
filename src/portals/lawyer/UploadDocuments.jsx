@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useLawyerData } from '../../context/LawyerDataContext'
+import { useCaseFile } from '../../context/CaseFileContext'
 
 const MAX_MB = 100
 const KEY = 'ls_documents'
@@ -29,7 +29,8 @@ const field = 'h-10 max-w-full rounded-md border border-slate-300 bg-white px-3 
 const btn = 'inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-md border border-teal-800 px-4 py-2 text-center text-sm font-semibold text-teal-800 hover:bg-teal-50 sm:w-auto'
 
 export default function UploadDocuments() {
-  const { cases } = useLawyerData()
+  const { lawyerCases } = useCaseFile()
+  const cases = lawyerCases()
   const [docs, setDocs] = useState(load)
   const [queue, setQueue] = useState([])
   const [errors, setErrors] = useState([])
@@ -68,7 +69,7 @@ export default function UploadDocuments() {
         sizeKb: Math.round(q.file.size / 1024),
         language,
         docType,
-        caseId: caseId ? Number(caseId) : null,
+        caseId: caseId || null,
         date,
         status: 'Processed',
       }))
@@ -99,8 +100,8 @@ export default function UploadDocuments() {
 
   return (
     <div className="max-w-5xl">
-      <h1 className="text-2xl font-bold">Upload Documents</h1>
-      <p className="mb-5 text-slate-600">Upload English and Urdu legal files: PDF, Word (DOCX), or scanned images (JPG, PNG).</p>
+      <h1 className="text-2xl font-bold">Research Uploads</h1>
+      <p className="mb-5 text-slate-600">Upload English and Urdu legal files for AI research: PDF, Word (DOCX), or scanned images (JPG, PNG). Files for the court go in the Documents tab of each case.</p>
 
       <div
         onDragOver={(e) => { e.preventDefault(); setOver(true) }}

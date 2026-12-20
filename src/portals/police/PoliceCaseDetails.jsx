@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ClipboardList, FileText } from 'lucide-react'
+import { ArrowLeft, FileText } from 'lucide-react'
 import { useCaseFile } from '../../context/CaseFileContext'
 import { Badge, Card, Empty, fmt, fmtDate } from '../casefile/ui'
 
@@ -35,10 +35,7 @@ export default function PoliceCaseDetails() {
 
       <Card title="Instructions for you">
         <p className="rounded-lg bg-teal-50 p-3 text-sm text-teal-900">{c.instructions}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Link to="/police/statements" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white"><ClipboardList size={16} />Add witness statement</Link>
-          <Link to="/police/reports" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700"><FileText size={16} />Add investigation report</Link>
-        </div>
+        <p className="mt-2 text-xs text-slate-600">Write statements and reports for this case from Witness Statements and Investigation Reports in the menu.</p>
       </Card>
 
       <Card title="Case references">
@@ -80,7 +77,7 @@ export default function PoliceCaseDetails() {
       </Card>
 
       {qs.length > 0 && (
-        <Card title="Clarifications" action="Reply" to="/police/clarifications">
+        <Card title="Clarifications from the court">
           <ul className="space-y-2">
             {qs.map((q) => (
               <li key={q.id} className="flex flex-wrap items-start justify-between gap-2 text-sm">

@@ -3,14 +3,14 @@ import { Link } from 'react-router-dom'
 import { Bookmark, BookmarkCheck, Search, Quote } from 'lucide-react'
 import { searchCases } from '../../services/api'
 import { useSaved } from '../../context/SavedContext'
-import { useJudgeData } from '../../context/JudgeDataContext'
+import { useJudgeCases } from './useJudgeCases'
 import Disclaimer from '../../components/Disclaimer'
 
 const field = 'h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm'
 
 export default function LegalResearch() {
   const { isSaved, toggle } = useSaved()
-  const { cases, addNote } = useJudgeData()
+  const { cases, addNote } = useJudgeCases()
   const [all, setAll] = useState(null)
   const [error, setError] = useState('')
   const [q, setQ] = useState('')
@@ -46,7 +46,7 @@ export default function LegalResearch() {
   }
 
   function cite(j) {
-    const target = cases.find((c) => c.id === Number(citeCase))
+    const target = cases.find((c) => c.id === citeCase)
     if (!target) return
     addNote(target.id, `Precedent noted: ${j.title}, ${j.citation} (${j.court}).`)
     setCiteFor(null)
