@@ -10,7 +10,9 @@ import LanguageToggle from '../components/LanguageToggle'
 import ThemeToggle from '../components/ThemeToggle'
 import LoginShowcase from '../components/auth/LoginShowcase'
 import FaceCapture from '../components/auth/FaceCapture'
-import { prepareLicenceFile } from '../components/auth/imageTools'
+import { prepareLicenceFile, shrinkImage } from '../components/auth/imageTools'
+import CardScan from '../components/auth/CardScan'
+import { sameName } from '../utils/cardScan'
 import { emailTaken, cnicTaken, registerUser, daysLeft } from '../data/accounts'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -58,7 +60,7 @@ export default function Signup() {
   const navigate = useNavigate()
   const [f, setF] = useState({
     role: 'client', name: '', cnic: '', email: '', phone: '', password: '', confirm: '',
-    council: COUNCILS[0], enrolment: '', expiry: '', licenceFile: null, selfie: null, agree: false,
+    council: COUNCILS[0], enrolment: '', expiry: '', licenceFile: null, selfie: null, agree: false, cnicCard: null, licenceName: '',
   })
   const [step, setStep] = useState(0)
   const [errors, setErrors] = useState({})
@@ -84,6 +86,7 @@ export default function Signup() {
       if (f.name.trim().length < 2) e.name = t('signup.errName', 'Enter your full name.')
       if (!CNIC.test(f.cnic)) e.cnic = 'Enter your 13-digit CNIC, for example 35202-1234567-1.'
       else if (cnicTaken(f.cnic)) e.cnic = 'An account with this CNIC already exists.'
+      else if (f.cnicCard?.expiry && daysLeft(f.cnicCard.expiry) < 1) e.cnic = 'Your CNIC has expired. Renew it with NADRA before signing up.'
       if (!EMAIL.test(f.email.trim())) e.email = t('signup.errEmail', 'Enter a valid email address.')
       else if (emailTaken(f.email)) e.email = t('signup.errTaken', 'An account with this email already exists.')
       if (!MOBILE.test(f.phone.trim())) e.phone = 'Enter a Pakistani mobile number, for example 0300-1234567.'
@@ -127,12 +130,38 @@ export default function Signup() {
       const user = registerUser({
         ...f,
         licence: isLawyer
-          ? { council: f.council, enrolment: f.enrolment.trim(), expiry: f.expiry, ...f.licenceFile }
+          ? { council: f.council, enrolment: f.enrolment.trim(), expiry: f.expiry, nameOnCard: f.licenceName || undefined, ...f.licenceFile }
           : undefined,
       })
       setUser(user, true)
       navigate(`/${user.role}`)
     }, 600)
+  }
+
+  // Details read from a CNIC photo. The person can still change every box.
+  async function useCnic(found, file) {
+    const photo = await shrinkImage(file, 900, 0.7).catch(() => null)
+    setF((prev) => ({
+      ...prev,
+      name: found.name || prev.name,
+      cnic: found.cnic || prev.cnic,
+      cnicCard: { father: found.father, dob: found.dob, expiry: found.expiry, photo },
+    }))
+    setErrors((prev) => ({ ...prev, name: undefined, cnic: undefined }))
+  }
+
+  // Details read from a licence card photo; the photo itself becomes the uploaded licence card.
+  async function useLicence(found, file) {
+    const prepared = await prepareLicenceFile(file).catch(() => null)
+    setF((prev) => ({
+      ...prev,
+      council: found.council || prev.council,
+      enrolment: found.enrolment || prev.enrolment,
+      expiry: found.expiry || prev.expiry,
+      licenceFile: prepared || prev.licenceFile,
+      licenceName: found.name || '',
+    }))
+    setErrors((prev) => ({ ...prev, enrolment: undefined, expiry: undefined, licenceFile: undefined }))
   }
 
   async function pickFile(e) {
@@ -218,6 +247,9 @@ export default function Signup() {
                 {roleCard('lawyer', Briefcase, "I'm an advocate", 'Needs Bar Council verification')}
               </div>
 
+              <CardScan kind="cnic" onUse={useCnic} />
+              {f.cnicCard && <p className="-mt-2 flex items-center gap-1.5 text-xs text-green-700"><Check size={14} />Details read from your CNIC. Check them below.</p>}
+
               <Field id="name" label={t('signup.name', 'Full name')} error={errors.name} icon={User}>
                 <input id="name" className={inner} value={f.name} onChange={set('name')} placeholder="As written on your CNIC" autoComplete="name" {...aria('name')} />
               </Field>
@@ -283,6 +315,10 @@ export default function Signup() {
 
           {step === 3 && (
             <>
+              <CardScan kind="licence" councils={COUNCILS} onUse={useLicence} />
+              {f.licenceName && !sameName(f.licenceName, f.name) && (
+                <p role="alert" className="-mt-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">{`The name on the licence card (${f.licenceName}) does not match the name you entered (${f.name}). Check both; the admin will compare them.`}</p>
+              )}
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="council" className="text-[13px] text-slate-700">Bar Council</label>
                 <div className={`${box} border-[#DAD5C9]`}>

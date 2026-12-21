@@ -2060,6 +2060,31 @@ export const phrases = {
   "Print": "پرنٹ کریں",
   // Added 20 Dec 2026: investigation, applications, hearing record, vakalatnama, more time
   // Added 20 Dec 2026: investigation, applications, hearing record, vakalatnama, more time
+  // Added 20 Dec 2026: investigation, applications, hearing record, vakalatnama, more time
+  "Scan your CNIC": "اپنا شناختی کارڈ اسکین کریں",
+  "Scan your licence card": "اپنا لائسنس کارڈ اسکین کریں",
+  "Upload a photo": "تصویر اپ لوڈ کریں",
+  "Use the front of your CNIC.": "شناختی کارڈ کا سامنے والا حصہ استعمال کریں۔",
+  "Use the side with your name and enrolment number.": "وہ حصہ استعمال کریں جس پر آپ کا نام اور انرولمنٹ نمبر ہے۔",
+  "The photo is read on your device. You check every detail before it is used.": "تصویر آپ کے آلے پر ہی پڑھی جاتی ہے۔ استعمال سے پہلے آپ ہر تفصیل جانچتے ہیں۔",
+  "Getting the card reader ready…": "کارڈ ریڈر تیار ہو رہا ہے…",
+  "The first scan takes a little longer while the reader downloads.": "پہلی اسکین میں کچھ زیادہ وقت لگتا ہے کیونکہ ریڈر ڈاؤن لوڈ ہوتا ہے۔",
+  "Check these details:": "یہ تفصیلات جانچیں:",
+  "Father’s name": "والد کا نام",
+  "CNIC number": "شناختی کارڈ نمبر",
+  "Date of birth": "تاریخ پیدائش",
+  "CNIC valid until": "شناختی کارڈ کی میعاد",
+  "Licence valid until": "لائسنس کی میعاد",
+  "Enrolment / licence number": "انرولمنٹ / لائسنس نمبر",
+  "Try another photo": "دوسری تصویر آزمائیں",
+  "Use these details": "یہ تفصیلات استعمال کریں",
+  "Type by hand": "خود لکھیں",
+  "Use a photo (JPG or PNG) of the card.": "کارڈ کی تصویر (JPG یا PNG) استعمال کریں۔",
+  "The card reader could not start. Check your internet connection, or type the details by hand.": "کارڈ ریڈر شروع نہیں ہو سکا۔ انٹرنیٹ کنکشن چیک کریں، یا تفصیلات خود لکھیں۔",
+  "Nothing could be read from this photo. Try a sharper photo in better light, or type the details by hand.": "اس تصویر سے کچھ نہیں پڑھا جا سکا۔ بہتر روشنی میں صاف تصویر آزمائیں، یا تفصیلات خود لکھیں۔",
+  "Details read from your CNIC. Check them below.": "تفصیلات آپ کے شناختی کارڈ سے پڑھی گئیں۔ نیچے جانچ لیں۔",
+  "Your CNIC has expired. Renew it with NADRA before signing up.": "آپ کے شناختی کارڈ کی میعاد ختم ہو چکی ہے۔ سائن اپ سے پہلے نادرا سے تجدید کرائیں۔",
+  "Some details were read from card photos. Compare them with the pictures.": "کچھ تفصیلات کارڈ کی تصاویر سے پڑھی گئیں۔ انہیں تصاویر سے ملائیں۔",
 }
 
 // Sentences with changing parts. {0} {1} = any words, {#0} {#1} = numbers only, {s} = an optional plural "s".
@@ -2487,4 +2512,12 @@ export const patterns = {
   "Evidence to send to the lab ({#0})": "لیب کو بھیجنے کے لیے ثبوت ({#0})",
   // Added 20 Dec 2026
   "Court order: send evidence to the lab: {0}": "عدالتی حکم: ثبوت لیب کو بھیجیں: {0}",
+  // Added 20 Dec 2026
+  "Scan your CNIC to fill this in": "یہ بھرنے کے لیے اپنا شناختی کارڈ اسکین کریں",
+  "Scan your licence card to fill this in": "یہ بھرنے کے لیے اپنا لائسنس کارڈ اسکین کریں",
+  "Reading the card… {#0}%": "کارڈ پڑھا جا رہا ہے… {#0}%",
+  "Could not read: {0}. Type it in the form.": "نہیں پڑھا جا سکا: {0}۔ اسے فارم میں لکھیں۔",
+  "Could not read: {0}. Type them in the form.": "نہیں پڑھا جا سکا: {0}۔ انہیں فارم میں لکھیں۔",
+  "Name on the licence card reads “{0}”. Check it matches.": "لائسنس کارڈ پر نام ”{0}“ لکھا ہے۔ جانچیں کہ یہ ملتا ہے۔",
+  "The name on the licence card ({0}) does not match the name you entered ({1}). Check both; the admin will compare them.": "لائسنس کارڈ پر نام ({0}) آپ کے درج کردہ نام ({1}) سے نہیں ملتا۔ دونوں جانچیں؛ ایڈمن ان کا موازنہ کرے گا۔",
 }

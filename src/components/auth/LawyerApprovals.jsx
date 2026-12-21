@@ -59,6 +59,7 @@ export default function LawyerApprovals() {
                   {u.licence?.fileName || 'No file'}
                 </a>
               )}
+              {u.cnicCard?.photo && <img src={u.cnicCard.photo} alt={`CNIC of ${u.name}`} className="h-24 w-36 rounded-md border object-cover" />}
             </div>
 
             <div className="min-w-0 flex-1 text-sm">
@@ -74,7 +75,13 @@ export default function LawyerApprovals() {
                 <dt>CNIC</dt><dd dir="ltr">{maskCnic(u.cnic)}</dd>
                 <dt>Licence</dt><dd>{u.licence?.council} · <span dir="ltr">{u.licence?.enrolment}</span></dd>
                 <dt>Valid until</dt><dd>{fmt(u.licence?.expiry)}</dd>
+                {u.cnicCard?.father && <><dt>Father’s name</dt><dd>{u.cnicCard.father}</dd></>}
+                {u.cnicCard?.expiry && <><dt>CNIC valid until</dt><dd>{fmt(u.cnicCard.expiry)}</dd></>}
               </dl>
+              {(u.cnicCard || u.licence?.nameOnCard) && <p className="mt-1.5 text-xs text-slate-500">Some details were read from card photos. Compare them with the pictures.</p>}
+              {u.licence?.nameOnCard && u.licence.nameOnCard.toLowerCase() !== u.name.toLowerCase() && (
+                <p className="mt-1.5 rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-900">{`Name on the licence card reads “${u.licence.nameOnCard}”. Check it matches.`}</p>
+              )}
               {u.state === 'rejected' && u.rejectReason && <p className="mt-2 text-xs text-red-700">Rejected: {u.rejectReason}</p>}
             </div>
 

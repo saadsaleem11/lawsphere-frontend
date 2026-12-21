@@ -86,7 +86,7 @@ export function accountStatus(user) {
 
 // Demo only: the password, CNIC and photos are stored in this browser.
 // The real backend must hash passwords and keep personal data encrypted on the server.
-export function registerUser({ name, email, phone, password, role, cnic, selfie, licence }) {
+export function registerUser({ name, email, phone, password, role, cnic, selfie, licence, cnicCard }) {
   const user = {
     id: Date.now(),
     name: name.trim(),
@@ -96,6 +96,8 @@ export function registerUser({ name, email, phone, password, role, cnic, selfie,
     password,
     role,
     selfie: selfie || null,
+    // Read from a CNIC photo at sign-up, when the person scanned one.
+    cnicCard: cnicCard || null,
     verified: { email: true, phone: true, face: !!selfie },
     createdAt: new Date().toISOString(),
     status: role === 'lawyer' ? 'pending' : 'active',
@@ -104,7 +106,7 @@ export function registerUser({ name, email, phone, password, role, cnic, selfie,
 
   if (!write([...read(), user])) {
     // Browser storage is full: keep the account without the pictures.
-    write([...read(), { ...user, selfie: null, licence: user.licence && { ...user.licence, file: null } }])
+    write([...read(), { ...user, selfie: null, cnicCard: user.cnicCard && { ...user.cnicCard, photo: null }, licence: user.licence && { ...user.licence, file: null } }])
   }
   return user
 }
