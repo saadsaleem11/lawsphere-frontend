@@ -24,8 +24,12 @@ const COUNCILS = [
   'Khyber Pakhtunkhwa Bar Council',
   'Balochistan Bar Council',
   'Islamabad Bar Council',
+  'Azad Jammu & Kashmir Bar Council',
+  'Gilgit-Baltistan Bar Council',
   'Pakistan Bar Council',
 ]
+// Which courts an advocate may appear in, as printed on the licence card.
+const LEVELS = ['Lower Courts', 'High Court', 'Supreme Court']
 
 const box =
   'flex h-12 items-center gap-2.5 rounded-lg border bg-white px-3.5 text-slate-500 transition focus-within:border-[#C9A45C] focus-within:ring-4 focus-within:ring-[#C9A45C]/15 hover:border-[#C9A45C]'
@@ -60,7 +64,7 @@ export default function Signup() {
   const navigate = useNavigate()
   const [f, setF] = useState({
     role: 'client', name: '', cnic: '', email: '', phone: '', password: '', confirm: '',
-    council: COUNCILS[0], enrolment: '', expiry: '', licenceFile: null, selfie: null, agree: false, cnicCard: null, licenceName: '',
+    council: COUNCILS[0], enrolment: '', expiry: '', level: LEVELS[0], enrolledOn: '', barAssociation: '', licenceCard: null, licenceFile: null, selfie: null, agree: false, cnicCard: null, licenceName: '',
   })
   const [step, setStep] = useState(0)
   const [errors, setErrors] = useState({})
@@ -105,6 +109,7 @@ export default function Signup() {
       if (!f.expiry) e.expiry = 'Enter the expiry date shown on your licence card.'
       else if (daysLeft(f.expiry) < 1) e.expiry = 'This licence has expired. Renew it before applying.'
       if (!f.licenceFile) e.licenceFile = 'Upload a photo or PDF of your licence card.'
+      if (f.enrolledOn && f.enrolledOn > today) e.enrolledOn = 'The date of enrolment cannot be in the future.'
     }
     if (last && !f.agree) e.agree = t('signup.errAgree', 'Please agree to continue.')
     return e
@@ -130,7 +135,12 @@ export default function Signup() {
       const user = registerUser({
         ...f,
         licence: isLawyer
-          ? { council: f.council, enrolment: f.enrolment.trim(), expiry: f.expiry, nameOnCard: f.licenceName || undefined, ...f.licenceFile }
+          ? {
+            council: f.council, enrolment: f.enrolment.trim(), expiry: f.expiry, level: f.level,
+            enrolledOn: f.enrolledOn || undefined, barAssociation: f.barAssociation.trim() || undefined,
+            hcDate: f.licenceCard?.hcDate || undefined, fatherOnCard: f.licenceCard?.father || undefined,
+            nameOnCard: f.licenceName || undefined, cnicOnCard: f.licenceCard?.cnic || undefined, ...f.licenceFile,
+          }
           : undefined,
       })
       setUser(user, true)
@@ -151,17 +161,24 @@ export default function Signup() {
   }
 
   // Details read from a licence card photo; the photo itself becomes the uploaded licence card.
+  // Name and CNIC are filled from the licence only when they are still empty.
   async function useLicence(found, file) {
     const prepared = await prepareLicenceFile(file).catch(() => null)
     setF((prev) => ({
       ...prev,
+      name: prev.name || found.name || '',
+      cnic: prev.cnic || found.cnic || '',
       council: found.council || prev.council,
       enrolment: found.enrolment || prev.enrolment,
       expiry: found.expiry || prev.expiry,
+      level: found.level || prev.level,
+      enrolledOn: found.enrolledOn || prev.enrolledOn,
+      barAssociation: found.barAssociation || prev.barAssociation,
       licenceFile: prepared || prev.licenceFile,
       licenceName: found.name || '',
+      licenceCard: { cnic: found.cnic, father: found.father, hcDate: found.hcDate },
     }))
-    setErrors((prev) => ({ ...prev, enrolment: undefined, expiry: undefined, licenceFile: undefined }))
+    setErrors((prev) => ({ ...prev, enrolment: undefined, expiry: undefined, licenceFile: undefined, name: undefined, cnic: undefined }))
   }
 
   async function pickFile(e) {
@@ -238,7 +255,7 @@ export default function Signup() {
               </li>
             ))}
           </ol>
-          <p className="-mt-1 text-sm text-slate-500">Step {step + 1} of {steps.length}: {steps[step]}</p>
+          <p className="-mt-1 text-sm text-slate-500">{`Step ${step + 1} of ${steps.length}: ${steps[step]}`}</p>
 
           {step === 0 && (
             <>
@@ -247,8 +264,15 @@ export default function Signup() {
                 {roleCard('lawyer', Briefcase, "I'm an advocate", 'Needs Bar Council verification')}
               </div>
 
-              <CardScan kind="cnic" onUse={useCnic} />
-              {f.cnicCard && <p className="-mt-2 flex items-center gap-1.5 text-xs text-green-700"><Check size={14} />Details read from your CNIC. Check them below.</p>}
+              <div className={`grid gap-2 ${isLawyer ? 'sm:grid-cols-2' : ''}`}>
+                <CardScan kind="cnic" onUse={useCnic} done={!!f.cnicCard} />
+                {isLawyer && <CardScan kind="licence" councils={COUNCILS} onUse={useLicence} done={!!f.licenceCard} />}
+              </div>
+              <p className="-mt-2 text-xs text-slate-500">
+                {f.cnicCard || f.licenceCard
+                  ? 'Details were read from your card. Check every box below; you can change any of them.'
+                  : isLawyer ? 'Scan your CNIC and your Bar Council licence card to fill the form, or type the details yourself.' : 'Scan your CNIC to fill the form, or type the details yourself.'}
+              </p>
 
               <Field id="name" label={t('signup.name', 'Full name')} error={errors.name} icon={User}>
                 <input id="name" className={inner} value={f.name} onChange={set('name')} placeholder="As written on your CNIC" autoComplete="name" {...aria('name')} />
@@ -315,7 +339,12 @@ export default function Signup() {
 
           {step === 3 && (
             <>
-              <CardScan kind="licence" councils={COUNCILS} onUse={useLicence} />
+              <p className="text-sm text-slate-600">
+                {f.licenceCard ? 'These details were read from your licence card. Check them against the card.' : 'Type the details exactly as they are printed on your Bar Council licence card.'}
+              </p>
+              {f.licenceCard?.cnic && f.licenceCard.cnic !== f.cnic && (
+                <p role="alert" className="-mt-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">{`The CNIC on the licence card (${f.licenceCard.cnic}) does not match the CNIC you entered (${f.cnic}). Check both; the admin will compare them.`}</p>
+              )}
               {f.licenceName && !sameName(f.licenceName, f.name) && (
                 <p role="alert" className="-mt-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">{`The name on the licence card (${f.licenceName}) does not match the name you entered (${f.name}). Check both; the admin will compare them.`}</p>
               )}
@@ -330,12 +359,29 @@ export default function Signup() {
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field id="enrolment" label="Enrolment / licence number" error={errors.enrolment} icon={CreditCard}>
-                  <input id="enrolment" dir="ltr" className={`${inner} text-start`} value={f.enrolment} onChange={set('enrolment')} placeholder="PBC-LHR-12345" {...aria('enrolment')} />
+                  <input id="enrolment" dir="ltr" className={`${inner} text-start`} value={f.enrolment} onChange={set('enrolment')} placeholder="LHR/12345/2016" {...aria('enrolment')} />
                 </Field>
                 <Field id="expiry" label="Licence valid until" error={errors.expiry} icon={CalendarDays}>
                   <input id="expiry" type="date" min={today} className={inner} value={f.expiry} onChange={set('expiry')} {...aria('expiry')} />
                 </Field>
               </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="level" className="text-[13px] text-slate-700">Advocate of</label>
+                  <div className={`${box} border-[#DAD5C9]`}>
+                    <Briefcase size={17} />
+                    <select id="level" className={`${inner} cursor-pointer`} value={f.level} onChange={set('level')}>
+                      {LEVELS.map((c) => <option key={c}>{c}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <Field id="enrolledOn" label="Date of enrolment (optional)" error={errors.enrolledOn} icon={CalendarDays}>
+                  <input id="enrolledOn" type="date" max={today} className={inner} value={f.enrolledOn} onChange={set('enrolledOn')} {...aria('enrolledOn')} />
+                </Field>
+              </div>
+              <Field id="barAssociation" label="Bar Association (optional)" icon={Building2}>
+                <input id="barAssociation" className={inner} value={f.barAssociation} onChange={set('barAssociation')} placeholder="District Bar Association Lahore" />
+              </Field>
               <div className="flex flex-col gap-1.5">
                 <span className="text-[13px] text-slate-700">Licence card</span>
                 <label className={`flex min-h-[64px] cursor-pointer items-center justify-center gap-2 rounded-lg border-[1.5px] border-dashed bg-white px-3 text-sm transition hover:bg-[#FBF6EA] ${errors.licenceFile ? 'border-red-400' : 'border-[#C9A45C]'} text-[#9C7A33]`}>

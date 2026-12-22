@@ -2087,6 +2087,46 @@ export const phrases = {
   "Some details were read from card photos. Compare them with the pictures.": "کچھ تفصیلات کارڈ کی تصاویر سے پڑھی گئیں۔ انہیں تصاویر سے ملائیں۔",
   // Added 20 Dec 2026: investigation, applications, hearing record, vakalatnama, more time
   "Use the front of your smart CNIC, the side with the English text.": "اپنے اسمارٹ شناختی کارڈ کا سامنے والا حصہ استعمال کریں، جس پر انگریزی لکھی ہے۔",
+  // Added 22 Dec 2026: Bar Council licence card at sign-up
+  "Scan your Bar Council licence card": "اپنا بار کونسل لائسنس کارڈ اسکین کریں",
+  "CNIC read": "شناختی کارڈ پڑھ لیا گیا",
+  "Licence card read": "لائسنس کارڈ پڑھ لیا گیا",
+  "CNIC on the card": "کارڈ پر شناختی کارڈ نمبر",
+  "Licence / enrolment number": "لائسنس / انرولمنٹ نمبر",
+  "Advocate of": "ایڈووکیٹ برائے",
+  "Date of enrolment": "انرولمنٹ کی تاریخ",
+  "High Court enrolment": "ہائی کورٹ انرولمنٹ",
+  "Bar Association": "بار ایسوسی ایشن",
+  "Lower Courts": "ماتحت عدالتیں",
+  "High Court": "ہائی کورٹ",
+  "Date of enrolment (optional)": "انرولمنٹ کی تاریخ (اختیاری)",
+  "Bar Association (optional)": "بار ایسوسی ایشن (اختیاری)",
+  "The date of enrolment cannot be in the future.": "انرولمنٹ کی تاریخ مستقبل کی نہیں ہو سکتی۔",
+  "Enrolled on": "انرولمنٹ کی تاریخ",
+  "Use the front of your Bar Council card, the side with your name, licence number and “Valid upto” date.": "اپنے بار کونسل کارڈ کا سامنے والا رخ استعمال کریں، جس پر آپ کا نام، لائسنس نمبر اور ”ویلڈ اپ ٹو“ تاریخ ہو۔",
+  "Details were read from your card. Check every box below; you can change any of them.": "تفصیلات آپ کے کارڈ سے پڑھی گئیں۔ نیچے ہر خانہ جانچیں؛ آپ کوئی بھی تبدیل کر سکتے ہیں۔",
+  "Scan your CNIC and your Bar Council licence card to fill the form, or type the details yourself.": "فارم بھرنے کے لیے اپنا شناختی کارڈ اور بار کونسل لائسنس کارڈ اسکین کریں، یا تفصیلات خود لکھیں۔",
+  "Scan your CNIC to fill the form, or type the details yourself.": "فارم بھرنے کے لیے اپنا شناختی کارڈ اسکین کریں، یا تفصیلات خود لکھیں۔",
+  "These details were read from your licence card. Check them against the card.": "یہ تفصیلات آپ کے لائسنس کارڈ سے پڑھی گئیں۔ انہیں کارڈ سے ملا کر جانچیں۔",
+  "Type the details exactly as they are printed on your Bar Council licence card.": "تفصیلات بالکل ویسے لکھیں جیسے آپ کے بار کونسل لائسنس کارڈ پر چھپی ہیں۔",
+  // Added 22 Dec 2026: sign-up page labels
+  "Your details": "آپ کی تفصیلات",
+  "Verify phone and email": "فون اور ای میل کی تصدیق",
+  "Face verification": "چہرے کی تصدیق",
+  "Bar Council licence": "بار کونسل لائسنس",
+  "I need legal help": "مجھے قانونی مدد چاہیے",
+  "Client account, opens straight away": "کلائنٹ اکاؤنٹ، فوراً کھل جاتا ہے",
+  "I'm an advocate": "میں ایڈووکیٹ ہوں",
+  "Needs Bar Council verification": "بار کونسل کی تصدیق درکار ہے",
+  "Mobile number": "موبائل نمبر",
+  "Judges, police and forensic staff: your account is created by your department.": "ججز، پولیس اور فرانزک عملہ: آپ کا اکاؤنٹ آپ کا محکمہ بناتا ہے۔",
+  "As written on your CNIC": "جیسا آپ کے شناختی کارڈ پر لکھا ہے",
+  "Continue": "جاری رکھیں",
+  "Back": "واپس",
+  "Submit for verification": "تصدیق کے لیے جمع کریں",
+  "Licence card": "لائسنس کارڈ",
+  "Bar Council": "بار کونسل",
+  "Your account will be reviewed by the LawSphere admin. You can sign in, but your cases open only after approval.": "آپ کا اکاؤنٹ لا اسفیئر ایڈمن جانچے گا۔ آپ سائن اِن کر سکتے ہیں، لیکن آپ کے کیسز منظوری کے بعد ہی کھلیں گے۔",
 }
 
 // Sentences with changing parts. {0} {1} = any words, {#0} {#1} = numbers only, {s} = an optional plural "s".
@@ -2522,5 +2562,9 @@ export const patterns = {
   "Could not read: {0}. Type them in the form.": "نہیں پڑھا جا سکا: {0}۔ انہیں فارم میں لکھیں۔",
   "Name on the licence card reads “{0}”. Check it matches.": "لائسنس کارڈ پر نام ”{0}“ لکھا ہے۔ جانچیں کہ یہ ملتا ہے۔",
   "The name on the licence card ({0}) does not match the name you entered ({1}). Check both; the admin will compare them.": "لائسنس کارڈ پر نام ({0}) آپ کے درج کردہ نام ({1}) سے نہیں ملتا۔ دونوں جانچیں؛ ایڈمن ان کا موازنہ کرے گا۔",
+  // Added 20 Dec 2026
+  // Added 22 Dec 2026
+  "The CNIC on the licence card ({0}) does not match the CNIC you entered ({1}). Check both; the admin will compare them.": "لائسنس کارڈ پر شناختی کارڈ نمبر ({0}) آپ کے درج کردہ نمبر ({1}) سے نہیں ملتا۔ دونوں جانچیں؛ ایڈمن ان کا موازنہ کرے گا۔",
+  "CNIC on the licence card reads {0}, not {1}. Check it matches.": "لائسنس کارڈ پر شناختی کارڈ نمبر {0} لکھا ہے، {1} نہیں۔ جانچیں کہ یہ ملتا ہے۔",
   // Added 20 Dec 2026
 }

@@ -6,13 +6,16 @@ const fmt = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString('en-G
 
 const FIELDS = {
   cnic: [['name', 'Name'], ['father', 'Father’s name'], ['cnic', 'CNIC number'], ['dob', 'Date of birth', fmt], ['expiry', 'CNIC valid until', fmt]],
-  licence: [['name', 'Name'], ['council', 'Bar Council'], ['enrolment', 'Enrolment / licence number'], ['expiry', 'Licence valid until', fmt]],
+  licence: [['name', 'Name'], ['father', 'Father’s name'], ['cnic', 'CNIC on the card'], ['council', 'Bar Council'], ['enrolment', 'Licence / enrolment number'],
+    ['level', 'Advocate of'], ['enrolledOn', 'Date of enrolment', fmt], ['hcDate', 'High Court enrolment', fmt], ['barAssociation', 'Bar Association'], ['expiry', 'Licence valid until', fmt]],
 }
+// Details every card should show; the rest differ from one Bar Council's card to another.
+const NEED = { cnic: ['name', 'father', 'cnic', 'dob', 'expiry'], licence: ['name', 'council', 'enrolment', 'expiry'] }
 
 // "Scan your card": take or upload a photo of a CNIC or licence card. The text is read in the browser,
 // the details found are shown for checking, and "Use these details" fills the form.
 // Typing by hand always stays possible.
-export default function CardScan({ kind, councils, onUse }) {
+export default function CardScan({ kind, councils, onUse, done }) {
   const [open, setOpen] = useState(false)
   const [phase, setPhase] = useState('pick') // pick | reading | done | failed
   const [pct, setPct] = useState(0)
@@ -21,7 +24,7 @@ export default function CardScan({ kind, councils, onUse }) {
   const [found, setFound] = useState({})
   const cam = useRef(null)
   const up = useRef(null)
-  const title = kind === 'cnic' ? 'Scan your CNIC' : 'Scan your licence card'
+  const title = kind === 'cnic' ? 'Scan your CNIC' : 'Scan your Bar Council licence card'
 
   useEffect(() => () => photo && URL.revokeObjectURL(photo), [photo])
 
@@ -42,13 +45,13 @@ export default function CardScan({ kind, councils, onUse }) {
   }
 
   const got = FIELDS[kind].filter(([k]) => found[k])
-  const missing = FIELDS[kind].filter(([k]) => !found[k])
+  const missing = FIELDS[kind].filter(([k]) => NEED[kind].includes(k) && !found[k])
 
   return (
     <>
       <button type="button" onClick={() => { reset(); setOpen(true) }}
         className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-lg border-[1.5px] border-dashed border-[#C9A45C] bg-[#FBF6EA] px-3 text-sm font-medium text-[#7A5E22] transition hover:bg-[#F6EDD6]">
-        <CreditCard size={18} />{`${title} to fill this in`}
+        {done ? <Check size={18} className="text-emerald-700" /> : <CreditCard size={18} />}{done ? (kind === 'cnic' ? 'CNIC read' : 'Licence card read') : title}
       </button>
 
       {open && (
@@ -61,7 +64,7 @@ export default function CardScan({ kind, councils, onUse }) {
 
             {phase === 'pick' && (
               <>
-                <p className="mb-4 text-sm text-slate-600">{kind === 'cnic' ? 'Use the front of your smart CNIC, the side with the English text.' : 'Use the side with your name and enrolment number.'} Lay it flat in good light, fill the frame, and avoid glare.</p>
+                <p className="mb-4 text-sm text-slate-600">{kind === 'cnic' ? 'Use the front of your smart CNIC, the side with the English text.' : 'Use the front of your Bar Council card, the side with your name, licence number and “Valid upto” date.'} Lay it flat in good light, fill the frame, and avoid glare.</p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <button type="button" onClick={() => cam.current?.click()} className="flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold hover:border-[#C9A45C]"><Camera size={24} className="text-[#9C7A33]" />Take a photo</button>
                   <button type="button" onClick={() => up.current?.click()} className="flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold hover:border-[#C9A45C]"><Upload size={24} className="text-[#9C7A33]" />Upload a photo</button>
