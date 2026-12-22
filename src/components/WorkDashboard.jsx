@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ChevronRight, CheckCircle2 } from 'lucide-react'
+import StatTile from './StatTile'
 
 const greeting = () => {
   const h = new Date().getHours()
@@ -26,13 +27,7 @@ export default function WorkDashboard({ name, stats, todo, side, note }) {
       </section>
 
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4">
-            <span className={`mb-2 flex h-9 w-9 items-center justify-center rounded-lg ${s.tone}`}><s.icon size={18} /></span>
-            <div className="text-2xl font-semibold">{s.n}</div>
-            <div className="text-sm text-slate-600">{s.label}</div>
-          </div>
-        ))}
+        {stats.map((s) => <StatTile key={s.label} {...s} />)}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">

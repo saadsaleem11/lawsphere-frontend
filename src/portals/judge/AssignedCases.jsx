@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Search, Briefcase } from 'lucide-react'
 import { useCaseFile } from '../../context/CaseFileContext'
 import CaseTracker, { StageBadge } from '../../components/CaseTracker'
@@ -10,7 +10,9 @@ const FILTERS = { All: () => true, 'In hearing': (c) => ['Registered', 'Hearing'
 // Cases the court registry has allocated to this judge.
 export default function AssignedCases() {
   const cf = useCaseFile()
-  const [filter, setFilter] = useState('All')
+  const [params] = useSearchParams()
+  // A dashboard number can open this list already filtered (?filter=Drafts).
+  const [filter, setFilter] = useState(FILTERS[params.get('filter')] ? params.get('filter') : 'All')
   const [q, setQ] = useState('')
   const cases = cf.judgeCases()
   const court = (c) => c.links.filter((l) => l.kind === 'Court').map((l) => l.number).join(', ')

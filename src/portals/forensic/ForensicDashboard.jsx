@@ -26,10 +26,10 @@ export default function ForensicDashboard() {
   ]
 
   const stats = [
-    { label: 'Active requests', n: active.length, icon: Inbox, tone: 'bg-[#F4E9CF] text-[#9C7A33]' },
-    { label: 'Evidence awaiting receipt', n: pendingEv.length, icon: ArrowLeftRight, tone: 'bg-indigo-50 text-indigo-800' },
-    { label: 'In examination', n: reqs.filter((r) => r.status === 'In examination').length, icon: Microscope, tone: 'bg-emerald-50 text-emerald-800' },
-    { label: 'Open clarifications', n: openQ.length, icon: MessageSquare, tone: 'bg-red-50 text-red-700' },
+    { label: 'Active requests', n: active.length, icon: Inbox, tone: 'bg-[#F4E9CF] text-[#9C7A33]', to: '/forensic/requests' },
+    { label: 'Evidence awaiting receipt', n: pendingEv.length, icon: ArrowLeftRight, tone: 'bg-indigo-50 text-indigo-800', to: '/forensic/custody' },
+    { label: 'In examination', n: reqs.filter((r) => r.status === 'In examination').length, icon: Microscope, tone: 'bg-emerald-50 text-emerald-800', to: '/forensic/findings' },
+    { label: 'Open clarifications', n: openQ.length, icon: MessageSquare, tone: 'bg-red-50 text-red-700', to: '/forensic/clarifications' },
   ]
 
   const side = (

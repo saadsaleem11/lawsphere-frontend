@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Plus, Briefcase, Search, FileText } from 'lucide-react'
 import { useCaseFile, CASE_TYPES, COURT_FOR_TYPE } from '../../context/CaseFileContext'
 import CourtSelect from '../../components/CourtSelect'
@@ -15,7 +15,9 @@ export default function MyCases() {
   const cf = useCaseFile()
   const { clients } = useLawyerData()
   const navigate = useNavigate()
-  const [filter, setFilter] = useState('All')
+  const [params] = useSearchParams()
+  // A dashboard number can open this list already filtered (?filter=Drafts).
+  const [filter, setFilter] = useState(FILTERS[params.get('filter')] ? params.get('filter') : 'All')
   const [q, setQ] = useState('')
   const [adding, setAdding] = useState(false)
   const [f, setF] = useState({ title: '', client: '', type: 'Civil', court: COURT_FOR_TYPE.Civil })

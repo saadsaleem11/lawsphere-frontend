@@ -42,15 +42,24 @@ function prepare(file) {
   })
 }
 
-// Returns the text on the card. onProgress gets a number from 0 to 100.
-export async function readCardText(file, onProgress = () => {}) {
+// Reads one card and returns the details found. onProgress gets a number from 0 to 100.
+// First pass reads the card as a page. If the name or number is still missing, a second pass reads it as
+// scattered text (better for tilted or busy cards) and fills only the gaps.
+export async function readCard(file, kind, councils = [], onProgress = () => {}) {
   const [T, canvas] = await Promise.all([loadReader(), prepare(file)])
+  let pass = 0
   const worker = await T.createWorker('eng', 1, {
-    logger: (m) => { if (m.status === 'recognizing text') onProgress(Math.round(m.progress * 100)) },
+    logger: (m) => { if (m.status === 'recognizing text') onProgress(Math.round((pass === 0 ? 0 : 50) + m.progress * (pass === 0 ? 100 : 50))) },
   })
+  const parse = (text) => (kind === 'cnic' ? parseCnic(text) : parseLicence(text, councils))
   try {
-    const { data } = await worker.recognize(canvas)
-    return data.text || ''
+    const first = parse((await worker.recognize(canvas)).data.text || '')
+    const key = kind === 'cnic' ? ['name', 'cnic'] : ['enrolment', 'expiry']
+    if (key.every((k) => first[k])) return first
+    pass = 1
+    await worker.setParameters({ tessedit_pageseg_mode: '11' })
+    const second = parse((await worker.recognize(canvas)).data.text || '')
+    return Object.fromEntries(Object.keys(first).map((k) => [k, first[k] || second[k] || '']))
   } finally {
     worker.terminate()
   }
@@ -79,13 +88,54 @@ function datesIn(text) {
   return out
 }
 
-// A person's name: letters and spaces only, 2–4 words, not a label printed on the card.
-const LABELS = /pakistan|national|identity|card|republic|islamic|gender|country|stay|birth|issue|expiry|signature|holder|number|father|husband|name|council|bar|advocate|licen|enrol|valid|date|member|high court|lower court|government|nadra|male|female/i
+// Words printed on cards as labels. Matched as WHOLE words only, so names such as Babar, Akbar or
+// Nadra Bibi are never mistaken for labels ("bar", "nadra").
+const LABEL_WORDS = new Set(('pakistan national identity card republic islamic gender country stay birth issue expiry ' +
+  'signature holder number father husband name council bar advocate licence license enrolment enrollment valid date ' +
+  'member court government male female upto validity secretary high lower district punjab sindh balochistan ' +
+  'khyber pakhtunkhwa islamabad of the for and identity').split(' '))
+
+// Common words in Pakistani names. A line made of these is very likely the person's name.
+const NAME_WORDS = new Set(('muhammad mohammad muhammed ali ahmed ahmad khan hassan hussain husain bibi begum fatima ayesha aisha ' +
+  'zainab maryam sana iqbal akbar babar azam asif imran usman umar omer omar bilal hamza saad zeeshan faisal kashif tariq raza ' +
+  'riaz shah butt malik chaudhry chaudhary qureshi sheikh shaikh siddiqui javed jawad noor nadia naveed waqas waseem nasir ' +
+  'abdul rehman rahman ghulam rasool akhtar aslam yousaf yusuf ibrahim ismail khalid arshad sajid rashid hamid zahid saeed ' +
+  'mahmood mehmood nawaz sharif kamran adnan farhan irfan rizwan salman sultan haider abbas zafar anwar shahid amjad ' +
+  'mumtaz parveen shabana rubina nasreen kausar kulsoom amna hira mehwish samina saima uzma huma kiran nida sadia ' +
+  'mian rana jutt gill bhatti awan niazi khattak afridi baloch memon ansari hashmi naqvi rizvi zaidi jafri gillani').split(' '))
+
+// Letters in a line that look like a name: 2–5 words of letters, none of them a card label.
+// Stray one- and two-letter bits at either end (reading noise) are dropped first.
 function cleanName(s) {
-  const v = (s || '').replace(/[^A-Za-z .'-]/g, ' ').replace(/\s+/g, ' ').trim()
-  const words = v.split(' ').filter((w) => w.length > 1 || /^[A-Z]$/.test(w))
-  if (words.length < 2 || words.length > 5 || LABELS.test(v)) return ''
-  return words.map((w) => (w.length > 1 ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w)).join(' ')
+  let words = (s || '').replace(/[^A-Za-z .'-]/g, ' ').replace(/[.'-]+(\s|$)/g, ' ').split(/\s+/).filter(Boolean)
+  while (words.length && words[0].length < 3 && !NAME_WORDS.has(words[0].toLowerCase())) words.shift()
+  while (words.length && words[words.length - 1].length < 3 && !NAME_WORDS.has(words[words.length - 1].toLowerCase())) words.pop()
+  if (words.length < 2 || words.length > 5) return ''
+  if (words.some((w) => LABEL_WORDS.has(w.toLowerCase()))) return ''
+  if (words.filter((w) => w.length >= 3 && /[aeiouy]/i.test(w)).length < 2) return ''
+  return words.map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ')
+}
+
+// How much a cleaned line looks like a real name: known name words count most.
+function nameScore(n) {
+  if (!n) return -1
+  const words = n.toLowerCase().split(' ')
+  const known = words.filter((w) => NAME_WORDS.has(w)).length
+  return known * 3 + (known === words.length ? 2 : 0) - words.filter((w) => w.length < 3).length
+}
+
+// Label lines, allowing for common misreads: "Nome", "Narne", "Fother Name".
+const NAME_LABEL = /^\W{0,3}(n[aoe0][mn]{1,2}e?|narne)\b/i
+const FATHER_LABEL = /\b(f[aoe]th[eo]r|husband)\b|^\W{0,3}f[aoe]\w{0,3}r\s+n[aoe0][mn]/i
+
+// The name printed after a label: the rest of that line, or the best of the next two lines.
+function afterLabel(ls, isLabel, notLabel) {
+  for (let i = 0; i < ls.length; i++) {
+    if (!isLabel.test(ls[i]) || (notLabel && notLabel.test(ls[i]))) continue
+    const options = [cleanName(ls[i].replace(isLabel, '')), ...ls.slice(i + 1, i + 3).filter((l) => !FATHER_LABEL.test(l)).map(cleanName)].filter(Boolean)
+    if (options.length) return options.sort((x, y) => nameScore(y) - nameScore(x))[0]
+  }
+  return ''
 }
 
 // The value printed after a label: on the same line ("Name: Ali Khan") or on the next line.
@@ -108,17 +158,26 @@ const fmtCnic = (d) => `${d.slice(0, 5)}-${d.slice(5, 12)}-${d.slice(12)}`
 export function parseCnic(text) {
   const ls = lines(text)
   let cnic = ''
-  const m = text.match(/[0-9OoIlSB]{5}\s?[-–—]?\s?[0-9OoIlSB]{7}\s?[-–—]?\s?[0-9OoIlSB]/)
+  // Dashes are often read as dots or spaces: 61101-1122334.5
+  const m = text.match(/[0-9OoIlSB]{5}\s?[-–—.,]?\s?[0-9OoIlSB]{7}\s?[-–—.,]?\s?[0-9OoIlSB]/)
   if (m) {
     const d = digitsOnly(m[0]).replace(/\D/g, '')
     if (d.length === 13) cnic = fmtCnic(d)
   }
   const dates = datesIn(text).map((x) => x.iso)
   const sorted = [...new Set(dates)].sort()
-  // Labels can be lost on a blurry photo; then the first two name-like lines are the name and father's name.
-  const plain = ls.map(cleanName).filter(Boolean)
-  const name = after(ls, /^\s*name\b/i, /father|husband/i) || after(ls, /\bname\b/i, /father|husband/i) || plain[0] || ''
-  const father = after(ls, /(father|husband)\s*name/i) || plain.find((x) => x !== name) || ''
+  // Only the top part of the card holds names: stop at the Gender / Identity Number rows.
+  const stop = ls.findIndex((l) => /gender|identity\s*n|country\s*of/i.test(l))
+  const top = stop > 0 ? ls.slice(0, stop) : ls
+  let father = afterLabel(top, FATHER_LABEL)
+  let name = afterLabel(top, NAME_LABEL, FATHER_LABEL)
+  if (name && name === father) name = ''
+  // No label found: the most name-like lines, in card order (name first, father's name second).
+  if (!name || !father) {
+    const cands = top.map(cleanName).filter((n) => n && nameScore(n) >= 3 && n !== name && n !== father)
+    if (!name) name = cands.shift() || ''
+    if (!father) father = cands.find((n) => n !== name) || ''
+  }
   return {
     name,
     father,

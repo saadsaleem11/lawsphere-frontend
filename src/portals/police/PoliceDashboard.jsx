@@ -31,10 +31,10 @@ export default function PoliceDashboard() {
   const hearings = cases.filter((c) => c.nextHearing && daysUntil(c.nextHearing) >= 0).sort((a, b) => a.nextHearing.localeCompare(b.nextHearing))
 
   const stats = [
-    { label: 'Assigned cases', n: cases.length, icon: Briefcase, tone: 'bg-[#F4E9CF] text-[#9C7A33]' },
-    { label: 'Drafts to finish', n: mine.filter((s) => s.status === 'Draft').length, icon: FilePen, tone: 'bg-emerald-50 text-emerald-800' },
-    { label: 'Awaiting court review', n: mine.filter((s) => ['Submitted', 'Resubmitted', 'Under Review'].includes(s.status)).length, icon: Hourglass, tone: 'bg-indigo-50 text-indigo-800' },
-    { label: 'Open clarifications', n: openQ.length, icon: MessageSquare, tone: 'bg-red-50 text-red-700' },
+    { label: 'Assigned cases', n: cases.length, icon: Briefcase, tone: 'bg-[#F4E9CF] text-[#9C7A33]', to: '/police/cases' },
+    { label: 'Drafts to finish', n: mine.filter((s) => s.status === 'Draft').length, icon: FilePen, tone: 'bg-emerald-50 text-emerald-800', to: '/police/reports' },
+    { label: 'Awaiting court review', n: mine.filter((s) => ['Submitted', 'Resubmitted', 'Under Review'].includes(s.status)).length, icon: Hourglass, tone: 'bg-indigo-50 text-indigo-800', to: '/police/reports' },
+    { label: 'Open clarifications', n: openQ.length, icon: MessageSquare, tone: 'bg-red-50 text-red-700', to: '/police/clarifications' },
   ]
 
   const side = (

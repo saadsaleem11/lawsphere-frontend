@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Briefcase, CalendarDays, Gavel, HelpCircle, ChevronRight, CheckCircle2, FlaskConical, Inbox, Clock, ShieldAlert } from 'lucide-react'
+import StatTile from '../../components/StatTile'
 import { useAuth } from '../../context/AuthContext'
 import { useCaseFile } from '../../context/CaseFileContext'
 import { daysUntil } from '../../utils/dates'
@@ -32,10 +33,10 @@ export default function JudgeDashboard() {
   ]
 
   const stats = [
-    { label: 'Active cases', n: active.length, icon: Briefcase },
-    { label: 'Hearings today', n: today.length, icon: CalendarDays },
-    { label: 'Next 7 days', n: week.length, icon: CalendarDays },
-    { label: 'Decided', n: cases.filter((c) => ['Judgment', 'Closed'].includes(c.stage)).length, icon: Gavel },
+    { label: 'Active cases', n: active.length, icon: Briefcase, to: '/judge/assigned?filter=In%20hearing' },
+    { label: 'Hearings today', n: today.length, icon: CalendarDays, to: '/judge/calendar' },
+    { label: 'Next 7 days', n: week.length, icon: CalendarDays, to: '/judge/calendar' },
+    { label: 'Decided', n: cases.filter((c) => ['Judgment', 'Closed'].includes(c.stage)).length, icon: Gavel, to: '/judge/assigned?filter=Decided' },
   ]
 
   return (
@@ -45,13 +46,7 @@ export default function JudgeDashboard() {
         <p className="mt-1 text-sm text-[#B8C2D3]">{today.length ? `${today.length} hearing${today.length > 1 ? 's' : ''} on today’s cause list.` : 'No hearings listed for today.'}</p>
       </section>
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4">
-            <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-[#F4E9CF] text-[#9C7A33]"><s.icon size={18} /></span>
-            <div className="text-2xl font-semibold">{s.n}</div>
-            <div className="text-sm text-slate-600">{s.label}</div>
-          </div>
-        ))}
+        {stats.map((s) => <StatTile key={s.label} {...s} />)}
       </div>
       <h2 className="mb-2 font-semibold">Needs your attention</h2>
       {todo.length === 0 ? (

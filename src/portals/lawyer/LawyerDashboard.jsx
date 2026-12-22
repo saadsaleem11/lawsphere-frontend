@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Briefcase, CalendarDays, Inbox, FilePen, Upload, Send, Hourglass, ChevronRight, CheckCircle2, Gavel, ScrollText, FlaskConical, ClipboardList } from 'lucide-react'
+import StatTile from '../../components/StatTile'
 import { useAuth } from '../../context/AuthContext'
 import { useCaseFile } from '../../context/CaseFileContext'
 import { useHire } from '../../context/HireContext'
@@ -42,10 +43,10 @@ export default function LawyerDashboard() {
   })
 
   const stats = [
-    { label: 'Active cases', n: active, icon: Briefcase, tone: 'bg-[#F4E9CF] text-[#9C7A33]' },
-    { label: 'Hearings this week', n: thisWeek, icon: CalendarDays, tone: 'bg-indigo-50 text-indigo-800' },
-    { label: 'Client requests', n: pending.length, icon: Inbox, tone: 'bg-red-50 text-red-700' },
-    { label: 'Drafts', n: drafts, icon: FilePen, tone: 'bg-emerald-50 text-emerald-800' },
+    { label: 'Active cases', n: active, icon: Briefcase, tone: 'bg-[#F4E9CF] text-[#9C7A33]', to: '/lawyer/cases?filter=Active' },
+    { label: 'Hearings this week', n: thisWeek, icon: CalendarDays, tone: 'bg-indigo-50 text-indigo-800', to: '/lawyer/hearings' },
+    { label: 'Client requests', n: pending.length, icon: Inbox, tone: 'bg-red-50 text-red-700', to: '/lawyer/requests' },
+    { label: 'Drafts', n: drafts, icon: FilePen, tone: 'bg-emerald-50 text-emerald-800', to: '/lawyer/cases?filter=Drafts' },
   ]
 
   return (
@@ -64,13 +65,7 @@ export default function LawyerDashboard() {
       </section>
 
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4">
-            <span className={`mb-2 flex h-9 w-9 items-center justify-center rounded-lg ${s.tone}`}><s.icon size={18} /></span>
-            <div className="text-2xl font-semibold">{s.n}</div>
-            <div className="text-sm text-slate-600">{s.label}</div>
-          </div>
-        ))}
+        {stats.map((s) => <StatTile key={s.label} {...s} />)}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">

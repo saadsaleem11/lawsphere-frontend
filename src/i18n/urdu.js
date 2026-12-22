@@ -2085,6 +2085,8 @@ export const phrases = {
   "Details read from your CNIC. Check them below.": "تفصیلات آپ کے شناختی کارڈ سے پڑھی گئیں۔ نیچے جانچ لیں۔",
   "Your CNIC has expired. Renew it with NADRA before signing up.": "آپ کے شناختی کارڈ کی میعاد ختم ہو چکی ہے۔ سائن اپ سے پہلے نادرا سے تجدید کرائیں۔",
   "Some details were read from card photos. Compare them with the pictures.": "کچھ تفصیلات کارڈ کی تصاویر سے پڑھی گئیں۔ انہیں تصاویر سے ملائیں۔",
+  // Added 20 Dec 2026: investigation, applications, hearing record, vakalatnama, more time
+  "Use the front of your smart CNIC, the side with the English text.": "اپنے اسمارٹ شناختی کارڈ کا سامنے والا حصہ استعمال کریں، جس پر انگریزی لکھی ہے۔",
 }
 
 // Sentences with changing parts. {0} {1} = any words, {#0} {#1} = numbers only, {s} = an optional plural "s".
@@ -2520,4 +2522,5 @@ export const patterns = {
   "Could not read: {0}. Type them in the form.": "نہیں پڑھا جا سکا: {0}۔ انہیں فارم میں لکھیں۔",
   "Name on the licence card reads “{0}”. Check it matches.": "لائسنس کارڈ پر نام ”{0}“ لکھا ہے۔ جانچیں کہ یہ ملتا ہے۔",
   "The name on the licence card ({0}) does not match the name you entered ({1}). Check both; the admin will compare them.": "لائسنس کارڈ پر نام ({0}) آپ کے درج کردہ نام ({1}) سے نہیں ملتا۔ دونوں جانچیں؛ ایڈمن ان کا موازنہ کرے گا۔",
+  // Added 20 Dec 2026
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CreditCard, Camera, Upload, Check, X, AlertTriangle, RotateCcw } from 'lucide-react'
-import { readCardText, parseCnic, parseLicence } from '../../utils/cardScan'
+import { readCard } from '../../utils/cardScan'
 
 const fmt = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 
@@ -32,8 +32,7 @@ export default function CardScan({ kind, councils, onUse }) {
     if (!f.type.startsWith('image/')) { setPhase('failed'); setFound({ error: 'Use a photo (JPG or PNG) of the card.' }); return }
     setFile(f); setPhoto(URL.createObjectURL(f)); setPhase('reading'); setPct(0)
     try {
-      const text = await readCardText(f, setPct)
-      const res = kind === 'cnic' ? parseCnic(text) : parseLicence(text, councils)
+      const res = await readCard(f, kind, councils, setPct)
       setFound(res)
       setPhase(Object.values(res).some(Boolean) ? 'done' : 'failed')
     } catch {
@@ -62,7 +61,7 @@ export default function CardScan({ kind, councils, onUse }) {
 
             {phase === 'pick' && (
               <>
-                <p className="mb-4 text-sm text-slate-600">{kind === 'cnic' ? 'Use the front of your CNIC.' : 'Use the side with your name and enrolment number.'} Lay it flat in good light, fill the frame, and avoid glare.</p>
+                <p className="mb-4 text-sm text-slate-600">{kind === 'cnic' ? 'Use the front of your smart CNIC, the side with the English text.' : 'Use the side with your name and enrolment number.'} Lay it flat in good light, fill the frame, and avoid glare.</p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <button type="button" onClick={() => cam.current?.click()} className="flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold hover:border-[#C9A45C]"><Camera size={24} className="text-[#9C7A33]" />Take a photo</button>
                   <button type="button" onClick={() => up.current?.click()} className="flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold hover:border-[#C9A45C]"><Upload size={24} className="text-[#9C7A33]" />Upload a photo</button>

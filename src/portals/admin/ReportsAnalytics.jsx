@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Download } from 'lucide-react'
 import { useAdminData, ROLES } from '../../context/AdminDataContext'
 import { useCaseFile } from '../../context/CaseFileContext'
@@ -56,10 +57,10 @@ export default function ReportsAnalytics() {
   // Counted from the shared case file, so every action in any portal shows up here.
   const inCourt = cf.cases.filter((c) => ['Registered', 'Hearing'].includes(c.stage))
   const work = [
-    { label: 'Cases waiting in the filing queue', value: cf.cases.filter((c) => c.stage === 'Submitted').length },
-    { label: 'Cases in court', value: inCourt.length },
+    { label: 'Cases waiting in the filing queue', value: cf.cases.filter((c) => c.stage === 'Submitted').length, to: '/admin/filing' },
+    { label: 'Cases in court', value: inCourt.length, to: '/admin/case-linking' },
     { label: 'Cases decided', value: cf.cases.filter((c) => ['Judgment', 'Closed'].includes(c.stage)).length },
-    { label: 'FIRs linked to cases', value: cf.cases.reduce((n, c) => n + c.links.filter((l) => l.kind === 'FIR').length, 0) },
+    { to: '/admin/case-linking', label: 'FIRs linked to cases', value: cf.cases.reduce((n, c) => n + c.links.filter((l) => l.kind === 'FIR').length, 0) },
     { label: 'Orders and judgments', value: cf.cases.reduce((n, c) => n + (c.orders || []).length, 0) },
     { label: 'Hearings recorded', value: cf.cases.reduce((n, c) => n + (c.hearingLog || []).length, 0) },
     { label: 'Applications waiting for a judge', value: (cf.applications || []).filter((a) => a.status === 'Pending').length },
@@ -120,12 +121,12 @@ export default function ReportsAnalytics() {
 
       <Section title="Case work across the portals" hint="Live figures from the shared case file in this browser.">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {work.map((w) => (
-            <div key={w.label} className="rounded-lg bg-slate-50 p-3">
-              <dd className="text-2xl font-bold text-teal-700">{w.value}</dd>
-              <dt className="text-sm text-slate-600">{w.label}</dt>
-            </div>
-          ))}
+          {work.map((w) => {
+            const inner = <><dd className="text-2xl font-bold text-teal-700">{w.value}</dd><dt className="text-sm text-slate-600">{w.label}</dt></>
+            return w.to
+              ? <Link key={w.label} to={w.to} className="block rounded-lg border border-transparent bg-slate-50 p-3 hover:border-[#C9A45C]">{inner}</Link>
+              : <div key={w.label} className="rounded-lg bg-slate-50 p-3">{inner}</div>
+          })}
         </dl>
       </Section>
 

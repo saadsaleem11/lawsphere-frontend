@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ShieldAlert, AlertCircle, Check } from 'lucide-react'
+import StatTile from '../../components/StatTile'
 import { useAuth } from '../../context/AuthContext'
 import { useAdminData, ROLES } from '../../context/AdminDataContext'
 import { allUsers } from '../../data/accounts'
@@ -31,10 +32,10 @@ export default function AdminDashboard() {
   const failed = dataset.filter((d) => d.status === 'Failed').length
 
   const stats = [
-    { label: 'Registered users', value: users.length },
-    { label: 'Pending verifications', value: pending.length },
-    { label: 'Judgments indexed', value: indexed },
-    { label: 'Open alerts', value: openAlerts.length },
+    { label: 'Registered users', value: users.length, to: '/admin/users' },
+    { label: 'Pending verifications', value: pending.length, to: '/admin/verification' },
+    { label: 'Judgments indexed', value: indexed, to: '/admin/case-database' },
+    { label: 'Open alerts', value: openAlerts.length, to: '#admin-alerts' },
   ]
 
   function resolve(a) {
@@ -49,12 +50,7 @@ export default function AdminDashboard() {
       </section>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4 lg:p-5">
-            <div className="text-3xl font-bold text-teal-700">{s.value}</div>
-            <div className="mt-1 text-sm text-slate-600">{s.label}</div>
-          </div>
-        ))}
+        {stats.map((s) => <StatTile key={s.label} n={s.value} label={s.label} to={s.to} />)}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
@@ -92,7 +88,7 @@ export default function AdminDashboard() {
           )}
         </Card>
 
-        <Card title="System errors and security alerts">
+        <div id="admin-alerts" className="scroll-mt-24"><Card title="System errors and security alerts">
           {openAlerts.length === 0 ? <p className="text-sm text-slate-600">No open alerts.</p> : (
             <ul className="space-y-2">
               {openAlerts.map((a) => (
@@ -109,7 +105,7 @@ export default function AdminDashboard() {
               ))}
             </ul>
           )}
-        </Card>
+        </Card></div>
 
         <Card title="Case-law dataset">
           <dl className="grid grid-cols-3 gap-3 text-center text-sm">
