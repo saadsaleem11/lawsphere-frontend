@@ -19,7 +19,8 @@
   --color-slate-100: #F3EFE6;
   --color-slate-200: #E6E1D6;
 
-  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
 }
 
 /* Base rules: Tailwind classes on a page still win over these. */
@@ -28,7 +29,7 @@
     margin: 0;
     background: #FBF9F4;
     color: #0f1b2a;
-    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -94,10 +95,10 @@
     white-space: pre-wrap;
   }
 
-  /* Page titles use the serif from the login page (English only). */
+  /* Page titles use Lora, the same serif as the login page (English only). */
   html:not([lang="ur"]) main h1 {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-weight: 500;
+    font-family: 'Lora', Georgia, 'Times New Roman', serif;
+    font-weight: 600;
     color: #0E1A2B;
   }
 
@@ -305,18 +306,18 @@ html.theme-fade *::after {
 
 /* Urdu uses Naskh: the plain, easy-to-read style used in newspapers and apps */
 .urdu {
-  font-family: 'Inter', 'Noto Naskh Arabic', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Noto Naskh Arabic', sans-serif;
   direction: rtl;
   text-align: right;
   line-height: 1.8;
 }
 html[lang="ur"] body {
-  font-family: 'Inter', 'Noto Naskh Arabic', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Noto Naskh Arabic', sans-serif;
   line-height: 1.7;
 }
 /* Headings and serif text use the same simple Urdu font */
 html[lang="ur"] :is(h1, h2, h3, h4, .font-serif, [class*="font-\[Georgia"]) {
-  font-family: 'Inter', 'Noto Naskh Arabic', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Noto Naskh Arabic', sans-serif;
 }
 @media print {
   body * {

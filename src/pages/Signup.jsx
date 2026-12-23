@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   Scale, Eye, EyeOff, ArrowRight, ArrowLeft, User, Mail, Phone, Lock, CreditCard,
@@ -70,8 +70,11 @@ export default function Signup() {
   const [errors, setErrors] = useState({})
   const [show, setShow] = useState(false)
   const [loading, setLoading] = useState(false)
+  // A code is empty until the user presses its "Send code" button.
   const [codes, setCodes] = useState({ phone: '', email: '' })
   const [otp, setOtp] = useState({ phone: '', email: '' })
+  const [sentAt, setSentAt] = useState({ phone: 0, email: 0 })
+  const [nowTick, setNowTick] = useState(() => Date.now())
   const [fileBusy, setFileBusy] = useState(false)
 
   const isLawyer = f.role === 'lawyer'
@@ -100,8 +103,10 @@ export default function Signup() {
       if (f.confirm !== f.password) e.confirm = t('signup.errMatch', 'The passwords do not match.')
     }
     if (step === 1) {
-      if (otp.phone.trim() !== codes.phone) e.otpPhone = 'That code is not correct.'
-      if (otp.email.trim() !== codes.email) e.otpEmail = 'That code is not correct.'
+      if (!codes.phone) e.otpPhone = 'Press “Send code to your phone” first.'
+      else if (otp.phone.trim() !== codes.phone) e.otpPhone = 'That code is not correct.'
+      if (!codes.email) e.otpEmail = 'Press “Send code to your email” first.'
+      else if (otp.email.trim() !== codes.email) e.otpEmail = 'That code is not correct.'
     }
     if (step === 2 && !f.selfie) e.selfie = 'Complete the face verification to continue.'
     if (step === 3) {
@@ -115,10 +120,22 @@ export default function Signup() {
     return e
   }
 
-  function sendCodes() {
-    setCodes({ phone: newCode(), email: newCode() })
-    setOtp({ phone: '', email: '' })
+  // Send (or resend) one code. In the real system the backend sends the SMS or email.
+  const WAIT = 30
+  function sendCode(kind) {
+    setCodes((c) => ({ ...c, [kind]: newCode() }))
+    setOtp((o) => ({ ...o, [kind]: '' }))
+    setSentAt((s) => ({ ...s, [kind]: Date.now() }))
+    setNowTick(Date.now())
+    setErrors((e) => ({ ...e, [kind === 'phone' ? 'otpPhone' : 'otpEmail']: undefined }))
   }
+  const waitLeft = (kind) => Math.max(0, WAIT - Math.floor((nowTick - sentAt[kind]) / 1000))
+  const counting = step === 1 && (waitLeft('phone') > 0 || waitLeft('email') > 0)
+  useEffect(() => {
+    if (!counting) return undefined
+    const id = setInterval(() => setNowTick(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [counting])
 
   function next(ev) {
     ev.preventDefault()
@@ -126,7 +143,10 @@ export default function Signup() {
     setErrors(errs)
     if (Object.keys(errs).length) return
     if (!last) {
-      if (step === 0) sendCodes()
+      if (step === 0) {
+        // New details: forget any codes sent for the old phone or email.
+        setCodes({ phone: '', email: '' }); setOtp({ phone: '', email: '' }); setSentAt({ phone: 0, email: 0 })
+      }
       setStep(step + 1)
       return
     }
@@ -310,21 +330,49 @@ export default function Signup() {
           {step === 1 && (
             <>
               <p className="text-sm text-slate-600">
-                We sent a 6-digit code to <span dir="ltr" className="text-[#0E1A2B]">{f.phone}</span> and another to{' '}
-                <span dir="ltr" className="text-[#0E1A2B]">{f.email}</span>.
+                We need to check that your phone number and email address are yours. Send a code to each one, then type the codes below.
               </p>
-              <div className="rounded-lg border border-dashed border-[#C9A45C] bg-white px-3 py-2 text-xs text-slate-600">
-                Demo: SMS and email need the backend. Your codes are{' '}
-                <b dir="ltr" className="font-medium text-[#0E1A2B]">{codes.phone}</b> (phone) and{' '}
-                <b dir="ltr" className="font-medium text-[#0E1A2B]">{codes.email}</b> (email).
-              </div>
-              <Field id="otpPhone" label="Code sent to your phone" error={errors.otpPhone} icon={KeyRound}>
-                <input id="otpPhone" dir="ltr" inputMode="numeric" maxLength={6} className={`${inner} tracking-[.3em]`} value={otp.phone} onChange={(e) => setOtp({ ...otp, phone: e.target.value.replace(/\D/g, '') })} autoComplete="one-time-code" {...aria('otpPhone')} />
-              </Field>
-              <Field id="otpEmail" label="Code sent to your email" error={errors.otpEmail} icon={KeyRound}>
-                <input id="otpEmail" dir="ltr" inputMode="numeric" maxLength={6} className={`${inner} tracking-[.3em]`} value={otp.email} onChange={(e) => setOtp({ ...otp, email: e.target.value.replace(/\D/g, '') })} {...aria('otpEmail')} />
-              </Field>
-              <button type="button" onClick={sendCodes} className="self-start text-xs text-[#9C7A33] hover:underline">Send new codes</button>
+              {[
+                { kind: 'phone', err: 'otpPhone', icon: Phone, to: f.phone, send: 'Send code to your phone', boxLabel: 'Code sent to your phone', title: 'Phone number' },
+                { kind: 'email', err: 'otpEmail', icon: Mail, to: f.email, send: 'Send code to your email', boxLabel: 'Code sent to your email', title: 'Email address' },
+              ].map((ch) => {
+                const sent = !!codes[ch.kind]
+                const left = waitLeft(ch.kind)
+                return (
+                  <div key={ch.kind} className="rounded-xl border border-[#DAD5C9] bg-white p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <ch.icon size={18} className="shrink-0 text-[#9C7A33]" />
+                        <div className="min-w-0">
+                          <div className="text-xs text-slate-500">{ch.title}</div>
+                          <div dir="ltr" className="truncate text-sm font-medium text-[#0E1A2B]">{ch.to}</div>
+                        </div>
+                      </div>
+                      {!sent ? (
+                        <button type="button" onClick={() => sendCode(ch.kind)} className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#0E1A2B] px-4 text-sm font-medium text-white hover:bg-[#1B2C44]">
+                          {ch.send}
+                        </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700"><Check size={14} />Code sent</span>
+                      )}
+                    </div>
+                    {sent && (
+                      <div className="mt-3 grid gap-2">
+                        <div className="rounded-lg border border-dashed border-[#C9A45C] bg-[#FBF6EA] px-3 py-1.5 text-xs text-slate-600">
+                          Demo: real SMS and email need the backend. Your code is <b dir="ltr" className="font-medium text-[#0E1A2B]">{codes[ch.kind]}</b>
+                        </div>
+                        <Field id={ch.err} label={ch.boxLabel} error={errors[ch.err]} icon={KeyRound}>
+                          <input id={ch.err} dir="ltr" inputMode="numeric" maxLength={6} className={`${inner} tracking-[.3em]`} value={otp[ch.kind]} onChange={(e) => setOtp({ ...otp, [ch.kind]: e.target.value.replace(/\D/g, '') })} autoComplete={ch.kind === 'phone' ? 'one-time-code' : 'off'} {...aria(ch.err)} />
+                        </Field>
+                        {left > 0
+                          ? <p className="text-xs text-slate-500">{`You can ask for a new code in ${left} seconds.`}</p>
+                          : <button type="button" onClick={() => sendCode(ch.kind)} className="self-start text-xs text-[#9C7A33] hover:underline">Send a new code</button>}
+                      </div>
+                    )}
+                    {!sent && errors[ch.err] && <p id={`${ch.err}-err`} role="alert" className="mt-2 text-xs text-red-700">{errors[ch.err]}</p>}
+                  </div>
+                )
+              })}
             </>
           )}
 

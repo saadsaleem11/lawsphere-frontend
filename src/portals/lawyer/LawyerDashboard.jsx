@@ -29,7 +29,7 @@ export default function LawyerDashboard() {
     if (c.stage === 'Draft' && c.docs.length === 0) todo.push({ icon: Upload, title: `Upload documents for ${c.title}`, sub: 'No documents yet', to: `/lawyer/cases/${c.id}?tab=documents`, act: 'Upload' })
     else if (c.stage === 'Draft') todo.push({ icon: Send, title: `Ready to submit: ${c.title}`, sub: `${c.docs.length} document${c.docs.length > 1 ? 's' : ''} attached`, to: `/lawyer/cases/${c.id}`, act: 'Review' })
     if (c.stage === 'Submitted') todo.push({ icon: Hourglass, title: `Waiting for the court registry: ${c.title}`, sub: 'The admin is checking it', to: `/lawyer/cases/${c.id}?tab=timeline`, act: 'View' })
-    if (c.client?.email && (!c.vakalat || c.vakalat.status === 'Declined')) todo.push({ icon: ScrollText, title: `${c.vakalat ? 'Vakalatnama declined' : 'Send the vakalatnama'}: ${c.title}`, sub: c.client.name, to: `/lawyer/cases/${c.id}?tab=details`, act: 'Open' })
+    if (c.client?.email && (!c.vakalat || c.vakalat.status === 'Declined')) todo.push({ icon: ScrollText, title: `${c.vakalat ? 'Power of Attorney declined' : 'Send the power of attorney'}: ${c.title}`, sub: c.client.name, to: `/lawyer/cases/${c.id}?tab=details`, act: 'Open' })
     cf.applicationsFor(c.id).filter((a) => a.status !== 'Pending' && a.decidedAt && daysUntil(a.decidedAt.slice(0, 10)) >= -3).forEach((a) =>
       todo.push({ icon: Gavel, title: `Application for ${a.kind.toLowerCase()} ${a.status === 'Allowed' ? 'allowed' : 'rejected'}: ${c.title}`, sub: a.note || a.id, to: `/lawyer/cases/${c.id}?tab=applications`, act: 'Read' }))
     cf.asksFor(c.id).filter((a) => a.status === 'Changes asked' && a.from.email === user.email).forEach((a) =>

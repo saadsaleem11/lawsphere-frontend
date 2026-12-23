@@ -28,7 +28,7 @@ export default function ForgotPassword() {
           <div role="status" className="text-center">
             <MailCheck size={36} className="mx-auto mb-3 text-emerald-700" />
             <h1 className="font-serif text-2xl">Check your email</h1>
-            <p className="mt-2 text-sm text-slate-600">If <strong>{email.trim()}</strong> is registered with LawSphere, we have sent a link to reset your password. The link works for 30 minutes.</p>
+            <p className="mt-2 text-sm text-slate-600">If <strong dir="ltr">{email.trim()}</strong> is registered with LawSphere, we have sent a link to reset your password. The link works for 30 minutes.</p>
           </div>
         ) : (
           <form onSubmit={submit} noValidate>

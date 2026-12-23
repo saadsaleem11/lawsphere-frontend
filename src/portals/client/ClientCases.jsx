@@ -54,7 +54,7 @@ export default function ClientCases() {
                 <p className="mb-4 text-sm text-slate-600">{STAGE_HINT[c.stage]}</p>
                 {c.vakalat?.status === 'Sent' && (
                   <div id={`vakalat-${c.id}`} className="mb-4 rounded-xl border-2 border-[#C9A45C] bg-[#FBF6EA] p-4 text-sm">
-                    <div className="mb-1 flex items-center gap-2 font-semibold"><ScrollText size={17} className="text-[#9C7A33]" />Confirm your lawyer (vakalatnama)</div>
+                    <div className="mb-1 flex items-center gap-2 font-semibold"><ScrollText size={17} className="text-[#9C7A33]" />Confirm your lawyer (power of attorney)</div>
                     <p className="text-slate-700">{`${c.lawyer?.name} asks you to confirm that they represent you in this case. The court can see your answer.`}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button onClick={() => { cf.answerVakalat(c.id, true); setSaid('Thank you. You confirmed your lawyer.') }} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#0E1A2B] px-4 text-sm font-semibold text-[#E3C98F]"><Check size={16} />Yes, I confirm</button>

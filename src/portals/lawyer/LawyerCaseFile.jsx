@@ -143,19 +143,19 @@ export default function LawyerCaseFile() {
             </ul>
           </section>
           <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
-            <h2 className="mb-2 flex items-center gap-2 font-semibold"><ScrollText size={18} className="text-[#B8913F]" />Vakalatnama</h2>
+            <h2 className="mb-2 flex items-center gap-2 font-semibold"><ScrollText size={18} className="text-[#B8913F]" />Power of Attorney</h2>
             {!c.client?.email ? (
-              <p className="text-sm text-slate-600">This client has no LawSphere account, so the vakalatnama is signed on paper.</p>
+              <p className="text-sm text-slate-600">This client has no LawSphere account, so the power of attorney is signed on paper.</p>
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm text-slate-700">
                   {c.vakalat?.status === 'Confirmed' ? `${c.client.name} confirmed that you represent them on ${fmtDate(c.vakalat.answeredAt)}.`
                     : c.vakalat?.status === 'Sent' ? `Sent to ${c.client.name} on ${fmtDate(c.vakalat.at)}. Waiting for them to confirm.`
-                    : c.vakalat?.status === 'Declined' ? `${c.client.name} declined the vakalatnama. Talk to them, then send it again.`
+                    : c.vakalat?.status === 'Declined' ? `${c.client.name} declined the power of attorney. Talk to them, then send it again.`
                     : `Send it to ${c.client.name}. They confirm in their portal that you represent them, and the judge sees it.`}
                 </p>
                 {(!c.vakalat || c.vakalat.status === 'Declined') && (
-                  <button onClick={() => { cf.sendVakalat(c.id); flash(`Vakalatnama sent to ${c.client.name}.`) }} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white"><Send size={16} />Send to client</button>
+                  <button onClick={() => { cf.sendVakalat(c.id); flash(`Power of Attorney sent to ${c.client.name}.`) }} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white"><Send size={16} />Send to client</button>
                 )}
                 {c.vakalat?.status === 'Confirmed' && <See ok>Confirmed</See>}
               </div>

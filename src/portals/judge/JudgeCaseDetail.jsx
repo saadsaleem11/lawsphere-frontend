@@ -91,7 +91,7 @@ export default function JudgeCaseDetail() {
           <section className="rounded-xl border border-slate-200 bg-white p-5">
             <h2 className="mb-3 font-semibold">Parties and counsel</h2>
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
-              {[['Client / party', c.client?.name || '—'], ['Counsel', c.lawyer?.name || 'State (prosecution)'], ['Court number', courtNo || '—'], ['FIR', c.links.filter((l) => l.kind === 'FIR').map((l) => l.number).join(', ') || '—'], ...(c.lawyer && c.client ? [['Vakalatnama', vak === 'Confirmed' ? 'Confirmed by the client' : vak === 'Sent' ? 'Sent, waiting for the client' : vak === 'Declined' ? 'Declined by the client' : 'Not filed']] : [])].map(([k, v]) => (
+              {[['Client / party', c.client?.name || '—'], ['Counsel', c.lawyer?.name || 'State (prosecution)'], ['Court number', courtNo || '—'], ['FIR', c.links.filter((l) => l.kind === 'FIR').map((l) => l.number).join(', ') || '—'], ...(c.lawyer && c.client ? [['Power of Attorney', vak === 'Confirmed' ? 'Confirmed by the client' : vak === 'Sent' ? 'Sent, waiting for the client' : vak === 'Declined' ? 'Declined by the client' : 'Not filed']] : [])].map(([k, v]) => (
                 <div key={k}><dt className="text-slate-500">{k}</dt><dd className="font-medium">{v}</dd></div>
               ))}
             </dl>

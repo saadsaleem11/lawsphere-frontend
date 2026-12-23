@@ -39,8 +39,8 @@ export default function ForensicRequestForm({ mode, caseTitle, docs = [], initia
       <div className="space-y-4">
         <p className="rounded-lg bg-[#FBF6EA] px-3 py-2 text-xs text-slate-700">
           {mode === 'send'
-            ? <>Goes straight to {LAB_STAFF[0].lab}. The judge of <strong>{caseTitle}</strong> is told automatically.</>
-            : <>Goes to the judge of <strong>{caseTitle}</strong> for approval. The judge only approves or asks for changes, so write every detail here.</>}
+            ? <><span>{`Goes straight to ${LAB_STAFF[0].lab}.`}</span> <span>The judge of this case is told automatically:</span> <strong>{caseTitle}</strong></>
+            : <><span>Goes to the judge of this case for approval:</span> <strong>{caseTitle}</strong>. <span>The judge only approves or asks for changes, so write every detail here.</span></>}
         </p>
 
         <label className="block text-sm font-medium">

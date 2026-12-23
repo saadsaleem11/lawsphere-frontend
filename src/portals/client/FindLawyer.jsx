@@ -146,7 +146,7 @@ export default function FindLawyer() {
                     <p className="mt-3 text-sm text-slate-700">{l.bio}</p>
                     <ul className="mt-3 space-y-1 text-sm text-slate-600">
                       <li className="flex items-center gap-2"><MapPin size={15} /> {l.city}</li>
-                      <li className="flex items-center gap-2"><Briefcase size={15} /> {l.years ? `${l.years} years` : 'Experience not listed'} · Consultation {l.fee}</li>
+                      <li className="flex items-center gap-2"><Briefcase size={15} /> <span>{l.years ? `${l.years} years` : 'Experience not listed'}</span> · <span>Consultation</span> <span dir="ltr">{l.fee}</span></li>
                       <li className="flex items-center gap-2"><Languages size={15} /> {l.langs.map((x) => (x === 'UR' ? 'Urdu' : 'English')).join(', ')}</li>
                     </ul>
 

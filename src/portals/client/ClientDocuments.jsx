@@ -100,7 +100,7 @@ export default function ClientDocuments() {
               </select>
             </label>
             <label className="block text-sm font-medium">
-              File (PDF, Word or image, up to {MAX_MB} MB)
+              {`File (PDF, Word or image, up to ${MAX_MB} MB)`}
               <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onChange={(e) => { setFile(e.target.files?.[0] || null); setError('') }} className="mt-1 block w-full text-sm" />
             </label>
             {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}

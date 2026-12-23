@@ -100,7 +100,7 @@ export default function ForensicPanel({ caseId, role }) {
       )}
 
       <h3 className="mb-2 mt-4 text-sm font-semibold">At the forensic lab</h3>
-      {reqs.length === 0 ? <p className="text-sm text-slate-600">Nothing at the lab for this case{role === 'lawyer' ? ' from your requests' : ''}.</p> : (
+      {reqs.length === 0 ? <p className="text-sm text-slate-600">{role === 'lawyer' ? 'Nothing at the lab for this case from your requests.' : 'Nothing at the lab for this case.'}</p> : (
         <ul className="space-y-2">
           {reqs.map((r) => (
             <li key={r.id} className="rounded-lg border border-slate-200 p-3">

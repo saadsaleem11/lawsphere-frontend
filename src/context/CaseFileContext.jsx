@@ -883,19 +883,19 @@ export function CaseFileProvider({ children }) {
     }), 'Recorded hearing', caseId)
   }
 
-  // ── Vakalatnama: the lawyer sends it, the client confirms ──
+  // ── Power of Attorney: the lawyer sends it, the client confirms ──
   function sendVakalat(caseId) {
     const c = caseById(caseId)
     if (!c || !clientMail(c)) return
-    step(caseId, (k) => ({ ...k, vakalat: { status: 'Sent', at: now() } }), 'Sent the vakalatnama to the client to confirm',
-      [note([clientMail(c)], `Please confirm your lawyer’s vakalatnama: ${c.title}`, 'cases', 'case')])
+    step(caseId, (k) => ({ ...k, vakalat: { status: 'Sent', at: now() } }), 'Sent the power of attorney to the client to confirm',
+      [note([clientMail(c)], `Please confirm your lawyer’s power of attorney: ${c.title}`, 'cases', 'case')])
   }
   function answerVakalat(caseId, yes) {
     const c = caseById(caseId)
     if (!c || c.vakalat?.status !== 'Sent') return
     step(caseId, (k) => ({ ...k, vakalat: { ...k.vakalat, status: yes ? 'Confirmed' : 'Declined', answeredAt: now() } }),
-      yes ? `${actor.name} confirmed the vakalatnama` : `${actor.name} declined the vakalatnama`,
-      [note([c.lawyer?.email], `${actor.name} ${yes ? 'confirmed' : 'declined'} the vakalatnama: ${c.title}`, `cases/${caseId}`, yes ? 'registered' : 'question')])
+      yes ? `${actor.name} confirmed the power of attorney` : `${actor.name} declined the power of attorney`,
+      [note([c.lawyer?.email], `${actor.name} ${yes ? 'confirmed' : 'declined'} the power of attorney: ${c.title}`, `cases/${caseId}`, yes ? 'registered' : 'question')])
   }
 
   // ── More time: police (investigation) or forensic (examination) ask the judge ──

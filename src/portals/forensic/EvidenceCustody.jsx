@@ -59,7 +59,7 @@ export default function EvidenceCustody() {
                   {!e.received && e.seal && <div className="mt-1 text-xs text-slate-600">{`Seal written by the police: ${e.seal}`}</div>}
                   {log.length > 0 && (
                     <ol className="mt-3 space-y-1 border-s-2 border-slate-200 ps-3 text-sm">
-                      {log.map((c) => <li key={c.id}><span className="text-slate-500">{fmt(c.at)}</span> · {c.from} → <span className="font-medium">{c.to}</span> · {c.by}{c.note ? ` · ${c.note}` : ''}</li>)}
+                      {log.map((c) => <li key={c.id}><span className="text-slate-500">{fmt(c.at)}</span> · {c.from} → <span className="font-medium">{c.to}</span> · {c.by}{c.note ? <> · <span>{c.note}</span></> : null}</li>)}
                     </ol>
                   )}
                   {!isOpen && (

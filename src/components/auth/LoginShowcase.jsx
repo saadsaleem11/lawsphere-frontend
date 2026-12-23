@@ -97,7 +97,7 @@ export default function LoginShowcase({ className = '' }) {
         </g>
 
         <g className="ls-ring">
-          <text fontSize="13" fill={GOLD} letterSpacing="5.5" fontFamily="Georgia, serif">
+          <text fontSize="13" fill={GOLD} letterSpacing="5.5" fontFamily="Lora, Georgia, serif">
             <textPath href="#lsArc" startOffset="3%">LAWSPHERE ✦ ORDER ✦ JUSTICE ✦ INTEGRITY ✦</textPath>
           </text>
         </g>
@@ -157,7 +157,7 @@ export default function LoginShowcase({ className = '' }) {
         </>
       ) : (
         <>
-          <div className="ls-up" style={{ position: 'relative', fontFamily: 'Georgia, serif', fontSize: 24, color: '#F5EFE3', marginTop: 10, animationDelay: '1.1s' }}>
+          <div className="ls-up" style={{ position: 'relative', fontFamily: 'Lora, Georgia, serif', fontSize: 24, color: '#F5EFE3', marginTop: 10, animationDelay: '1.1s' }}>
             Justice, <span style={{ color: '#E3C98F' }}>connected.</span>
           </div>
           <div className="ls-up" style={{ position: 'relative', fontSize: 12, color: '#8E9AAE', marginTop: 6, animationDelay: '1.3s' }}>

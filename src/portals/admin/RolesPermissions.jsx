@@ -69,7 +69,7 @@ export default function RolesPermissions() {
                   type="button"
                   role="switch"
                   aria-checked={on}
-                  aria-label={`${p} for ${role}`}
+                  aria-label={p}
                   disabled={lock}
                   onClick={() => toggle(p)}
                   className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-60 ${on ? 'bg-teal-600' : 'bg-slate-300'}`}

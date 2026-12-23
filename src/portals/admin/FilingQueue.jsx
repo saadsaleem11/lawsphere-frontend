@@ -123,7 +123,7 @@ export default function FilingQueue() {
         <Modal title="Return to the lawyer" onClose={() => setRet(null)}>
           <form onSubmit={sendBack} className="space-y-3" noValidate>
             <label className="block text-sm">What needs fixing?
-              <textarea rows={3} className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm" value={reason} onChange={(e) => { setReason(e.target.value); setErr('') }} placeholder="e.g. The signed vakalatnama is missing." />
+              <textarea rows={3} className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm" value={reason} onChange={(e) => { setReason(e.target.value); setErr('') }} placeholder="e.g. The signed power of attorney is missing." />
             </label>
             {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
             <div className="flex justify-end gap-2">
