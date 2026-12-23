@@ -2245,6 +2245,22 @@ export const phrases = {
   "An “Order for forensic examination” is recorded in this case and locked. The evidence details come from the request.": "اس مقدمے میں “فرانزک معائنے کا حکم” درج ہو کر مقفل ہو جاتا ہے۔ شواہد کی تفصیل درخواست سے لی جاتی ہے۔",
   "e.g. Interim order on bail": "مثلاً ضمانت پر عبوری حکم",
   "Licence checked with the bar council.": "بار کونسل سے لائسنس کی جانچ ہو گئی۔",
+  // Added 23 Dec 2026
+  "Trace and record the statement of the rickshaw driver who, according to the eyewitness, drove the accused away from Street 4.": "اس رکشہ ڈرائیور کا سراغ لگائیں اور بیان قلم بند کریں جو چشم دید گواہ کے مطابق ملزم کو گلی نمبر 4 سے لے کر گیا۔",
+  "Wa Alaikum Assalam. Yes, please come by 9:30. Bring the original payment receipts.": "وعلیکم السلام۔ جی، ساڑھے نو بجے تک آ جائیں۔ ادائیگی کی اصل رسیدیں ساتھ لائیں۔",
+  "First hearing. The prosecution asked for time to file the investigation report. The accused stays in custody.": "پہلی سماعت۔ استغاثہ نے تفتیشی رپورٹ جمع کرانے کے لیے وقت مانگا۔ ملزم حراست میں رہے گا۔",
+  "The accused has been in custody for 30 days. The recovered phone was not found on him, and he has no previous record. Bail is requested against surety.": "ملزم 30 دن سے حراست میں ہے۔ برآمد شدہ فون اس کے قبضے سے نہیں ملا، اور اس کا کوئی سابقہ ریکارڈ نہیں۔ ضمانتی مچلکے کے عوض ضمانت کی درخواست ہے۔",
+  "Both sides were present. The builder admitted receiving the payment. The court moved the case to the evidence stage.": "دونوں فریق حاضر تھے۔ بلڈر نے رقم کی وصولی تسلیم کی۔ عدالت نے مقدمہ شہادتوں کے مرحلے پر منتقل کر دیا۔",
+  "Recovery memo dated 21 Nov 2026 (original held by the court)": "فرد برآمدگی مؤرخہ 21 نومبر 2026 (اصل عدالت کے پاس ہے)",
+  "Specimen signatures of the accused, taken in court": "ملزم کے نمونہ دستخط، جو عدالت میں لیے گئے",
+  "The defence disputes the signature of the accused on the recovery memo. A handwriting comparison will settle whether he signed it.": "صفائی کا موقف ہے کہ فرد برآمدگی پر دستخط ملزم کے نہیں۔ تحریر کے موازنے سے طے ہو گا کہ دستخط اسی کے ہیں یا نہیں۔",
+  "The second exhibit (clothes of the deceased) has not reached the lab yet. DNA comparison needs both items.": "دوسرا ثبوت (مقتول کے کپڑے) ابھی لیب نہیں پہنچا۔ ڈی این اے موازنے کے لیے دونوں چیزیں درکار ہیں۔",
+  "Bail was considered where delay in the trial was not attributable to the accused.": "ضمانت پر اس صورت میں غور کیا گیا جہاں ٹرائل میں تاخیر کی ذمہ داری ملزم پر نہیں تھی۔",
+  "The court examined the scope of the right to a fair trial and due process under the Constitution.": "عدالت نے آئین کے تحت منصفانہ ٹرائل اور قانونی عمل کے حق کے دائرہ کار کا جائزہ لیا۔",
+  "The petitioner challenged the order on the ground of procedural irregularity, and the court examined whether natural justice had been observed.": "درخواست گزار نے ضابطے کی بے قاعدگی کی بنیاد پر حکم کو چیلنج کیا، اور عدالت نے جائزہ لیا کہ فطری انصاف کے تقاضے پورے ہوئے یا نہیں۔",
+  "The landlord sought eviction on the ground of default in payment of rent, which the tenant disputed.": "مالک مکان نے کرایہ ادا نہ کرنے کی بنیاد پر بے دخلی مانگی، جس سے کرایہ دار نے اختلاف کیا۔",
+  "The court held that the prosecution must prove its case beyond reasonable doubt, and that any doubt must be resolved in favour of the accused.": "عدالت نے قرار دیا کہ استغاثہ کو اپنا مقدمہ ہر معقول شک سے بالاتر ثابت کرنا ہوگا، اور کسی بھی شک کا فائدہ ملزم کو ملے گا۔",
+  "The court considered the evidentiary weight of a forensic report where the chain of custody was not established.": "عدالت نے ایسی فرانزک رپورٹ کی شہادتی حیثیت پر غور کیا جس میں تحویل کا تسلسل ثابت نہیں تھا۔",
 }
 
 // Sentences with changing parts. {0} {1} = any words, {#0} {#1} = numbers only, {s} = an optional plural "s".
@@ -2698,4 +2714,5 @@ export const patterns = {
   "File (PDF, Word or image, up to {#0} MB)": "فائل (PDF، ورڈ یا تصویر، زیادہ سے زیادہ {#0} MB)",
   "{0} registered as {1}. The lawyer, client and judge have been told.": "{0} کو {1} کے طور پر رجسٹر کر دیا گیا۔ وکیل، موکل اور جج کو اطلاع دے دی گئی۔",
   "Registered case as {0}": "مقدمہ {0} کے طور پر رجسٹر کیا",
+  // Added 23 Dec 2026
 }
