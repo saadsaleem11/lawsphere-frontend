@@ -108,10 +108,10 @@ export default function AdminDashboard() {
         </Card></div>
 
         <Card title="Case-law dataset">
-          <dl className="grid grid-cols-3 gap-3 text-center text-sm">
-            <div className="rounded-lg bg-slate-50 p-3"><dt className="text-slate-600">Indexed</dt><dd className="text-xl font-bold text-teal-700">{indexed}</dd></div>
-            <div className="rounded-lg bg-slate-50 p-3"><dt className="text-slate-600">Processing</dt><dd className="text-xl font-bold text-amber-700">{processing}</dd></div>
-            <div className="rounded-lg bg-slate-50 p-3"><dt className="text-slate-600">Failed</dt><dd className="text-xl font-bold text-red-700">{failed}</dd></div>
+          <dl className="grid grid-cols-1 gap-3 text-center text-sm sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            <div className="rounded-lg bg-slate-50 p-3"><dt className="whitespace-nowrap text-slate-600">Indexed</dt><dd className="text-xl font-bold text-teal-700">{indexed}</dd></div>
+            <div className="rounded-lg bg-slate-50 p-3"><dt className="whitespace-nowrap text-slate-600">Processing</dt><dd className="text-xl font-bold text-amber-700">{processing}</dd></div>
+            <div className="rounded-lg bg-slate-50 p-3"><dt className="whitespace-nowrap text-slate-600">Failed</dt><dd className="text-xl font-bold text-red-700">{failed}</dd></div>
           </dl>
         </Card>
 

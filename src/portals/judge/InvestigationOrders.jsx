@@ -3,7 +3,7 @@ import { ShieldAlert, Plus, Check, RotateCcw } from 'lucide-react'
 import { useCaseFile, OFFICERS } from '../../context/CaseFileContext'
 import Modal from '../../components/Modal'
 import { Badge, fmtDate } from '../casefile/ui'
-import { addDays } from '../../utils/dates'
+import { addDays, isOverdue, daysUntil } from '../../utils/dates'
 
 const btn = 'inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 text-sm font-semibold'
 
@@ -61,7 +61,7 @@ export default function InvestigationOrders({ caseId }) {
               <li key={x.id} className={`rounded-lg p-3 text-sm ${toReview ? 'border-2 border-[#C9A45C] bg-[#FBF6EA]' : 'border border-slate-200'}`}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-semibold">{x.id} · due {fmtDate(x.due)}</div>
+                    <div className="font-semibold">{x.id} · due {fmtDate(x.due)}{['Ordered', 'More asked'].includes(x.status) && isOverdue(x.due) && <span className="ms-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">{`${-daysUntil(x.due)} day${daysUntil(x.due) === -1 ? '' : 's'} overdue`}</span>}</div>
                     <div className="text-xs text-slate-600">Ordered {fmtDate(x.at)} · {OFFICERS.find((o) => o.email === x.officer)?.name || x.officer}</div>
                   </div>
                   <Badge status={x.status} />

@@ -10,6 +10,7 @@ import ApplicationsPanel from '../../components/ApplicationsPanel'
 import DocViewer from '../../components/DocViewer'
 import PrintOrder from '../../components/PrintOrder'
 import { fmt, fmtDate } from '../casefile/ui'
+import { daysUntil } from '../../utils/dates'
 
 const TABS = [['details', 'Details'], ['documents', 'Documents'], ['hearings', 'Hearings & orders'], ['applications', 'Applications'], ['forensic', 'Forensic'], ['timeline', 'Timeline']]
 const sizeOf = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`)
@@ -66,9 +67,12 @@ export default function LawyerCaseFile() {
     flash(v > 1 ? `Saved as version ${v} of ${file.name}` : `${file.name} uploaded to this case`)
   }
 
+  // The court needs the client's confirmed power of attorney before it takes the case.
+  const poaMissing = !!c.client?.email && c.vakalat?.status !== 'Confirmed'
   function submit() {
-    cf.submitToCourt(c.id)
     setConfirm(false)
+    if (poaMissing) return flash('You cannot submit yet. The client must first confirm the power of attorney (see Details).')
+    cf.submitToCourt(c.id)
     flash('Submitted. The case is now in the court registry’s filing queue.')
   }
 
@@ -85,7 +89,10 @@ export default function LawyerCaseFile() {
           </div>
         </div>
         {c.stage === 'Draft' && (
-          <button onClick={() => setConfirm(true)} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800"><Send size={16} />Submit to court</button>
+          <div className="flex flex-col items-end gap-1">
+            <button onClick={() => (poaMissing ? flash('You cannot submit yet. The client must first confirm the power of attorney (see Details).') : setConfirm(true))} aria-disabled={poaMissing} className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 text-sm font-semibold text-white ${poaMissing ? 'cursor-not-allowed bg-slate-400' : 'bg-teal-700 hover:bg-teal-800'}`}><Send size={16} />Submit to court</button>
+            {poaMissing && <span className="text-xs text-slate-600">Waiting for the client to confirm the power of attorney</span>}
+          </div>
         )}
       </div>
 
@@ -135,11 +142,11 @@ export default function LawyerCaseFile() {
           <section className="rounded-xl border border-slate-200 bg-white p-5">
             <h2 className="mb-3 font-semibold">Who sees what</h2>
             <ul className="space-y-2.5 text-sm">
-              <li className="flex flex-wrap items-center justify-between gap-2"><See ok>You</See><span className="text-slate-600">Everything in this case</span></li>
-              <li className="flex flex-wrap items-center justify-between gap-2"><See ok={judgeSees}>Judge</See><span className="text-slate-600">{judgeSees ? 'All documents of this case' : 'Nothing until the case is registered'}</span></li>
-              <li className="flex flex-wrap items-center justify-between gap-2"><See ok={c.docs.some((d) => d.police)}>Police</See><span className="text-slate-600">Only documents you share with police</span></li>
-              <li className="flex flex-wrap items-center justify-between gap-2"><See ok={c.docs.some((d) => d.forensic)}>Forensic</See><span className="text-slate-600">Only documents you share with forensic</span></li>
-              <li className="flex flex-wrap items-center justify-between gap-2"><See ok={false}>Client</See><span className="text-slate-600">Progress, hearings and timeline, never documents</span></li>
+              <li className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-3"><span><See ok>You</See></span><span className="text-slate-600">Everything in this case</span></li>
+              <li className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-3"><span><See ok={judgeSees}>Judge</See></span><span className="text-slate-600">{judgeSees ? 'All documents of this case' : 'Nothing until the case is registered'}</span></li>
+              <li className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-3"><span><See ok={c.docs.some((d) => d.police)}>Police</See></span><span className="text-slate-600">Only documents you share with police</span></li>
+              <li className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-3"><span><See ok={c.docs.some((d) => d.forensic)}>Forensic</See></span><span className="text-slate-600">Only documents you share with forensic</span></li>
+              <li className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-3"><span><See ok={false}>Client</See></span><span className="text-slate-600">Progress, hearings and timeline, never documents</span></li>
             </ul>
           </section>
           <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
@@ -207,6 +214,7 @@ export default function LawyerCaseFile() {
               <>
                 <div className="text-xl font-semibold">{new Date(`${c.nextHearing}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div>
                 <div className="text-sm text-slate-600">{c.court}{c.judge ? ` · ${c.judge.name}` : ''}</div>
+                {daysUntil(c.nextHearing) < 0 && <p className="mt-2 rounded-lg bg-red-50 p-2 text-xs font-semibold text-red-700">This date has passed. The court has not recorded the hearing or fixed a new date yet.</p>}
               </>
             ) : (
               <p className="text-sm text-slate-600">{cf.stageOf(c) < 2 ? 'The judge fixes hearing dates after the case is registered.' : 'No hearing fixed at the moment.'}</p>

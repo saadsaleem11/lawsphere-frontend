@@ -49,7 +49,7 @@ export function SubmissionEditor({ kind, cases, initial, extra, onClose }) {
         </label>
         <label className="text-sm">
           Reference number (optional)
-          <input className={`${input} mt-1`} value={f.refNo} onChange={set('refNo')} placeholder="WS-112-02" />
+          <input className={`${input} mt-1`} value={f.refNo} onChange={set('refNo')} placeholder={kind === 'Forensic report' ? 'e.g. PFSA-R-0001' : kind === 'Witness statement' ? 'e.g. WS-112-02' : 'e.g. IR-112-01'} />
         </label>
         <label className="text-sm sm:col-span-2">
           Title

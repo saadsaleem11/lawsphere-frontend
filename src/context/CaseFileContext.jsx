@@ -36,7 +36,7 @@ export const COURT_FOR_TYPE = { Civil: 'Civil Court, Islamabad', Criminal: 'Sess
 export const JUDGES = [{ email: 'judge@lawsphere.pk', name: 'Justice Raza' }]
 
 export const SUB_STATUSES = ['Draft', 'Submitted', 'Under Review', 'Clarification Requested', 'Resubmitted', 'Accepted']
-export const REQ_STATUSES = ['Awaiting police', 'Assigned', 'Evidence received', 'In examination', 'Report submitted', 'Clarification requested', 'Completed']
+export const REQ_STATUSES = ['Awaiting police', 'Assigned', 'Evidence received', 'In examination', 'Report submitted', 'Clarification requested', 'Completed', 'Cancelled']
 export const EXAM_TYPES = ['DNA profiling', 'Fingerprints', 'Post-mortem', 'Document examination', 'Digital forensics', 'Blood grouping', 'Ballistics']
 
 export const OFFICERS = [
@@ -338,6 +338,9 @@ export function CaseFileProvider({ children }) {
   const entry = (action, target) => ({ id: Date.now() + Math.random(), at: now(), actor: actor.name, action, target })
   const change = (fn, action, target) => setDb((d) => ({ ...fn(d), audit: [entry(action, target), ...d.audit] }))
 
+  // Adds one line to a case's timeline inside a change().
+  const addLine = (cases, caseId, text) => cases.map((k) => (k.id === caseId ? { ...k, timeline: [{ id: uid('T'), at: now(), who: actor.name, role: actor.role, text }, ...(k.timeline || [])] } : k))
+
   // ── Lookups ──
   const caseById = (id) => db.cases.find((c) => c.id === id)
   const caseByCourtNo = (no) => db.cases.find((c) => c.links.some((l) => l.kind === 'Court' && l.number === no))
@@ -387,6 +390,7 @@ export function CaseFileProvider({ children }) {
       ] : []
       change((d) => ({
         ...d,
+        cases: submit ? addLine(d.cases, caseId, actor.role === 'forensic' ? `Forensic lab submitted the report${r ? ` for ${r.id} (${r.exam})` : ''}${refNo ? `, ref ${refNo}` : ''}` : `Police submitted a ${String(kind).toLowerCase()} to the court${refNo ? ` (${refNo})` : ''}`) : d.cases,
         submissions: [s, ...d.submissions],
         requests: requestId && submit ? d.requests.map((x) => (x.id === requestId ? { ...x, status: 'Report submitted' } : x)) : d.requests,
         notifs: [...reportNotes, ...(d.notifs || [])],
@@ -405,12 +409,23 @@ export function CaseFileProvider({ children }) {
         // A submitted record gets a new version; the earlier one stays in history.
         return { ...s, title, refNo: refNo || s.refNo, versions: [...s.versions, { v: s.versions.length + 1, ...version }], status: 'Resubmitted', updatedAt: now() }
       }),
+      cases: submit ? addLine(d.cases, caseId || d.submissions.find((x) => x.id === id)?.caseId, `${actor.role === 'forensic' ? 'Forensic lab' : 'Police'} sent a new version of “${title}” to the court`) : d.cases,
       requests: requestId && submit ? d.requests.map((r) => (r.id === requestId ? { ...r, status: 'Report submitted' } : r)) : d.requests,
     }), submit ? 'Submitted new version' : 'Updated draft', id)
     return id
   }
+  // The submitted date (updatedAt) never changes here; the review time is kept on its own.
   const setSubmissionStatus = (id, status) =>
-    change((d) => ({ ...d, submissions: d.submissions.map((s) => (s.id === id ? { ...s, status, updatedAt: now() } : s)) }), `Marked ${status}`, id)
+    change((d) => {
+      const sub = d.submissions.find((x) => x.id === id)
+      const accepted = status === 'Accepted'
+      return {
+        ...d,
+        submissions: d.submissions.map((s) => (s.id === id ? { ...s, status, statusAt: now() } : s)),
+        requests: accepted && sub?.requestId ? d.requests.map((r) => (r.id === sub.requestId ? { ...r, status: 'Completed' } : r)) : d.requests,
+        cases: accepted && sub ? addLine(d.cases, sub.caseId, `The court recorded “${sub.title}” as received`) : d.cases,
+      }
+    }, `Marked ${status}`, id)
 
   // ── Forensic requests ──
   function createRequest({ caseId, exam, authority, evidence, assignedTo, source = 'court', reason = '', status = 'Assigned', askId = null, due = addDays(14) }) {
@@ -458,13 +473,23 @@ export function CaseFileProvider({ children }) {
     change((d) => ({
       ...d,
       clarifications: [{ id, caseId, targetRole, submissionId: submissionId || null, requestId: requestId || null, from: actor, question, at: now(), status: 'Open', reply: '', repliedAt: null, repliedBy: null }, ...d.clarifications],
-      submissions: submissionId ? d.submissions.map((s) => (s.id === submissionId ? { ...s, status: 'Clarification Requested', updatedAt: now() } : s)) : d.submissions,
+      submissions: submissionId ? d.submissions.map((s) => (s.id === submissionId ? { ...s, status: 'Clarification Requested', statusAt: now() } : s)) : d.submissions,
+      cases: addLine(d.cases, caseId, `The court asked the ${targetRole === 'forensic' ? 'forensic lab' : targetRole} for a clarification`),
       requests: requestId && !submissionId ? d.requests.map((r) => (r.id === requestId ? { ...r, status: 'Clarification requested' } : r)) : d.requests,
       notifs: [note([`role:${targetRole}`], `The court asked for a clarification: ${question.slice(0, 60)}`, 'clarifications', 'question'), ...(d.notifs || [])],
     }), 'Requested clarification', submissionId || requestId || caseId)
   }
   const answerClarification = (id, reply) =>
-    change((d) => ({ ...d, clarifications: d.clarifications.map((c) => (c.id === id ? { ...c, status: 'Answered', reply, repliedAt: now(), repliedBy: actor.name } : c)) }), 'Answered clarification', id)
+    change((d) => {
+      const q = d.clarifications.find((c) => c.id === id)
+      const judgeMail = q && d.cases.find((k) => k.id === q.caseId)?.judge?.email
+      return {
+        ...d,
+        clarifications: d.clarifications.map((c) => (c.id === id ? { ...c, status: 'Answered', reply, repliedAt: now(), repliedBy: actor.name } : c)),
+        cases: q ? addLine(d.cases, q.caseId, `${actor.name} answered the court’s clarification`) : d.cases,
+        notifs: judgeMail ? [note([judgeMail], `Clarification answered by ${actor.name}`, `assigned/${q.caseId}`, 'question'), ...(d.notifs || [])] : d.notifs,
+      }
+    }, 'Answered clarification', id)
 
   const logView = (target) => setDb((d) => ({ ...d, audit: [entry('Viewed', target), ...d.audit].slice(0, 500) }))
 
@@ -544,6 +569,8 @@ export function CaseFileProvider({ children }) {
 
   const submitToCourt = (caseId) => {
     const c = caseById(caseId)
+    // No filing without the client's confirmed power of attorney.
+    if (!c || (c.client?.email && c.vakalat?.status !== 'Confirmed')) return false
     step(caseId, (k) => withStage(k, 'Submitted'), `Submitted the case to court with ${c.docs.length} document${c.docs.length === 1 ? '' : 's'}`,
       [note(['role:admin'], `New case in the filing queue: ${c.title}`, 'filing', 'filing'), note([clientMail(c)], `Your case was submitted to court: ${c.title}`, 'cases', 'case')])
   }
@@ -571,7 +598,7 @@ export function CaseFileProvider({ children }) {
   }
   const returnToLawyer = (caseId, reason) => {
     const c = caseById(caseId)
-    step(caseId, (k) => withStage(k, 'Draft'), `Returned to the lawyer: ${reason}`, [note([c.lawyer?.email], `Filing returned: ${c.title}. ${reason}`, `cases/${caseId}`, 'question')])
+    step(caseId, (k) => ({ ...k, stage: 'Draft', stageDates: { Draft: k.stageDates?.Draft || now() } }), `Returned to the lawyer: ${reason}`, [note([c.lawyer?.email], `Filing returned: ${c.title}. ${reason}`, `cases/${caseId}`, 'question')])
   }
 
   // Judge
@@ -592,7 +619,25 @@ export function CaseFileProvider({ children }) {
   }
   const closeCase = (caseId) => {
     const c = caseById(caseId)
-    step(caseId, (k) => withStage({ ...k, nextHearing: '' }, 'Closed'), 'Closed the case', [note([c.lawyer?.email, clientMail(c)], `Case closed: ${c.title}`, `cases/${caseId}`, 'case')])
+    const done = ['Completed', 'Cancelled']
+    const openReq = db.requests.filter((r) => r.caseId === caseId && !done.includes(r.status))
+    const openInv = (db.investigations || []).filter((x) => x.caseId === caseId && !done.includes(x.status))
+    change((d) => ({
+      ...d,
+      cases: d.cases.map((k) => (k.id === caseId ? { ...withStage({ ...k, nextHearing: '' }, 'Closed'), timeline: [tl('Closed the case'), ...(openReq.length || openInv.length ? [tl(`Cancelled open work: ${[...openReq, ...openInv].map((x) => x.id).join(', ')}`)] : []), ...(k.timeline || [])] } : k)),
+      requests: d.requests.map((r) => (openReq.some((x) => x.id === r.id) ? { ...r, status: 'Cancelled' } : r)),
+      investigations: (d.investigations || []).map((x) => (openInv.some((y) => y.id === x.id) ? { ...x, status: 'Cancelled', history: [...x.history, { at: now(), who: actor.name, text: 'Cancelled: the case was closed' }] } : x)),
+      // Requests still waiting for the judge end with the case.
+      forensicAsks: (d.forensicAsks || []).map((x) => (x.caseId === caseId && ['Awaiting approval', 'Changes asked'].includes(x.status) ? { ...x, status: 'Rejected', note: 'The case was closed.', decidedAt: now(), history: [...x.history, { at: now(), who: actor.name, text: 'Closed with the case' }] } : x)),
+      applications: (d.applications || []).map((x) => (x.caseId === caseId && x.status === 'Pending' ? { ...x, status: 'Rejected', note: 'The case was closed.', decidedAt: now() } : x)),
+      extensions: (d.extensions || []).map((x) => (x.caseId === caseId && x.status === 'Pending' ? { ...x, status: 'Rejected', note: 'The case was closed.', decidedAt: now() } : x)),
+      notifs: [
+        note([c.lawyer?.email, clientMail(c)], `Case closed: ${c.title}`, `cases/${caseId}`, 'case'),
+        ...openReq.map((r) => note([r.assignedTo], `Examination ${r.id} cancelled: the case ${c.title} is closed`, `requests/${r.id}`, 'lab')),
+        ...openInv.map((x) => note([x.officer], `Investigation ${x.id} cancelled: the case ${c.title} is closed`, `cases/${caseId}`, 'case')),
+        ...(d.notifs || []),
+      ],
+    }), 'Closed the case', caseId)
   }
 
   // ── Forensic referrals ──
@@ -709,6 +754,7 @@ export function CaseFileProvider({ children }) {
     if (!r) return
     change((d) => ({
       ...d,
+      cases: addLine(d.cases, r.caseId, `Police sent ${r.evidence.map((e) => e.code).join(', ')} to the forensic lab under court order (${r.id})`),
       requests: d.requests.map((x) => (x.id === requestId ? { ...x, status: 'Assigned', custody: [...x.custody, ...x.evidence.map((e, i) => ({ id: Date.now() + i, at: now(), code: e.code, from: 'Police', to: LAB_STAFF[0].lab, by: actor.name, note: 'Sent under court order.' }))] } : x)),
       notifs: [note([r.assignedTo], `Evidence on its way for ${r.id}: ${r.exam}`, `requests/${r.id}`, 'lab'), ...(d.notifs || [])],
     }), 'Sent evidence to the forensic lab', requestId)
@@ -857,6 +903,7 @@ export function CaseFileProvider({ children }) {
       applications: d.applications.map((x) => (x.id === appId ? { ...x, status: decision, note: text, decidedAt: now(), newDate: moveDate || '' } : x)),
       cases: d.cases.map((k) => (k.id === a.caseId ? {
         ...k, ...(moveDate ? { nextHearing: newDate } : {}), orders: [order, ...(k.orders || [])],
+        ...(allowed && a.kind === 'Bail' ? { custody: 'On bail', summary: String(k.summary || '').replace(/[^.]*\bin (judicial )?custody\b[^.]*\./i, ' The accused has been granted bail.').replace(/\s+/g, ' ').trim() } : {}),
         timeline: [tlLine(`The court ${allowed ? 'allowed' : 'rejected'} the application for ${a.kind.toLowerCase()}`), ...(k.timeline || [])],
       } : k)),
       notifs: [note([a.from.email, clientMail(c)], `Application for ${a.kind.toLowerCase()} ${allowed ? 'allowed' : 'rejected'}: ${c.title}`, `cases/${a.caseId}`, 'order'), ...(d.notifs || [])],
@@ -864,12 +911,12 @@ export function CaseFileProvider({ children }) {
   }
 
   // ── What happened at a hearing (the client sees this) ──
-  function recordHearing(caseId, { text, nextDate }) {
+  function recordHearing(caseId, { text, nextDate, date: heldOn }) {
     const c = caseById(caseId)
     const body = String(text || '').trim()
     if (!c || !body) return
     const today = addDays(0)
-    const date = c.nextHearing && c.nextHearing <= today ? c.nextHearing : today
+    const date = heldOn && heldOn <= today ? heldOn : c.nextHearing && c.nextHearing <= today ? c.nextHearing : today
     const h = { id: uid('H'), date, at: now(), by: actor.name, text: body, nextDate: nextDate || '' }
     change((d) => ({
       ...d,
@@ -912,6 +959,7 @@ export function CaseFileProvider({ children }) {
     change((d) => ({
       ...d,
       extensions: [x, ...(d.extensions || [])],
+      cases: addLine(d.cases, c.id, `${actor.name} asked the court for more time on ${targetId}`),
       notifs: [note([c.judge.email], `More time asked for ${targetId}: ${c.title}`, `assigned/${c.id}`, 'request'), ...(d.notifs || [])],
     }), 'Asked for more time', id)
     return id
@@ -928,7 +976,7 @@ export function CaseFileProvider({ children }) {
       extensions: d.extensions.map((e) => (e.id === extId ? { ...e, status: decision, note: text, decidedAt: now() } : e)),
       investigations: allowed && x.kind === 'investigation' ? setDue(d.investigations) : d.investigations,
       requests: allowed && x.kind === 'forensic' ? setDue(d.requests) : d.requests,
-      cases: allowed ? d.cases.map((k) => (k.id === x.caseId ? { ...k, timeline: [tlLine(`The court gave more time for ${x.kind === 'forensic' ? 'the forensic report' : 'the police investigation'}, now due ${nice(x.newDue)}`), ...(k.timeline || [])] } : k)) : d.cases,
+      cases: addLine(d.cases, x.caseId, allowed ? `The court gave more time for ${x.kind === 'forensic' ? 'the forensic report' : 'the police investigation'}, now due ${nice(x.newDue)}` : `The court refused more time for ${x.kind === 'forensic' ? 'the forensic report' : 'the police investigation'} (${x.targetId})`),
       notifs: [note([x.from.email], `More time ${allowed ? `allowed, new date ${nice(x.newDue)}` : 'refused'}: ${x.targetId}${text ? `. ${text}` : ''}`, x.kind === 'forensic' ? `requests/${x.targetId}` : `cases/${x.caseId}`, allowed ? 'registered' : 'question'), ...(d.notifs || [])],
     }), `${decision} more time`, extId)
   }

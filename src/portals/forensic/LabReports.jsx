@@ -34,7 +34,11 @@ export default function LabReports() {
                 <div className="min-w-0"><div className="font-semibold">{r.id} · {r.exam}</div><div className="text-sm text-slate-600">{r.caseId} · {caseById(r.caseId)?.title}</div></div>
                 <div className="flex items-center gap-2">
                   <Badge status={r.status} />
-                  <button onClick={() => setEditing({ req: r })} className={primary}><FileText size={16} />New report</button>
+                  {(() => {
+                    // A report needs the evidence in the lab first, and none once the request is closed.
+                    const why = ['Completed', 'Cancelled'].includes(r.status) ? 'This request is closed' : ['Awaiting police', 'Assigned'].includes(r.status) && !r.evidence.some((e) => e.received) ? 'Receive the evidence first' : ''
+                    return <button onClick={() => setEditing({ req: r })} disabled={!!why} title={why || undefined} className={`${primary} disabled:cursor-not-allowed disabled:opacity-50`}><FileText size={16} />{why || 'New report'}</button>
+                  })()}
                 </div>
               </li>
             ))}

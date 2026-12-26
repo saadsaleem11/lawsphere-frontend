@@ -27,7 +27,7 @@ export default function LawyerDashboard() {
   if (pending.length) todo.push({ icon: Inbox, title: `${pending.length} client request${pending.length > 1 ? 's' : ''} waiting`, sub: 'Accept or decline them', to: '/lawyer/requests', act: 'See' })
   cases.forEach((c) => {
     if (c.stage === 'Draft' && c.docs.length === 0) todo.push({ icon: Upload, title: `Upload documents for ${c.title}`, sub: 'No documents yet', to: `/lawyer/cases/${c.id}?tab=documents`, act: 'Upload' })
-    else if (c.stage === 'Draft') todo.push({ icon: Send, title: `Ready to submit: ${c.title}`, sub: `${c.docs.length} document${c.docs.length > 1 ? 's' : ''} attached`, to: `/lawyer/cases/${c.id}`, act: 'Review' })
+    else if (c.stage === 'Draft' && c.client?.email && c.vakalat?.status !== 'Confirmed') { if (c.vakalat?.status === 'Sent') todo.push({ icon: Hourglass, title: `Waiting for the client to confirm the power of attorney: ${c.title}`, sub: 'You can submit to court after they confirm', to: `/lawyer/cases/${c.id}?tab=details`, act: 'View' }) } else if (c.stage === 'Draft') todo.push({ icon: Send, title: `Ready to submit: ${c.title}`, sub: `${c.docs.length} document${c.docs.length > 1 ? 's' : ''} attached`, to: `/lawyer/cases/${c.id}`, act: 'Review' })
     if (c.stage === 'Submitted') todo.push({ icon: Hourglass, title: `Waiting for the court registry: ${c.title}`, sub: 'The admin is checking it', to: `/lawyer/cases/${c.id}?tab=timeline`, act: 'View' })
     if (c.client?.email && (!c.vakalat || c.vakalat.status === 'Declined')) todo.push({ icon: ScrollText, title: `${c.vakalat ? 'Power of Attorney declined' : 'Send the power of attorney'}: ${c.title}`, sub: c.client.name, to: `/lawyer/cases/${c.id}?tab=details`, act: 'Open' })
     cf.applicationsFor(c.id).filter((a) => a.status !== 'Pending' && a.decidedAt && daysUntil(a.decidedAt.slice(0, 10)) >= -3).forEach((a) =>
@@ -36,6 +36,7 @@ export default function LawyerDashboard() {
       todo.push({ icon: FlaskConical, title: `The judge asks for changes: ${a.id}`, sub: a.note || c.title, to: `/lawyer/cases/${c.id}?tab=forensic`, act: 'Fix' }))
     const h = (c.hearingLog || [])[0]
     if (h && daysUntil(h.at.slice(0, 10)) >= -3) todo.push({ icon: ClipboardList, title: `Hearing record added: ${c.title}`, sub: h.text, to: `/lawyer/cases/${c.id}?tab=hearings`, act: 'Read' })
+    if (c.nextHearing && daysUntil(c.nextHearing) < 0 && !['Judgment', 'Closed'].includes(c.stage)) todo.push({ icon: CalendarDays, title: `Hearing date passed, not recorded by the court: ${c.title}`, sub: c.court, to: `/lawyer/cases/${c.id}?tab=hearings`, act: 'Open' })
     if (c.nextHearing && daysUntil(c.nextHearing) >= 0 && daysUntil(c.nextHearing) <= 3) {
       const d = daysUntil(c.nextHearing)
       todo.push({ icon: CalendarDays, title: `Hearing ${d === 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`}: ${c.title}`, sub: c.court, to: `/lawyer/cases/${c.id}?tab=hearings`, act: 'Open' })

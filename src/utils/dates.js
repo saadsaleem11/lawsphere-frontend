@@ -14,3 +14,5 @@ export const daysUntil = (date) =>
 
 export const niceDate = (date) =>
   new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+// A hearing date that has passed without the hearing being recorded.
+export const isOverdue = (date) => !!date && daysUntil(date) < 0

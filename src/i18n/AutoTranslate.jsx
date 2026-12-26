@@ -60,7 +60,8 @@ function fill(p, m) {
     const t = word(v.trim()) || dateLike(v.trim())
     if (t) return t
     if (looksEnglish(v)) ok = false
-    return v
+    // English month and day names inside a gap ("CR-2026-014, 26 Dec 2026") still become Urdu.
+    return v.replace(/[A-Za-z]+/g, (w) => dateWord(w) || w)
   })
   return ok ? out : null
 }

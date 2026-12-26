@@ -28,6 +28,7 @@ export default function JudgeDashboard() {
     ...cf.asksAwaitingJudge().map((a) => ({ icon: FlaskConical, title: `Forensic request to approve: ${cf.caseById(a.caseId)?.title}`, sub: `${a.exam} · asked by ${a.from.name}`, to: `/judge/assigned/${a.caseId}` })),
     ...referrals.map((r) => ({ icon: FlaskConical, title: `Forensic referral notice: ${cf.caseById(r.caseId)?.title}`, sub: `Police sent ${r.evidence.map((e) => e.code).join(', ')} for ${r.exam.toLowerCase()}`, to: `/judge/assigned/${r.caseId}` })),
     ...cases.filter((c) => c.stage === 'Registered' && !c.nextHearing).map((c) => ({ icon: CalendarDays, title: `Fix the first hearing: ${c.title}`, sub: 'Newly allocated to you', to: `/judge/assigned/${c.id}` })),
+    ...active.filter((c) => c.nextHearing && daysUntil(c.nextHearing) < 0).map((c) => ({ icon: CalendarDays, title: `Hearing date passed, not recorded: ${c.title}`, sub: 'Record what happened or fix a new date', to: `/judge/assigned/${c.id}` })),
     ...week.map((c) => ({ icon: CalendarDays, title: `${daysUntil(c.nextHearing) === 0 ? 'Today' : daysUntil(c.nextHearing) === 1 ? 'Tomorrow' : `In ${daysUntil(c.nextHearing)} days`}: ${c.title}`, sub: c.court, to: `/judge/assigned/${c.id}` })),
     ...pendingReview.map((s) => ({ icon: HelpCircle, title: `New ${s.kind.toLowerCase()} to review`, sub: `${s.title} · ${cf.caseById(s.caseId)?.title}`, to: `/judge/assigned/${s.caseId}` })),
   ]

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useCaseFile } from '../../context/CaseFileContext'
-import { Empty, PageHeader, area, fmt, primary } from '../casefile/ui'
+import { Empty, PageHeader, area, fmt, primary, findingHint } from '../casefile/ui'
 
 // Working findings for each examination; the formal report is written on the Reports page.
 export default function Findings() {
   const { myRequests, addFinding, caseById } = useCaseFile()
-  const reqs = myRequests().filter((r) => r.status !== 'Completed')
+  const reqs = myRequests().filter((r) => !['Completed', 'Cancelled'].includes(r.status))
   const [text, setText] = useState({})
   const [err, setErr] = useState({})
 
@@ -28,7 +28,7 @@ export default function Findings() {
           {r.findings.length === 0 ? <Empty>No findings yet.</Empty> : (
             <ul className="mb-3 space-y-2 text-sm">{r.findings.map((f) => <li key={f.id} className="rounded-lg bg-slate-50 p-3"><span className="text-slate-500">{fmt(f.at)} · {f.by}</span><p className="mt-1">{f.text}</p></li>)}</ul>
           )}
-          <textarea rows={3} className={area} value={text[r.id] || ''} onChange={(e) => setText({ ...text, [r.id]: e.target.value })} placeholder="e.g. DNA profile obtained from the blade matches the reference sample." />
+          <textarea rows={3} className={area} value={text[r.id] || ''} onChange={(e) => setText({ ...text, [r.id]: e.target.value })} placeholder={findingHint(r.exam)} />
           {err[r.id] && <p role="alert" className="mt-1 text-sm text-red-700">{err[r.id]}</p>}
           <button onClick={() => add(r.id)} className={`${primary} mt-3`}><Plus size={16} />Add finding</button>
         </section>

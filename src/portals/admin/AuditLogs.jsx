@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ScrollText, Search, Download } from 'lucide-react'
 import { useAdminData } from '../../context/AdminDataContext'
+import { useCaseFile } from '../../context/CaseFileContext'
 
 const SEVERITIES = ['Info', 'Notice', 'Warning']
 const sevStyle = {
@@ -13,6 +14,7 @@ const field = 'h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm'
 
 export default function AuditLogs() {
   const { audit } = useAdminData()
+  const caseFile = useCaseFile()
   const [q, setQ] = useState('')
   const [sev, setSev] = useState('')
   const [from, setFrom] = useState('')
@@ -20,7 +22,21 @@ export default function AuditLogs() {
   const [limit, setLimit] = useState(25)
 
   const text = q.trim().toLowerCase()
-  const all = [...audit].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))
+  // Case actions (lawyer, judge, police, forensic, client) are logged in the shared case file.
+  const pad = (n) => String(n).padStart(2, '0')
+  const caseRows = (caseFile?.audit || []).filter((a) => a.action !== 'Viewed').map((a, i) => {
+    const d = new Date(a.at)
+    const ok = !Number.isNaN(d.getTime())
+    const act = String(a.action || '')
+    const severity = /reject|return|declin|refus|remov|stopped|closed/i.test(act) ? 'Warning' : /regist|judgment|order|approv|allow|submitted|shared|power of attorney/i.test(act) ? 'Notice' : 'Info'
+    return {
+      id: `cf-${a.id}-${i}`,
+      date: ok ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : '',
+      time: ok ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : '',
+      actor: a.actor, action: act, target: a.target, severity,
+    }
+  })
+  const all = [...audit, ...caseRows].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))
   const filtered = all
     .filter((a) => !sev || a.severity === sev)
     .filter((a) => !from || a.date >= from)
@@ -53,8 +69,8 @@ export default function AuditLogs() {
         </button>
       </div>
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="relative sm:col-span-2">
+      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="relative sm:col-span-2 lg:col-span-3">
           <Search size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
           <input
             aria-label="Search the log"
@@ -68,7 +84,7 @@ export default function AuditLogs() {
           <option value="">All severities</option>
           {SEVERITIES.map((s) => <option key={s}>{s}</option>)}
         </select>
-        <div className="flex gap-2">
+        <div className="flex gap-2 sm:col-span-2 lg:col-span-2">
           <input type="date" aria-label="From date" className={`${field} min-w-0 flex-1`} value={from} onChange={reset(setFrom)} />
           <input type="date" aria-label="To date" className={`${field} min-w-0 flex-1`} value={to} onChange={reset(setTo)} />
         </div>

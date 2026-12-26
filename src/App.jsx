@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Login from './pages/Login'
 import ProtectedRoute from './routes/ProtectedRoute'
+import { useAuth } from './context/AuthContext'
 import PortalLayout from './portals/PortalLayout'
 import PlaceholderPage from './portals/PlaceholderPage'
 import LawyerDashboard from './portals/lawyer/LawyerDashboard'
@@ -145,9 +146,16 @@ const realPages = {
   'admin/settings': SystemSettings,
 }
 
+// The site address on its own opens the signed-in portal, or the sign-in page.
+function Home() {
+  const { user } = useAuth() || {}
+  return <Navigate to={user?.role ? `/${user.role}/dashboard` : '/login'} replace />
+}
+
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />

@@ -6,6 +6,7 @@ import { useCaseFile, STAGE_HINT } from '../../context/CaseFileContext'
 import { useHire } from '../../context/HireContext'
 import CaseTracker, { StageBadge } from '../../components/CaseTracker'
 import { fmt, fmtDate } from '../casefile/ui'
+import { isOverdue } from '../../utils/dates'
 
 // Lines about individual documents are for the lawyer and the court, not the client.
 const forClient = (e) => !/^(Uploaded|Shared|Stopped sharing)/.test(e.text)
@@ -17,7 +18,7 @@ export default function ClientCases() {
   const { requests } = useHire()
   const cases = cf.clientCases()
   const waiting = requests.filter((r) => r.client.email.toLowerCase() === user.email.toLowerCase() && r.status === 'Pending')
-  const [said, setSaid] = useState('')
+  const [said, setSaid] = useState(null) // { caseId, text }
 
   return (
     <div className="max-w-4xl">
@@ -57,17 +58,17 @@ export default function ClientCases() {
                     <div className="mb-1 flex items-center gap-2 font-semibold"><ScrollText size={17} className="text-[#9C7A33]" />Confirm your lawyer (power of attorney)</div>
                     <p className="text-slate-700">{`${c.lawyer?.name} asks you to confirm that they represent you in this case. The court can see your answer.`}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <button onClick={() => { cf.answerVakalat(c.id, true); setSaid('Thank you. You confirmed your lawyer.') }} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#0E1A2B] px-4 text-sm font-semibold text-[#E3C98F]"><Check size={16} />Yes, I confirm</button>
-                      <button onClick={() => { cf.answerVakalat(c.id, false); setSaid('You declined. Your lawyer has been told.') }} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold"><X size={16} />No</button>
+                      <button onClick={() => { cf.answerVakalat(c.id, true); setSaid({ caseId: c.id, text: 'Thank you. You confirmed your lawyer.' }) }} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#0E1A2B] px-4 text-sm font-semibold text-[#E3C98F]"><Check size={16} />Yes, I confirm</button>
+                      <button onClick={() => { cf.answerVakalat(c.id, false); setSaid({ caseId: c.id, text: 'You declined. Your lawyer has been told.' }) }} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold"><X size={16} />No</button>
                     </div>
                   </div>
                 )}
-                {said && c.vakalat?.answeredAt && <p role="status" className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{said}</p>}
+                {said?.caseId === c.id && c.vakalat?.answeredAt && <p role="status" className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{said.text}</p>}
                 <CaseTracker c={c} />
 
                 <div className="mt-5 grid gap-3 sm:grid-cols-3">
                   <div className="rounded-lg bg-slate-50 p-3 text-sm"><div className="mb-1 flex items-center gap-1.5 text-slate-500"><User size={14} />Your lawyer</div><div className="font-medium">{c.lawyer?.name || '—'}</div></div>
-                  <div className="rounded-lg bg-slate-50 p-3 text-sm"><div className="mb-1 flex items-center gap-1.5 text-slate-500"><CalendarDays size={14} />Next hearing</div><div className="font-medium">{c.nextHearing ? fmtDate(c.nextHearing) : 'Not fixed yet'}</div><div className="text-xs text-slate-500">{c.court}</div></div>
+                  <div className="rounded-lg bg-slate-50 p-3 text-sm"><div className="mb-1 flex items-center gap-1.5 text-slate-500"><CalendarDays size={14} />Next hearing</div><div className="font-medium">{c.nextHearing ? fmtDate(c.nextHearing) : 'Not fixed yet'}</div>{isOverdue(c.nextHearing) && <div className="text-xs font-semibold text-red-700">Date passed, hearing not recorded yet</div>}<div className="text-xs text-slate-500">{c.court}</div></div>
                   <div className="rounded-lg bg-slate-50 p-3 text-sm"><div className="mb-1 flex items-center gap-1.5 text-slate-500"><Gavel size={14} />Judge</div><div className="font-medium">{c.judge?.name || 'Allocated after registration'}</div></div>
                 </div>
 

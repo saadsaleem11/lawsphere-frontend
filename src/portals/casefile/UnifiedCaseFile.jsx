@@ -84,7 +84,7 @@ export default function UnifiedCaseFile({ courtNo }) {
                       {v.fileName && <div className="mt-1 text-xs text-slate-500">Attachment: {v.fileName}</div>}
                       {s.source === 'forensic' && c.lawyer && (
                         s.sharedWithCounsel
-                          ? <div className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-800"><CheckCircle2 size={14} />Shared with counsel ({c.lawyer.name})</div>
+                          ? <div className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-800"><CheckCircle2 size={14} />{`Shared with counsel (${c.lawyer.name})`}</div>
                           : <button onClick={() => cf.shareReportWithCounsel(s.id)} className={`${secondary} mt-2`}><Share2 size={16} />Share with counsel</button>
                       )}
                       {s.status !== 'Accepted' && (

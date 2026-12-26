@@ -74,3 +74,15 @@ export const input = 'h-11 w-full rounded-lg border border-slate-300 bg-white px
 export const area = 'w-full rounded-lg border border-slate-300 bg-white p-3 text-sm'
 export const primary = 'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50'
 export const secondary = 'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50'
+
+// Example text for the findings box, matched to the kind of examination.
+export const FINDING_HINT = {
+  'DNA profiling': 'e.g. DNA profile obtained from the blade matches the reference sample.',
+  Fingerprints: 'e.g. Two latent prints lifted from the door handle match the right thumb of the accused.',
+  'Post-mortem': 'e.g. Cause of death is a single stab wound to the chest; time of death about 10 pm.',
+  'Document examination': 'e.g. The signature on the agreement does not match the specimen signatures.',
+  'Digital forensics': 'e.g. Call records and chat messages recovered from the phone, dated 3 to 5 March.',
+  'Blood grouping': 'e.g. Blood on the shirt is group B+, the same as the victim.',
+  Ballistics: 'e.g. The bullet recovered was fired from the seized pistol.',
+}
+export const findingHint = (exam) => FINDING_HINT[exam] || 'e.g. What the examination showed, item by item.'

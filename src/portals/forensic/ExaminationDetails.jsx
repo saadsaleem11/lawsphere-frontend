@@ -24,6 +24,15 @@ export default function ExaminationDetails() {
   if (!r) return <div>{back}<div role="alert" className="rounded-lg bg-red-50 p-4 text-red-800">This request is not assigned to you, or it does not exist.</div></div>
 
   const reports = subsFor(r.caseId).filter((s) => s.requestId === r.id)
+  // The lab can only pick a status that matches what has really happened.
+  const received = r.evidence.some((e) => e.received)
+  const hasReport = reports.some((s) => s.status !== 'Draft')
+  const allowedStatus = (s) => {
+    if (['Clarification requested', 'Cancelled'].includes(s)) return false // set by the court
+    if (['Evidence received', 'In examination'].includes(s)) return received
+    if (['Report submitted', 'Completed'].includes(s)) return hasReport
+    return !hasReport
+  }
 
   return (
     <div className="max-w-4xl space-y-5">
@@ -51,10 +60,11 @@ export default function ExaminationDetails() {
         <p className="mt-2 text-xs text-slate-600">Receive evidence, record findings and write reports from Evidence &amp; Custody, Findings and Forensic Reports in the menu.</p>
         <label className="mt-4 block max-w-xs text-sm">
           Examination status
-          <select className={`${input} mt-1`} value={r.status} onChange={(e) => setRequestStatus(r.id, e.target.value)}>
-            {REQ_STATUSES.map((s) => <option key={s}>{s}</option>)}
+          <select className={`${input} mt-1`} value={r.status} disabled={['Completed', 'Cancelled'].includes(r.status)} onChange={(e) => allowedStatus(e.target.value) && setRequestStatus(r.id, e.target.value)}>
+            {REQ_STATUSES.map((s) => <option key={s} disabled={s !== r.status && !allowedStatus(s)}>{s}</option>)}
           </select>
         </label>
+        <p className="mt-1 text-xs text-slate-500">{hasReport ? 'The report is in. The court marks the request completed.' : received ? 'Report submitted becomes available once you submit a report.' : 'Receive the evidence first to start the examination.'}</p>
       </Card>
 
       <Card title={`Evidence (${r.evidence.length})`}>

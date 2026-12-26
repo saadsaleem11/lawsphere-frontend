@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Search, Briefcase } from 'lucide-react'
 import { useCaseFile } from '../../context/CaseFileContext'
 import CaseTracker, { StageBadge } from '../../components/CaseTracker'
-import { niceDate } from '../../utils/dates'
+import { niceDate, daysUntil } from '../../utils/dates'
 
 const FILTERS = { All: () => true, 'In hearing': (c) => ['Registered', 'Hearing'].includes(c.stage), Decided: (c) => ['Judgment', 'Closed'].includes(c.stage) }
 
@@ -43,7 +43,7 @@ export default function AssignedCases() {
               <Link to={`/judge/assigned/${c.id}`} className="flex items-center gap-3 px-4 py-3.5 hover:bg-[#FBF6EA]">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{c.title}</span>
-                  <span className="block truncate text-xs text-slate-600">{court(c)} · {c.type} · {c.nextHearing ? `Next hearing ${niceDate(c.nextHearing)}` : 'No hearing fixed'}</span>
+                  <span className="block truncate text-xs text-slate-600">{court(c)} · {c.type} · {c.nextHearing ? (daysUntil(c.nextHearing) < 0 ? `Overdue: hearing of ${niceDate(c.nextHearing)} not recorded` : `Next hearing ${niceDate(c.nextHearing)}`) : 'No hearing fixed'}</span>
                   <CaseTracker c={c} compact />
                 </span>
                 <StageBadge stage={c.stage} />

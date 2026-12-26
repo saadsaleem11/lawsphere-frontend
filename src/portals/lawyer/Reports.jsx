@@ -5,6 +5,14 @@ import { useCaseFile } from '../../context/CaseFileContext'
 import { useSaved } from '../../context/SavedContext'
 import { getCasesByIds } from '../../services/api'
 
+// Cuts long text at a whole word and adds an ellipsis.
+const shorten = (text, max) => {
+  const t = String(text || '').trim()
+  if (t.length <= max) return t
+  const cut = t.slice(0, max)
+  return `${cut.slice(0, cut.lastIndexOf(' ') > 20 ? cut.lastIndexOf(' ') : max).replace(/[\s,.;:]+$/, '')}…`
+}
+
 const KEY = 'ls_reports'
 const DISCLAIMER =
   'Compiled from the records in LawSphere. Check every summary against the original judgment. This report does not predict case outcomes.'
@@ -73,7 +81,7 @@ export default function Reports({ embedded = false, seed = null }) {
   // A report made from search results on the Search tab arrives here as `seed` and is generated at once.
   useEffect(() => {
     if (!seed?.list?.length) return
-    const t = seed.query ? `Research report: ${seed.query.slice(0, 60)}` : `Research report ${today()}`
+    const t = seed.query ? `Research report: ${shorten(seed.query, 60)}` : `Research report ${today()}`
     const full = { kind: 'research', title: t, text: researchText(t, seed.list, ''), id: Date.now(), date: today() }
     setReports((list) => {
       const next = [full, ...list]
